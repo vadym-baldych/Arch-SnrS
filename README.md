@@ -10,6 +10,7 @@ Turns a fresh Arch Linux install into a complete, themed **Hyprland** desktop wi
 - **Settings app:** wallpaper, displays (drag-and-drop), Wi-Fi, Bluetooth, sound, users, power
 - **Updatable:** `./update.sh` pulls this repo and re-applies it
 - **Software list:** [SOFTWARE-LIST.md](SOFTWARE-LIST.md), everything installed, by category
+- **Arch install guide:** [ARCHINSTALL_README.md](ARCHINSTALL_README.md), how to install the base system so nothing conflicts
 
 Tuned for an RTX 5080 + Ryzen 9 9900X3D, but it detects the hardware and works on other machines too.
 
@@ -31,7 +32,7 @@ Tuned for an RTX 5080 + Ryzen 9 9900X3D, but it detects the hardware and works o
 
 ## Installing
 
-Requirements: a base Arch install (`archinstall` or manual), a normal user with `sudo`, and a network connection.
+Requirements: a base Arch install (`archinstall` or manual), a normal user with `sudo`, and a network connection. **Installing Arch itself:** follow [ARCHINSTALL_README.md](ARCHINSTALL_README.md), which lists the archinstall choices that work with this repo and the ones that would conflict.
 
 Log in on the text console as your user, then:
 
