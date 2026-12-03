@@ -54,6 +54,7 @@ udisks2
 
 # --- Apps ---
 firefox
+librewolf           # privacy-focused Firefox fork
 thunar
 thunar-archive-plugin
 thunar-volman
@@ -87,3 +88,7 @@ rustup
 go
 docker
 docker-compose
+
+# --- Game development ---
+godot               # 2D/3D game engine and editor
+love                # LÖVE: 2D game framework (Lua)

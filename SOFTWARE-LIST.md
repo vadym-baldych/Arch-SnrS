@@ -28,6 +28,7 @@ Sources: official repos (pacman) unless marked **AUR**. Drivers marked *Intel*, 
 - [Open-on-click apps](#open-on-click-apps)
 - [Internet and productivity](#internet-and-productivity)
 - [Development](#development)
+- [Game development](#game-development)
 - [Power and memory](#power-and-memory)
 - [Gaming](#gaming)
 - [Built into this repo](#built-into-this-repo)
@@ -262,7 +263,8 @@ Set as the default for their file types by `scripts/default-apps.sh`.
 
 | Package | What it is | Source |
 |---|---|---|
-| `firefox` | Web browser | `packages/pacman.txt` |
+| `firefox` | Web browser (default) | `packages/pacman.txt` |
+| `librewolf` | Privacy-focused Firefox fork: no telemetry, uBlock Origin built in | `packages/pacman.txt` |
 | `obsidian` | Markdown notes | `packages/pacman.txt` |
 
 ## Development
@@ -279,6 +281,13 @@ Set as the default for their file types by `scripts/default-apps.sh`.
 | `go` | Go | `packages/pacman.txt` |
 | `docker` | Containers | `packages/pacman.txt` |
 | `docker-compose` | Multi-container setups | `packages/pacman.txt` |
+
+## Game development
+
+| Package | What it is | Source |
+|---|---|---|
+| `godot` | Godot: 2D/3D game engine with its own editor | `packages/pacman.txt` |
+| `love` | LÖVE (love2d): 2D game framework, games written in Lua (`love .` runs one) | `packages/pacman.txt` |
 
 ## Power and memory
 
