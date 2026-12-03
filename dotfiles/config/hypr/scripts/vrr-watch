@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""Warn when adaptive sync (VRR) is stuck on outside a fullscreen game.
+
+Hyprland only switches VRR off when it thinks VRR is on. If the monitor and
+Hyprland disagree, VRR stays on on the desktop, and VA panels flicker or dim
+as the refresh rate changes. Only restarting Hyprland (log out and back in)
+clears it, so this script just notices it and tells you. It changes nothing.
+
+Stuck means: Hyprland reports VRR on for a monitor, and that monitor's VRR
+setting (Settings > Displays) is "Off", or "Fullscreen only (games)" with no
+fullscreen window on its current workspace. Checked after Hyprland events
+and once a minute; it must still be stuck a few seconds later to count, and
+you are told once per incident.
+"""
+import json
+import os
+import re
+import socket
+import subprocess
+import threading
+import time
+
+CONFIRM_DELAY = 4      # seconds the stuck state must last
+PERIODIC = 60          # seconds between checks without events
+DEFAULT_VRR = 2        # conf/main.lua: fullscreen only
+MODE_NAMES = {0: "Off", 2: "Fullscreen only (games)"}
+EVENTS = ("fullscreen", "workspace", "workspacev2", "focusedmon", "focusedmonv2",
+          "monitoradded", "monitoraddedv2", "configreloaded", "closewindow")
+
+
+def hyprctl_json(what):
+    try:
+        out = subprocess.run(["hyprctl", what, "-j"], capture_output=True,
+                             text=True, timeout=3).stdout
+        return json.loads(out)
+    except (OSError, subprocess.SubprocessError, ValueError):
+        return None
+
+
+def vrr_settings():
+    """{output: mode} from ~/.config/hypr/monitors.lua (written by Settings)."""
+    path = os.path.join(os.environ.get("XDG_CONFIG_HOME", os.path.expanduser("~/.config")),
+                        "hypr", "monitors.lua")
+    try:
+        text = open(path).read()
+    except OSError:
+        return {}
+    return {name: int(v) for name, v in
+            re.findall(r'output = "([^"]+)"[^\n]*vrr = (\d)', text)}
+
+
+def stuck_monitors():
+    monitors = hyprctl_json("monitors")
+    workspaces = hyprctl_json("workspaces")
+    if not isinstance(monitors, list) or not isinstance(workspaces, list):
+        return {}
+    fullscreen = {w.get("name") for w in workspaces if w.get("hasfullscreen")}
+    settings = vrr_settings()
+    stuck = {}
+    for m in monitors:
+        if not m.get("vrr"):
+            continue
+        mode = settings.get(m.get("name"), DEFAULT_VRR)
+        if mode == 1:
+            continue  # "Always on": VRR on is expected
+        if mode == 2 and (m.get("activeWorkspace") or {}).get("name") in fullscreen:
+            continue  # a game (or video) is fullscreen there
+        stuck[m["name"]] = mode
+    return stuck
+
+
+def notify(name, mode):
+    subprocess.run([
+        "notify-send", "-u", "normal", "-i", "video-display",
+        f"Adaptive sync stuck on ({name})",
+        f"VRR is on but this display is set to “{MODE_NAMES.get(mode, mode)}”, "
+        "so the screen may flicker or dim. Log out and back in to fix it.",
+    ], check=False)
+
+
+class Watcher:
+    def __init__(self):
+        self.warned = set()
+        self.lock = threading.Lock()
+        self.pending = False
+
+    def check(self):
+        with self.lock:
+            if self.pending:
+                return
+            self.pending = True
+        threading.Thread(target=self._confirm, daemon=True).start()
+
+    def _confirm(self):
+        first = stuck_monitors()
+        if first:
+            time.sleep(CONFIRM_DELAY)
+            second = stuck_monitors()
+            now = {n: m for n, m in second.items() if n in first}
+        else:
+            now = {}
+        with self.lock:
+            for name, mode in now.items():
+                if name not in self.warned:
+                    notify(name, mode)
+            self.warned = set(now)  # fixed monitors can warn again next time
+            self.pending = False
+
+
+def events():
+    """Yield Hyprland event names from socket2 (reconnects if it drops)."""
+    sig = os.environ.get("HYPRLAND_INSTANCE_SIGNATURE", "")
+    path = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "hypr", sig, ".socket2.sock")
+    while True:
+        try:
+            with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as sock:
+                sock.connect(path)
+                buf = b""
+                while True:
+                    data = sock.recv(4096)
+                    if not data:
+                        break
+                    buf += data
+                    while b"\n" in buf:
+                        line, buf = buf.split(b"\n", 1)
+                        yield line.decode(errors="replace").partition(">>")[0]
+        except OSError:
+            pass
+        time.sleep(2)
+
+
+def main():
+    w = Watcher()
+
+    def periodic():
+        while True:
+            w.check()
+            time.sleep(PERIODIC)
+
+    threading.Thread(target=periodic, daemon=True).start()
+    for event in events():
+        if event in EVENTS:
+            w.check()
+
+
+if __name__ == "__main__":
+    main()
