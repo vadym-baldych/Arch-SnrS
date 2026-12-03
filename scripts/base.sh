@@ -18,6 +18,22 @@ elif ! grep -q '^\[multilib\]' /etc/pacman.conf; then
   printf '\n[multilib]\nInclude = /etc/pacman.d/mirrorlist\n' | sudo tee -a /etc/pacman.conf >/dev/null
 fi
 
+# Languages: English (system language) and Ukrainian (dates, sorting, spellcheck
+# and apps that you switch to Ukrainian).
+locales_changed=0
+for loc in en_US.UTF-8 uk_UA.UTF-8; do
+  if ! grep -q "^${loc} UTF-8" /etc/locale.gen; then
+    sudo sed -i "s/^#\s*${loc} UTF-8/${loc} UTF-8/" /etc/locale.gen
+    grep -q "^${loc} UTF-8" /etc/locale.gen || echo "${loc} UTF-8" | sudo tee -a /etc/locale.gen >/dev/null
+    locales_changed=1
+  fi
+done
+if [[ $locales_changed -eq 1 ]]; then
+  log "Generating locales (English, Ukrainian)"
+  sudo locale-gen
+fi
+[[ -f /etc/locale.conf ]] || echo 'LANG=en_US.UTF-8' | sudo tee /etc/locale.conf >/dev/null
+
 # Upgrade first (this also syncs the package databases, including multilib).
 log "Full system upgrade"
 sudo pacman -Syu --noconfirm

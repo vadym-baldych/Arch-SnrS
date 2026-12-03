@@ -59,8 +59,9 @@ hl.config({
 ---------------
 hl.config({
     input = {
-        kb_layout    = "us",
-        kb_options   = "",
+        -- English + Ukrainian; Alt+Shift switches (shown in the bar).
+        kb_layout    = "us,ua",
+        kb_options   = "grp:alt_shift_toggle",
         follow_mouse = 1,
         sensitivity  = 0, -- -1.0 to 1.0, 0 = unchanged
         touchpad = {

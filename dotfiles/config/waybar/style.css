@@ -30,6 +30,7 @@ tooltip label { color: @fg; }
 #idle_inhibitor,
 #clock,
 #mpris,
+#language,
 #net,
 #hw,
 #tray,
@@ -77,6 +78,8 @@ tooltip label { color: @fg; }
 #workspaces button.urgent { color: @red; }
 
 #clock { color: @fg; padding: 0 16px; }
+
+#language { color: @accent; min-width: 22px; }
 
 #mpris { color: @dim; }
 #mpris.playing { color: @fg; }

@@ -95,6 +95,7 @@ An update:
 | `SUPER + SHIFT + V` | Clipboard history: pick an entry to copy it again |
 | `SUPER + SHIFT + T` | Switch color theme (pick from a list) |
 | `SUPER + SHIFT + C` | Color picker: click any pixel to copy its hex code |
+| `ALT + SHIFT` | Switch keyboard layout: English / Ukrainian |
 | `SUPER + L` | Lock the screen |
 | `SUPER + SHIFT + E` | Power menu (lock, log out, suspend, hibernate, reboot, shut down) |
 
@@ -189,6 +190,7 @@ The top bar (Waybar) is a row of "islands". From left to right:
 | ☕ Coffee | Stay awake: no auto-lock or screen-off | Click again to turn off |
 | Clock (center) | Switch between time and date | Hover: calendar |
 | Now playing | Play/pause | Scroll: previous/next track. Hidden when nothing plays |
+| ⌨ EN / UA | | Current keyboard layout; `Alt + Shift` switches |
 | Network | Network connections | Hover: network name, IP |
 | Bluetooth | Bluetooth devices | Hover: connected devices |
 | CPU / RAM / temperature | Open btop | |
@@ -206,6 +208,7 @@ The top bar (Waybar) is a row of "islands". From left to right:
 - **Notifications** appear top-right and disappear after 5 seconds; critical ones stay until clicked.
 - **Night light / dark style / Wi-Fi / Bluetooth** are switches in Settings.
 - **Wallpaper:** put images in `~/Pictures/Wallpapers`, then pick one in Settings → Wallpaper. The login screen follows automatically.
+- **Languages:** the system is in English, and you can type in English or Ukrainian: `Alt + Shift` switches the layout, and the bar shows EN or UA. Both locales are installed, with spellchecking in LibreOffice and the browsers, and LibreOffice's Ukrainian language pack.
 
 ## Settings app
 
@@ -366,7 +369,7 @@ hypridle and hyprlock still use their own `.conf` files.
 - **Software:** add packages to `packages/*.txt` and to [SOFTWARE-LIST.md](SOFTWARE-LIST.md). To uninstall something later, move it to `packages/removed.txt` (and to the Removed section of the list). `python3 tests/check_software_list.py` tells you if the list is out of date.
 - **Configs:** edit files in `dotfiles/`. Changes apply live (most apps reload automatically). Commit and push them, or the next update resets them.
 - **Colors:** switch themes or set an accent (see [Themes](#themes-and-accent-color)). To change how an app uses the colors, edit its template in `themes/templates/` and run `arch-theme apply`.
-- **Keyboard layout:** set `kb_layout` in `dotfiles/config/hypr/conf/main.lua` (e.g. `"us,ua"` with `kb_options = "grp:alt_shift_toggle"`).
+- **Keyboard layouts:** English and Ukrainian by default. Change `kb_layout` / `kb_options` in `dotfiles/config/hypr/conf/main.lua` (e.g. `"us,ua,de"`, or `grp:win_space_toggle` to switch with `SUPER + Space`), and add a `format-<code>` line to `hyprland/language` in `dotfiles/config/waybar/config.jsonc`.
 - **Old NVIDIA cards** (before RTX 20 / GTX 16): swap `nvidia-open-dkms` in `scripts/drivers.sh` for a legacy driver from the AUR.
 - **Intel CPU temperature in the bar:** replace the `hwmon-path-abs` lines in `dotfiles/config/waybar/config.jsonc` with `"thermal-zone": 0`.
 

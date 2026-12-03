@@ -14,7 +14,7 @@
 
   "modules-left": ["custom/logo", "hyprland/workspaces", "group/audio", "idle_inhibitor"],
   "modules-center": ["clock"],
-  "modules-right": ["mpris", "group/net", "group/hw", "tray", "custom/settings", "custom/power"],
+  "modules-right": ["mpris", "hyprland/language", "group/net", "group/hw", "tray", "custom/settings", "custom/power"],
 
   // ---------- left ----------
   "custom/logo": {
@@ -66,6 +66,13 @@
     "on-click": "playerctl play-pause",
     "on-scroll-up": "playerctl previous",
     "on-scroll-down": "playerctl next"
+  },
+  "hyprland/language": {
+    // Keyboard layout; Alt+Shift switches between English and Ukrainian.
+    "format": "\uf11c {short}",
+    "format-en": "EN",
+    "format-uk": "UA",
+    "tooltip-format": "Keyboard: {long} (Alt+Shift to switch)"
   },
   "group/net": {
     "orientation": "horizontal",

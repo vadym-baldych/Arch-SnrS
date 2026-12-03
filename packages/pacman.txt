@@ -77,6 +77,11 @@ libreoffice-fresh   # Word / Excel / PowerPoint / ODF
 mousepad            # plain text, configs, logs
 obsidian
 
+# --- Languages: English + Ukrainian ---
+hunspell            # spellchecker used by LibreOffice and browsers
+hunspell-en_us      # English dictionary
+libreoffice-fresh-uk  # Ukrainian LibreOffice language pack and dictionaries
+
 # --- Dev ---
 base-devel
 cmake

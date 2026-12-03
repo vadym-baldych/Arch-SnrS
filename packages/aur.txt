@@ -1,5 +1,6 @@
 # AUR packages (installed with paru).
 visual-studio-code-bin
 papirus-folders     # orange folder icons
+hunspell-uk         # Ukrainian spellcheck dictionary
 wlogout             # power menu
 waypaper            # wallpaper picker used by Settings > Wallpaper
