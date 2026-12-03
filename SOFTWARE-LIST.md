@@ -134,7 +134,7 @@ Sources: official repos (pacman) unless marked **AUR**. Drivers marked *Intel*, 
 | Package | What it is | Source |
 |---|---|---|
 | `waybar` | Top bar | `packages/hyprland.txt` |
-| `wofi` | App launcher and pick lists (clipboard, themes) | `packages/hyprland.txt` |
+| `fuzzel` | App launcher and pick lists (clipboard, themes) | `packages/hyprland.txt` |
 | `mako` | Notifications | `packages/hyprland.txt` |
 | `wlogout` | Power menu (**AUR**) | `packages/aur.txt` |
 
@@ -359,5 +359,6 @@ Uninstalled on every run if still present (see `packages/removed.txt`).
 | `hyprpaper` | Replaced by `swaybg` + `waypaper` | `packages/removed.txt` |
 | `imv` | Replaced by `loupe` for images | `packages/removed.txt` |
 | `obsidian` | Replaced by Notion | `packages/removed.txt` |
+| `wofi` | Replaced by `fuzzel`: wofi could launch the previously highlighted app and drew overlapping rows | `packages/removed.txt` |
 | `pulseaudio` | Replaced by PipeWire | `scripts/audio-bluetooth.sh` |
 | `pulseaudio-bluetooth` | Replaced by PipeWire | `scripts/audio-bluetooth.sh` |

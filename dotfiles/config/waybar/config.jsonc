@@ -20,7 +20,7 @@
   "custom/logo": {
     "format": "\uf303",
     "tooltip-format": "Apps (SUPER+D)",
-    "on-click": "wofi --show drun"
+    "on-click": "pkill -x fuzzel || fuzzel"
   },
   "hyprland/workspaces": {
     "format": "{id}",

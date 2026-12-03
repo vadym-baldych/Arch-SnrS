@@ -5,6 +5,13 @@
 
 CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}"
 
+# Config folders the repo no longer ships: drop leftovers (git-ignored files
+# keep the folder alive in the repo) and their old links in ~/.config.
+for old in wofi; do
+  rm -rf -- "$ROOT/dotfiles/config/$old"
+  [[ -L "$CONFIG/$old" ]] && rm -f -- "$CONFIG/$old"
+done
+
 for dir in "$ROOT"/dotfiles/config/*/; do
   name="$(basename "$dir")"
   log "Linking ~/.config/$name"

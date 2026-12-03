@@ -73,12 +73,12 @@ An update:
 
 | Reset to the repo version | Kept as you set it |
 |---|---|
-| Hyprland config and keybinds, Waybar, wofi, kitty, mako, hyprlock, wlogout, starship, fastfetch, cava | Wallpaper (desktop and login screen), color theme and custom accent |
-| GTK colors, icons, fonts, login screen theme | Display layout, primary display, bar placement (Settings → Displays) |
+| Hyprland config and keybinds, Waybar, kitty, mako, hyprlock, wlogout, starship, fastfetch, cava | Wallpaper (desktop and login screen), color theme and custom accent |
+| GTK colors, icons, fonts, login screen theme | Display layout, primary display, bar placement (Settings → Displays), mouse and touchpad settings |
 | Default apps (what opens on click) | Volume, audio devices, Bluetooth pairings, Wi-Fi networks |
 | System tweaks (pacman.conf, zram, firewall, services) | Users, power mode, dark/light choice, btop options |
 
-> **Local edits to repo files are discarded without a backup.** Files in `~/.config/...` that this repo manages are symlinks into it, so editing them (including through Settings → Keyboard & mouse / Keyboard shortcuts) edits the repo. Commit and push a change to keep it.
+> **Local edits to repo files are discarded without a backup.** Files in `~/.config/...` that this repo manages are symlinks into it, so editing them (including through Settings → Keyboard / Keyboard shortcuts) edits the repo. Commit and push a change to keep it.
 
 **Removing a package:** move it from its list to `packages/removed.txt`. Every run uninstalls listed packages that are still installed. It skips any that are back in another list or that something else depends on, and pacman asks before removing.
 
@@ -91,7 +91,7 @@ An update:
 | Shortcut | Action |
 |---|---|
 | `SUPER + Enter` | Terminal (kitty) |
-| `SUPER + D` | App launcher (wofi) |
+| `SUPER + D` | App launcher (fuzzel); press again to close |
 | `SUPER + E` | File manager (Thunar) |
 | `SUPER + I` | Settings |
 | `SUPER + SHIFT + V` | Clipboard history: pick an entry to copy it again |
@@ -221,7 +221,7 @@ Open with `SUPER + I`, the ⚙ in the bar, or "Settings" in the launcher. It's a
 |---|---|
 | Personalization | Wallpaper picker, **Theme & accent color**, GTK theme/icons/cursor/fonts, Qt theme, **Dark style** switch, **Night light** switch |
 | Connectivity | **Wi-Fi** and **Bluetooth** switches, network connections (Wi-Fi, Ethernet, VPN), Bluetooth pairing |
-| Devices | **Displays**, volume slider, sound devices, keyboard & mouse settings, keyboard shortcuts |
+| Devices | **Displays**, volume slider, sound devices, **Mouse & touchpad**, keyboard config, keyboard shortcuts |
 | System | **Users**, power mode (performance / balanced / power saver), package updates, **Update desktop config**, About this PC |
 
 **Displays:**
@@ -232,6 +232,8 @@ Open with `SUPER + I`, the ⚙ in the bar, or "Settings" in the launcher. It's a
 - **Apply:** changes take effect immediately and revert after 15 seconds unless you click **Keep changes**, so a bad mode can't leave you with a black screen.
 
 **Theme & accent color:** click a theme to switch the whole desktop to it. Below that, two color buttons set a custom main and secondary accent; **Pick from screen** takes the accent from any pixel (say, your wallpaper); **Reset accent** goes back to the theme's own. See [Themes](#themes-and-accent-color).
+
+**Mouse & touchpad:** pointer speed, mouse acceleration (turn it off for 1:1 aim in games), scroll speed and natural scrolling for the mouse; tap to click, scroll speed and natural scrolling for touchpads. Changes apply instantly and are kept across updates (saved to `~/.config/hypr/input.lua`). **Reset to defaults** removes them.
 
 **Users:** add a user (standard or administrator), delete a user (removes their home folder), change passwords. Actions that need admin rights ask for your password.
 
@@ -278,13 +280,14 @@ Running apps reload right away. GTK apps that are already open pick up new color
 | Window borders | `hypr-colors.lua` → `~/.config/hypr/colors.lua` (used by `hypr/conf/theme.lua`) |
 | Lock screen | `hyprlock-colors.conf` → `~/.config/hypr/colors.conf` |
 | Top bar | `waybar-colors.css`, `waybar-theme.jsonc` (clock calendar) → `~/.config/waybar/` |
-| Launcher, power menu | `wofi-colors.css`, `wlogout-colors.css` → `colors.css` in their folders |
+| Launcher | `fuzzel.ini` → `~/.config/fuzzel/fuzzel.ini` |
+| Power menu | `wlogout-colors.css` → `~/.config/wlogout/colors.css` |
 | Terminal | `kitty-theme.conf` → `~/.config/kitty/current-theme.conf` |
 | Notifications, cava, prompt, btop | `mako.conf`, `cava.conf`, `starship.toml`, `btop.theme` → their config files |
 | GTK3 / GTK4 apps | `gtk3.css`, `gtk4.css` → `~/.config/gtk-*/gtk.css` |
 | Login screen | `sddm-theme.conf.user` → `/usr/share/sddm/themes/ember/theme.conf.user` |
 
-Layout and effects (gaps, rounding, blur, animations) are shared by all themes and live in `dotfiles/config/hypr/conf/theme.lua`, `waybar/style.css`, `wofi/style.css` and `wlogout/style.css`.
+Layout and effects (gaps, rounding, blur, animations) are shared by all themes and live in `dotfiles/config/hypr/conf/theme.lua`, `waybar/style.css` and `wlogout/style.css` (the launcher's layout is in its template).
 
 **Adding a theme:** copy a file in `themes/palettes/`, rename it and change the colors. `folder` is a [Papirus folder color](https://github.com/PapirusDevelopmentTeam/papirus-folders) and `gtk_accent` a GNOME accent name (blue, teal, green, yellow, orange, red, pink, purple, slate). It shows up in Settings and `arch-theme list` immediately.
 
@@ -363,10 +366,11 @@ sddm/                      login screen theme and wallpaper sync
 - `conf/binds.lua`: shortcuts
 - `conf/nvidia.lua`: NVIDIA machines only
 - `monitors.lua`: written by Settings → Displays
+- `input.lua`: written by Settings → Mouse & touchpad
 
 hypridle and hyprlock still use their own `.conf` files.
 
-**Files written on the PC** (git-ignored, kept across updates): `hypr/monitors.lua`, `hypr/conf/nvidia.lua`, `waybar/output.jsonc`, and the color files `arch-theme` generates (`hypr/colors.*`, `waybar/colors.css`, `waybar/theme.jsonc`, `wofi/colors.css`, `wlogout/colors.css`, `kitty/current-theme.conf`).
+**Files written on the PC** (git-ignored, kept across updates): `hypr/monitors.lua`, `hypr/input.lua`, `hypr/conf/nvidia.lua`, `waybar/output.jsonc`, and the color files `arch-theme` generates (`hypr/colors.*`, `waybar/colors.css`, `waybar/theme.jsonc`, `wlogout/colors.css`, `kitty/current-theme.conf`).
 
 ## Customizing
 

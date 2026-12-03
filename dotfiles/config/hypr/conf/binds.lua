@@ -1,7 +1,8 @@
 local mainMod     = "SUPER"
 local terminal    = "kitty"
 local fileManager = "thunar"
-local menu        = "wofi --show drun"
+-- Pressing the launcher key again closes it.
+local menu        = "pkill -x fuzzel || fuzzel"
 
 local function bind(keys, dispatcher, flags)
     hl.bind(keys, dispatcher, flags)
@@ -15,7 +16,7 @@ bind(mainMod .. " + D",           exec(menu))
 bind(mainMod .. " + I",           exec("hypr-settings"))
 bind(mainMod .. " + L",           exec("hyprlock"))
 bind(mainMod .. " + SHIFT + E",   exec("wlogout"))
-bind(mainMod .. " + SHIFT + V",   exec("cliphist list | wofi --dmenu | cliphist decode | wl-copy"))
+bind(mainMod .. " + SHIFT + V",   exec("cliphist list | fuzzel --dmenu --prompt 'Clipboard ❯ ' --placeholder 'Search history…' | cliphist decode | wl-copy"))
 bind(mainMod .. " + SHIFT + T",   exec("arch-theme pick"))
 bind(mainMod .. " + SHIFT + C",   exec("hyprpicker --autocopy"))
 

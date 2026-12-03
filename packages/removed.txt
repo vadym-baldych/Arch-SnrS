@@ -7,3 +7,4 @@
 hyprpaper   # replaced by swaybg + waypaper (Settings > Wallpaper)
 imv         # replaced by loupe for images
 obsidian    # replaced by Notion (notion-app-electron)
+wofi        # replaced by fuzzel (wofi launched stale entries, drew overlapping rows)

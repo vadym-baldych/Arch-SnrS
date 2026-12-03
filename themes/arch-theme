@@ -38,7 +38,7 @@ TARGETS = [
     ("hyprlock-colors.conf", "~/.config/hypr/colors.conf"),
     ("waybar-colors.css",   "~/.config/waybar/colors.css"),
     ("waybar-theme.jsonc",  "~/.config/waybar/theme.jsonc"),
-    ("wofi-colors.css",     "~/.config/wofi/colors.css"),
+    ("fuzzel.ini",          "~/.config/fuzzel/fuzzel.ini"),
     ("wlogout-colors.css",  "~/.config/wlogout/colors.css"),
     ("kitty-theme.conf",    "~/.config/kitty/current-theme.conf"),
     ("mako.conf",           "~/.config/mako/config"),
@@ -231,9 +231,10 @@ def main(argv):
             die("usage: arch-theme accent COLOR [COLOR2] | reset")
     elif cmd == "pick":
         names = {t["name"]: slug for slug, t in all_themes.items()}
-        if not shutil.which("wofi"):
-            die("wofi is not installed")
-        chosen = subprocess.run(["wofi", "--dmenu", "--prompt", "Theme", "--insensitive"],
+        if not shutil.which("fuzzel"):
+            die("fuzzel is not installed")
+        chosen = subprocess.run(["fuzzel", "--dmenu", "--prompt", "Theme ❯ ",
+                                 "--placeholder", "Pick a theme…"],
                                 input="\n".join(names), capture_output=True, text=True).stdout.strip()
         if chosen not in names:
             return
