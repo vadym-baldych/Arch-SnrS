@@ -20,7 +20,7 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402
+from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
 # display_layout.py sits next to this file (sys.path[0] follows the symlink).
 import display_layout as dl  # noqa: E402
@@ -34,6 +34,7 @@ WAYBAR_OUTPUT_FILE = os.path.expanduser("~/.config/waybar/output.jsonc")  # incl
 REVERT_SECONDS = 15
 SNAP_PX = 14  # snap distance on the arrangement canvas, in screen pixels
 WALLPAPERS = os.path.expanduser("~/Pictures/Wallpapers")
+ARCH_THEME = os.path.join(REPO, "themes", "arch-theme")
 NIGHT_LIGHT_TEMP = "4500"
 USERNAME_RE = re.compile(r"^[a-z_][a-z0-9_-]{0,31}$")
 
@@ -64,6 +65,54 @@ def read_file(path, default=""):
         return default
 
 
+def hex_rgb(value):
+    h = value.lstrip("#")
+    return tuple(int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
+
+
+def rgba_hex(rgba):
+    return "#{:02x}{:02x}{:02x}".format(*(round(c * 255) for c in (rgba.red, rgba.green, rgba.blue)))
+
+
+def load_palette():
+    try:
+        return json.loads(out([ARCH_THEME, "palette"]) or "{}")
+    except ValueError:
+        return {}
+
+
+def load_themes():
+    """[(slug, palette)] for every theme in themes/palettes/."""
+    folder = os.path.join(REPO, "themes", "palettes")
+    result = []
+    for f in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+        if f.endswith(".json"):
+            try:
+                with open(os.path.join(folder, f)) as fh:
+                    result.append((f[:-5], json.load(fh)))
+            except (OSError, ValueError):
+                pass
+    return result
+
+
+def swatches(colors, size=18):
+    """A row of round color dots."""
+    area = Gtk.DrawingArea(content_width=len(colors) * (size + 4), content_height=size,
+                           valign=Gtk.Align.CENTER)
+
+    def draw(_a, cr, _w, h):
+        for i, c in enumerate(colors):
+            cr.set_source_rgb(*hex_rgb(c))
+            cr.arc(i * (size + 4) + size / 2, h / 2, size / 2, 0, 6.2832)
+            cr.fill()
+            cr.set_source_rgba(1, 1, 1, 0.15)
+            cr.set_line_width(1)
+            cr.arc(i * (size + 4) + size / 2, h / 2, size / 2 - 0.5, 0, 6.2832)
+            cr.stroke()
+    area.set_draw_func(draw)
+    return area
+
+
 def rounded_rect(cr, x, y, w, h, r):
     r = max(0, min(r, w / 2, h / 2))
     cr.new_sub_path()
@@ -80,6 +129,7 @@ class SettingsWindow(Adw.ApplicationWindow):
                          default_width=720, default_height=780)
         self._loading = True
         self.profiles = []
+        self.palette = load_palette()
 
         self.toasts = Adw.ToastOverlay()
         self.nav = Adw.NavigationView()
@@ -158,6 +208,8 @@ class SettingsWindow(Adw.ApplicationWindow):
         page.add(g)
         self.launch_row(g, "preferences-desktop-wallpaper-symbolic", "Wallpaper",
                         "Pick from ~/Pictures/Wallpapers", ["waypaper", "--folder", WALLPAPERS])
+        self.sub_row(g, "applications-graphics-symbolic", "Theme & accent color",
+                     "Color theme for the whole desktop, custom accent", self.open_theme)
         self.launch_row(g, "preferences-desktop-appearance-symbolic", "Appearance",
                         "GTK theme, icons, cursor, fonts", ["nwg-look"])
         self.launch_row(g, "preferences-desktop-appearance-symbolic", "Qt appearance",
@@ -432,7 +484,7 @@ class SettingsWindow(Adw.ApplicationWindow):
             w, h = d.size
             x, y = ox + d.x * k, oy + d.y * k
             if d is self.selected:
-                cr.set_source_rgba(0.95, 0.64, 0.47, 0.95)  # Ember accent #f2a477
+                cr.set_source_rgba(*hex_rgb(self.palette.get("accent", "#f2a477")), 0.95)
             else:
                 cr.set_source_rgba(fg.red, fg.green, fg.blue, 0.18)
             rounded_rect(cr, x + 2, y + 2, w * k - 4, h * k - 4, 6)
@@ -441,7 +493,7 @@ class SettingsWindow(Adw.ApplicationWindow):
             mirrors = [m.name for m in self.displays if m.enabled and m.mirror == d.name]
             lines = [d.name, d.resolution] + [f"+ {n} (mirror)" for n in mirrors]
             if d is self.selected:
-                cr.set_source_rgb(0.08, 0.06, 0.05)  # dark text on the peach accent
+                cr.set_source_rgb(*hex_rgb(self.palette.get("bg", "#140f0d")))  # dark text on the accent
             else:
                 cr.set_source_rgba(fg.red, fg.green, fg.blue, 1)
             cr.select_font_face("Sans", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
@@ -549,6 +601,134 @@ class SettingsWindow(Adw.ApplicationWindow):
         dialog.present(self)
 
     # ---------- users ----------
+
+    # ---------- theme ----------
+
+    def open_theme(self):
+        self.palette = load_palette()
+        current = self.palette.get("slug")
+        page = Adw.PreferencesPage()
+
+        g = Adw.PreferencesGroup(
+            title="Theme",
+            description="Colors for the bar, windows, launcher, terminal, notifications, "
+                        "lock and login screen, and GTK apps. Also: SUPER+SHIFT+T.")
+        page.add(g)
+        self.theme_checks = {}
+        for slug, t in load_themes():
+            row = Adw.ActionRow(title=t.get("name", slug), activatable=True)
+            row.add_prefix(swatches([t["bg"], t["surface"], t["accent"], t["accent2"], t["fg"]]))
+            check = icon("object-select-symbolic")
+            check.set_visible(slug == current)
+            row.add_suffix(check)
+            self.theme_checks[slug] = check
+            row.connect("activated", lambda _r, s=slug: self.theme_command(["set", s]))
+            g.add(row)
+
+        g = Adw.PreferencesGroup(
+            title="Accent color",
+            description="Override the theme's accent. Picking a theme resets it.")
+        page.add(g)
+        self.accent_buttons = []
+        for key, title, subtitle in (
+                ("accent", "Accent", "Highlights, active workspace, borders"),
+                ("accent2", "Secondary accent", "Second color of the window border gradient")):
+            button = Gtk.ColorDialogButton(dialog=Gtk.ColorDialog(with_alpha=False),
+                                           valign=Gtk.Align.CENTER)
+            rgba = Gdk.RGBA()
+            rgba.parse(self.palette.get(key, "#f2a477"))
+            button.set_rgba(rgba)
+            button.connect("notify::rgba", self.on_accent_chosen)
+            row = Adw.ActionRow(title=title, subtitle=subtitle)
+            row.add_suffix(button)
+            g.add(row)
+            self.accent_buttons.append(button)
+
+        row = Adw.ActionRow(title="Pick from screen",
+                            subtitle="Click any pixel (wallpaper, window...) to use it as the accent",
+                            activatable=True)
+        row.add_prefix(icon("color-select-symbolic"))
+        row.connect("activated", lambda *_: self.pick_accent())
+        g.add(row)
+        self.reset_accent_row = Adw.ActionRow(title="Reset accent",
+                                              subtitle="Use the theme's own accent colors",
+                                              activatable=True)
+        self.reset_accent_row.add_prefix(icon("edit-undo-symbolic"))
+        self.reset_accent_row.connect("activated", lambda *_: self.theme_command(["accent", "reset"]))
+        self.reset_accent_row.set_sensitive(bool(self.palette.get("custom_accent")))
+        g.add(self.reset_accent_row)
+
+        self.nav.push(self.page("Theme & accent color", page))
+
+    def theme_command(self, args):
+        """Run arch-theme in the background, then refresh the page's state."""
+        try:
+            proc = Gio.Subprocess.new([ARCH_THEME] + args,
+                                      Gio.SubprocessFlags.STDERR_PIPE)
+        except GLib.Error as e:
+            self.toast(e.message)
+            return
+
+        def done(p, res):
+            try:
+                _ok, _out, err = p.communicate_utf8_finish(res)
+            except GLib.Error as e:
+                self.toast(e.message)
+                return
+            if not p.get_successful():
+                self.toast((err or "arch-theme failed").strip().splitlines()[-1])
+            self.update_theme_page()
+
+        proc.communicate_utf8_async(None, None, done)
+
+    def update_theme_page(self):
+        self.palette = load_palette()
+        for slug, check in getattr(self, "theme_checks", {}).items():
+            check.set_visible(slug == self.palette.get("slug"))
+        self._loading = True
+        try:
+            for button, key in zip(getattr(self, "accent_buttons", []), ("accent", "accent2")):
+                rgba = Gdk.RGBA()
+                rgba.parse(self.palette.get(key, "#f2a477"))
+                button.set_rgba(rgba)
+        finally:
+            self._loading = False
+        if hasattr(self, "reset_accent_row"):
+            self.reset_accent_row.set_sensitive(bool(self.palette.get("custom_accent")))
+
+    def on_accent_chosen(self, _button, _pspec):
+        if self._loading:
+            return
+        main, second = (rgba_hex(b.get_rgba()) for b in self.accent_buttons)
+        if main == self.palette.get("accent") and second == self.palette.get("accent2"):
+            return
+        if main != self.palette.get("accent") and second == self.palette.get("accent2") \
+                and not self.palette.get("custom_accent"):
+            self.theme_command(["accent", main])  # secondary follows the main color
+        else:
+            self.theme_command(["accent", main, second])
+
+    def pick_accent(self):
+        if not shutil.which("hyprpicker"):
+            self.toast("hyprpicker is not installed")
+            return
+        try:
+            proc = Gio.Subprocess.new(["hyprpicker", "--format=hex", "--no-fancy"],
+                                      Gio.SubprocessFlags.STDOUT_PIPE)
+        except GLib.Error as e:
+            self.toast(e.message)
+            return
+
+        def done(p, res):
+            try:
+                _ok, stdout, _err = p.communicate_utf8_finish(res)
+            except GLib.Error:
+                return
+            m = re.search(r"#?[0-9a-fA-F]{6}", stdout or "")
+            if m:
+                self.theme_command(["accent", m.group()])
+
+        proc.communicate_utf8_async(None, None, done)
 
     def open_users(self):
         page = Adw.PreferencesPage()

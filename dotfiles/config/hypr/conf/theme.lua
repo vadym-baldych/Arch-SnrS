@@ -1,10 +1,13 @@
--- "Ember" theme: warm, dark, minimal. Same palette as Waybar, wofi, kitty,
--- mako, hyprlock, GTK (see README "Theme"):
---   bg #140f0d  surface #2a201b  muted #3a2c25  fg #e8d5c4  dim #a89080
---   accent (peach) #f2a477  rust #d9653b  red #c2452d  gold #e0b56e
+-- Layout and effects for every theme. Colors come from ~/.config/hypr/colors.lua,
+-- which `arch-theme` writes for the chosen theme (Ember fallback below).
 --
 -- Kept in its own module: if a key here is wrong for your Hyprland version,
 -- only the look is affected; binds and autostart still load.
+
+local ok, c = pcall(require, "colors")
+if not ok or type(c) ~= "table" then
+    c = { accent = "f2a477", accent2 = "d9653b", muted = "3a2c25" }
+end
 
 hl.config({
     general = {
@@ -12,8 +15,8 @@ hl.config({
         gaps_out    = 12,
         border_size = 2,
         col = {
-            active_border   = { colors = { "rgba(f2a477ee)", "rgba(d9653bee)" }, angle = 45 },
-            inactive_border = "rgba(3a2c25cc)",
+            active_border   = { colors = { "rgba(" .. c.accent .. "ee)", "rgba(" .. c.accent2 .. "ee)" }, angle = 45 },
+            inactive_border = "rgba(" .. c.muted .. "cc)",
         },
     },
 

@@ -1,14 +1,6 @@
-/* Ember: warm, minimal floating islands. Palette shared with Hyprland,
-   wofi, kitty, mako, hyprlock and GTK (README "Theme"). */
-@define-color bg      rgba(20, 15, 13, 0.86);
-@define-color surface #2a201b;
-@define-color line    rgba(242, 164, 119, 0.16);
-@define-color fg      #e8d5c4;
-@define-color dim     #a89080;
-@define-color accent  #f2a477;
-@define-color rust    #d9653b;
-@define-color red     #c2452d;
-@define-color dark    #140f0d;
+/* Floating islands. Colors: colors.css, written by `arch-theme` for the
+   chosen theme (README "Themes"). */
+@import "colors.css";
 
 * {
   font-family: "JetBrainsMono Nerd Font";

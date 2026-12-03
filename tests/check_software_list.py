@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""Check that SOFTWARE-LIST.md lists exactly what the installer installs/removes.
+
+Installed: packages/*.txt (except removed.txt), `pacman_install` calls in
+scripts/*.sh, and paru-bin (scripts/aur.sh).
+Removed: packages/removed.txt and `pacman -Rns` calls in scripts/*.sh.
+Run: python3 tests/check_software_list.py   (exit code 1 on mismatch)
+"""
+import glob
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PKG = re.compile(r"^[a-z0-9@._+-]+$")
+
+
+def read_list(path):
+    names = set()
+    with open(path) as fh:
+        for line in fh:
+            line = line.split("#", 1)[0].strip()
+            if line:
+                names.add(line)
+    return names
+
+
+def script_packages(pattern):
+    """Package names following `pattern` in scripts, across `\\` continuations."""
+    names = set()
+    for path in glob.glob(os.path.join(ROOT, "scripts", "*.sh")):
+        if os.path.basename(path) == "lib.sh":  # helper definitions, not installs
+            continue
+        text = open(path).read().replace("\\\n", " ")
+        for line in text.splitlines():
+            line = line.split("#", 1)[0]
+            m = re.search(pattern, line)
+            if not m:
+                continue
+            for word in line[m.end():].split():
+                if word.startswith(("2>", ">", "|", "&", ";")):
+                    break
+                if PKG.match(word):
+                    names.add(word)
+    return names
+
+
+def documented():
+    text = open(os.path.join(ROOT, "SOFTWARE-LIST.md")).read()
+    installed_part, _, rest = text.partition("## Built into this repo")
+    removed_part = rest.partition("## Removed")[2]
+    row = re.compile(r"^\| `([^`]+)` \|", re.M)
+    return set(row.findall(installed_part)), set(row.findall(removed_part))
+
+
+def main():
+    installed = script_packages(r"\bpacman_install\b") | {"paru-bin"}
+    for path in glob.glob(os.path.join(ROOT, "packages", "*.txt")):
+        if os.path.basename(path) != "removed.txt":
+            installed |= read_list(path)
+    removed = read_list(os.path.join(ROOT, "packages", "removed.txt"))
+    removed |= script_packages(r"pacman -Rns( --noconfirm)?")
+
+    doc_installed, doc_removed = documented()
+    problems = []
+    for name in sorted(installed - doc_installed):
+        problems.append(f"installed but missing from SOFTWARE-LIST.md: {name}")
+    for name in sorted(doc_installed - installed):
+        problems.append(f"in SOFTWARE-LIST.md but not installed by any script/list: {name}")
+    for name in sorted(removed - doc_removed):
+        problems.append(f"removed but missing from SOFTWARE-LIST.md > Removed: {name}")
+    for name in sorted(doc_removed - removed):
+        problems.append(f"in SOFTWARE-LIST.md > Removed but not removed anywhere: {name}")
+
+    if problems:
+        print("\n".join(problems))
+        return 1
+    print(f"SOFTWARE-LIST.md is up to date ({len(installed)} installed, {len(removed)} removed)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

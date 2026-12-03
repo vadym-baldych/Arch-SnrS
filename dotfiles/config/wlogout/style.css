@@ -1,17 +1,18 @@
-/* Ember power menu */
+/* Power menu. Colors: colors.css, written by arch-theme. */
+@import "colors.css";
 * {
   font-family: "JetBrainsMono Nerd Font";
   background-image: none;
   box-shadow: none;
 }
 
-window { background-color: rgba(20, 15, 13, 0.75); }
+window { background-color: @shade; }
 
 button {
-  color: #e8d5c4;
+  color: @fg;
   font-size: 14px;
-  background-color: rgba(42, 32, 27, 0.9);
-  border: 1px solid rgba(242, 164, 119, 0.16);
+  background-color: @button;
+  border: 1px solid @line;
   border-radius: 16px;
   margin: 10px;
   background-repeat: no-repeat;
@@ -20,8 +21,8 @@ button {
 }
 
 button:focus, button:hover {
-  background-color: #f2a477;
-  color: #140f0d;
+  background-color: @accent;
+  color: @dark;
   outline-style: none;
 }
 

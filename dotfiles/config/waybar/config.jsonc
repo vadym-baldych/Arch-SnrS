@@ -1,6 +1,7 @@
 {
-  // Written by Settings > Displays ("Show the bar on"): {} or { "output": "DP-1" }
-  "include": ["~/.config/waybar/output.jsonc"],
+  // output.jsonc: written by Settings > Displays ("Show the bar on").
+  // theme.jsonc: the clock with theme colors, written by arch-theme.
+  "include": ["~/.config/waybar/output.jsonc", "~/.config/waybar/theme.jsonc"],
 
   // One floating top bar made of separate "islands" (see style.css).
   "layer": "top",
@@ -53,20 +54,6 @@
     "tooltip-format-deactivated": "Idle lock on"
   },
 
-  // ---------- center ----------
-  "clock": {
-    "format": "\uf017  {:%H:%M}",
-    "format-alt": "\uf073  {:%a %d %b}",
-    "tooltip-format": "<tt>{calendar}</tt>",
-    "calendar": {
-      "mode": "month",
-      "format": {
-        "months": "<span color='#f2a477'><b>{}</b></span>",
-        "weekdays": "<span color='#a89080'>{}</span>",
-        "today": "<span color='#140f0d' bgcolor='#f2a477'><b>{}</b></span>"
-      }
-    }
-  },
 
   // ---------- right ----------
   "mpris": {

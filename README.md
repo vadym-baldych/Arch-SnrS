@@ -3,12 +3,13 @@
 Turns a fresh Arch Linux install into a complete, themed **Hyprland** desktop with one command, and keeps it in sync with this repo afterwards.
 
 - **Desktop:** Hyprland (Lua config), one floating top bar, launcher, notifications, lock screen, power menu, login screen
-- **Look:** "Ember": warm, dark, minimal; the same palette and font everywhere
+- **Look:** 9 color themes (Ember by default, Catppuccin, Gruvbox, Tokyo Night, Nord, Rosé Pine, Dracula, Everforest, Kanagawa) plus a custom accent color; one palette and font across every app
 - **Hardware:** NVIDIA / AMD / Intel GPU drivers auto-detected, PipeWire audio, Bluetooth
 - **Apps:** file manager, image/video/music/PDF/office apps that open on click, browser, dev tools
 - **Gaming:** Steam, Proton, Lutris, Heroic, GameMode, MangoHud, Gamescope
 - **Settings app:** wallpaper, displays (drag-and-drop), Wi-Fi, Bluetooth, sound, users, power
 - **Updatable:** `./update.sh` pulls this repo and re-applies it
+- **Software list:** [SOFTWARE-LIST.md](SOFTWARE-LIST.md), everything installed, by category
 
 Tuned for an RTX 5080 + Ryzen 9 9900X3D, but it detects the hardware and works on other machines too.
 
@@ -20,7 +21,7 @@ Tuned for an RTX 5080 + Ryzen 9 9900X3D, but it detects the hardware and works o
 - [Mouse, bar and other controls](#mouse-bar-and-other-controls)
 - [Using the desktop](#using-the-desktop)
 - [Settings app](#settings-app)
-- [Theme: Ember](#theme-ember)
+- [Themes and accent color](#themes-and-accent-color)
 - [Gaming](#gaming)
 - [What gets installed](#what-gets-installed)
 - [Install steps](#install-steps)
@@ -70,7 +71,7 @@ An update:
 
 | Reset to the repo version | Kept as you set it |
 |---|---|
-| Hyprland config and keybinds, Waybar, wofi, kitty, mako, hyprlock, wlogout, starship, fastfetch, cava | Wallpaper (desktop and login screen) |
+| Hyprland config and keybinds, Waybar, wofi, kitty, mako, hyprlock, wlogout, starship, fastfetch, cava | Wallpaper (desktop and login screen), color theme and custom accent |
 | GTK colors, icons, fonts, login screen theme | Display layout, primary display, bar placement (Settings → Displays) |
 | Default apps (what opens on click) | Volume, audio devices, Bluetooth pairings, Wi-Fi networks |
 | System tweaks (pacman.conf, zram, firewall, services) | Users, power mode, dark/light choice, btop options |
@@ -92,6 +93,8 @@ An update:
 | `SUPER + E` | File manager (Thunar) |
 | `SUPER + I` | Settings |
 | `SUPER + SHIFT + V` | Clipboard history: pick an entry to copy it again |
+| `SUPER + SHIFT + T` | Switch color theme (pick from a list) |
+| `SUPER + SHIFT + C` | Color picker: click any pixel to copy its hex code |
 | `SUPER + L` | Lock the screen |
 | `SUPER + SHIFT + E` | Power menu (lock, log out, suspend, hibernate, reboot, shut down) |
 
@@ -210,7 +213,7 @@ Open with `SUPER + I`, the ⚙ in the bar, or "Settings" in the launcher. It's a
 
 | Section | What's inside |
 |---|---|
-| Personalization | Wallpaper picker, GTK theme/icons/cursor/fonts, Qt theme, **Dark style** switch, **Night light** switch |
+| Personalization | Wallpaper picker, **Theme & accent color**, GTK theme/icons/cursor/fonts, Qt theme, **Dark style** switch, **Night light** switch |
 | Connectivity | **Wi-Fi** and **Bluetooth** switches, network connections (Wi-Fi, Ethernet, VPN), Bluetooth pairing |
 | Devices | **Displays**, volume slider, sound devices, keyboard & mouse settings, keyboard shortcuts |
 | System | **Users**, power mode (performance / balanced / power saver), package updates, **Update desktop config**, About this PC |
@@ -221,30 +224,62 @@ Open with `SUPER + I`, the ⚙ in the bar, or "Settings" in the launcher. It's a
 - **Primary display:** workspace 1 opens there. The bar can show on all displays or the primary only.
 - **Apply:** changes take effect immediately and revert after 15 seconds unless you click **Keep changes**, so a bad mode can't leave you with a black screen.
 
+**Theme & accent color:** click a theme to switch the whole desktop to it. Below that, two color buttons set a custom main and secondary accent; **Pick from screen** takes the accent from any pixel (say, your wallpaper); **Reset accent** goes back to the theme's own. See [Themes](#themes-and-accent-color).
+
 **Users:** add a user (standard or administrator), delete a user (removes their home folder), change passwords. Actions that need admin rights ask for your password.
 
-## Theme: Ember
+## Themes and accent color
 
-Warm, dark and minimal: one floating top bar of rounded islands and no bottom bar. Every part uses the same palette and **JetBrainsMono Nerd Font**.
+One floating top bar of rounded islands, no bottom bar, **JetBrainsMono Nerd Font** everywhere. The colors come from a theme, and every part of the desktop switches together: window borders, bar, launcher, terminal, notifications, lock screen, power menu, login screen, GTK apps, Papirus folder color, prompt, btop and cava.
 
-| Role | Color |
+| Theme | Slug | Accent |
+|---|---|---|
+| Ember (default): warm peach on dark brown | `ember` | `#f2a477` |
+| Catppuccin Mocha | `catppuccin-mocha` | mauve |
+| Gruvbox Dark | `gruvbox` | orange |
+| Tokyo Night | `tokyo-night` | blue |
+| Nord | `nord` | frost |
+| Rosé Pine | `rose-pine` | rose |
+| Dracula | `dracula` | purple |
+| Everforest | `everforest` | green |
+| Kanagawa | `kanagawa` | wave blue |
+
+**Switching:** Settings → Theme & accent color, `SUPER + SHIFT + T`, or the terminal:
+
+```bash
+arch-theme list
+```
+
+```bash
+arch-theme set nord
+```
+
+**Custom accent color:** choose it in Settings (color buttons or **Pick from screen**), or:
+
+```bash
+arch-theme accent "#ff8800"
+```
+
+An optional second color sets the other end of the window-border gradient (`arch-theme accent "#ff8800" "#cc4400"`); without it, a darker shade of the first is used. `arch-theme accent reset` goes back to the theme's accent, and switching themes resets it too.
+
+Running apps reload right away. GTK apps that are already open pick up new colors after a restart. Your theme and accent are stored in `~/.local/state/arch-snrs/theme.json` and kept across updates.
+
+**How it works:** `themes/palettes/<slug>.json` holds each theme's colors (plus a 16-color terminal palette). `themes/arch-theme` fills them into the templates in `themes/templates/` and writes the results:
+
+| Part | Template → written to |
 |---|---|
-| Background | `#140f0d` |
-| Surface | `#2a201b` / `#3a2c25` |
-| Text / dimmed text | `#e8d5c4` / `#a89080` |
-| Accent (peach) | `#f2a477` |
-| Rust / red / gold | `#d9653b` / `#c2452d` / `#e0b56e` |
+| Window borders | `hypr-colors.lua` → `~/.config/hypr/colors.lua` (used by `hypr/conf/theme.lua`) |
+| Lock screen | `hyprlock-colors.conf` → `~/.config/hypr/colors.conf` |
+| Top bar | `waybar-colors.css`, `waybar-theme.jsonc` (clock calendar) → `~/.config/waybar/` |
+| Launcher, power menu | `wofi-colors.css`, `wlogout-colors.css` → `colors.css` in their folders |
+| Terminal | `kitty-theme.conf` → `~/.config/kitty/current-theme.conf` |
+| Notifications, cava, prompt, btop | `mako.conf`, `cava.conf`, `starship.toml`, `btop.theme` → their config files |
+| GTK3 / GTK4 apps | `gtk3.css`, `gtk4.css` → `~/.config/gtk-*/gtk.css` |
+| Login screen | `sddm-theme.conf.user` → `/usr/share/sddm/themes/ember/theme.conf.user` |
 
-| Part | File |
-|---|---|
-| Borders, gaps, blur, shadows, animations | `dotfiles/config/hypr/conf/theme.lua` |
-| Top bar | `dotfiles/config/waybar/` |
-| Launcher | `dotfiles/config/wofi/` |
-| Terminal (16-color palette) | `dotfiles/config/kitty/kitty.conf` |
-| Notifications / lock screen / power menu | `dotfiles/config/mako/config`, `hypr/hyprlock.conf`, `wlogout/style.css` |
-| GTK3 / GTK4 apps | `dotfiles/theme/gtk3.css`, `gtk4.css` (with adw-gtk3, Papirus icons, orange folders) |
-| Login screen (SDDM) | `sddm/ember/` |
-| Prompt, fastfetch, cava, btop | `dotfiles/config/starship/`, `fastfetch/`, `cava/`, `btop/themes/` |
+Layout and effects (gaps, rounding, blur, animations) are shared by all themes and live in `dotfiles/config/hypr/conf/theme.lua`, `waybar/style.css`, `wofi/style.css` and `wlogout/style.css`.
+
+**Adding a theme:** copy a file in `themes/palettes/`, rename it and change the colors. `folder` is a [Papirus folder color](https://github.com/PapirusDevelopmentTeam/papirus-folders) and `gtk_accent` a GNOME accent name (blue, teal, green, yellow, orange, red, pink, purple, slate). It shows up in Settings and `arch-theme list` immediately.
 
 No wallpaper is included; warm pixel art fits the theme best.
 
@@ -263,6 +298,8 @@ sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/ember
 - **NVIDIA:** RTX 50-series cards need the open kernel modules (`nvidia-open-dkms`), which the `drivers` step installs.
 
 ## What gets installed
+
+**Full list:** [SOFTWARE-LIST.md](SOFTWARE-LIST.md) has every package by category, with what it does and which file installs it.
 
 The package lists are plain text, one package per line:
 
@@ -292,7 +329,7 @@ Drivers and audio/Bluetooth packages are chosen in `scripts/drivers.sh` and `scr
 | `gaming` | Gaming packages, GameMode group |
 | `dotfiles` | Symlinks `dotfiles/config/*` into `~/.config` and `dotfiles/home/*` into `~`; zsh as login shell |
 | `settings-app` | Installs the Settings app and the wallpaper picker config |
-| `theme` | GTK theme and colors, icons, fonts, btop theme, login screen + wallpaper sync |
+| `theme` | Installs `arch-theme` and applies your color theme; GTK theme, icons, fonts, login screen + wallpaper sync |
 | `default-apps` | Sets which app opens each file type |
 | `services` | NetworkManager, SDDM, firewall (ufw: deny incoming), zram, SSD trim, package cache cleanup, power profiles |
 | `removals` | Uninstalls packages listed in `packages/removed.txt` |
@@ -306,9 +343,10 @@ scripts/                   one file per step + lib.sh helpers
 packages/                  package lists
 dotfiles/config/<app>/     linked to ~/.config/<app>
 dotfiles/home/             linked to ~ (.zshrc)
-dotfiles/theme/            GTK color overrides
+themes/                    color themes: palettes, templates, arch-theme
 dotfiles/optional/         files enabled per machine (NVIDIA env)
 settings/                  Settings app + display layout logic and tests
+tests/                     repo checks (SOFTWARE-LIST.md in sync with the package lists)
 sddm/                      login screen theme and wallpaper sync
 ```
 
@@ -321,13 +359,13 @@ sddm/                      login screen theme and wallpaper sync
 
 hypridle and hyprlock still use their own `.conf` files.
 
-**Files written on the PC** (git-ignored, kept across updates): `hypr/monitors.lua`, `hypr/conf/nvidia.lua`, `waybar/output.jsonc`, `btop/btop.conf`.
+**Files written on the PC** (git-ignored, kept across updates): `hypr/monitors.lua`, `hypr/conf/nvidia.lua`, `waybar/output.jsonc`, and the color files `arch-theme` generates (`hypr/colors.*`, `waybar/colors.css`, `waybar/theme.jsonc`, `wofi/colors.css`, `wlogout/colors.css`, `kitty/current-theme.conf`).
 
 ## Customizing
 
-- **Software:** add packages to `packages/*.txt`. To uninstall something later, move it to `packages/removed.txt`.
+- **Software:** add packages to `packages/*.txt` and to [SOFTWARE-LIST.md](SOFTWARE-LIST.md). To uninstall something later, move it to `packages/removed.txt` (and to the Removed section of the list). `python3 tests/check_software_list.py` tells you if the list is out of date.
 - **Configs:** edit files in `dotfiles/`. Changes apply live (most apps reload automatically). Commit and push them, or the next update resets them.
-- **Colors:** the palette is repeated in each app's config (see [Theme](#theme-ember)); search and replace a hex value to change it everywhere.
+- **Colors:** switch themes or set an accent (see [Themes](#themes-and-accent-color)). To change how an app uses the colors, edit its template in `themes/templates/` and run `arch-theme apply`.
 - **Keyboard layout:** set `kb_layout` in `dotfiles/config/hypr/conf/main.lua` (e.g. `"us,ua"` with `kb_options = "grp:alt_shift_toggle"`).
 - **Old NVIDIA cards** (before RTX 20 / GTX 16): swap `nvidia-open-dkms` in `scripts/drivers.sh` for a legacy driver from the AUR.
 - **Intel CPU temperature in the bar:** replace the `hwmon-path-abs` lines in `dotfiles/config/waybar/config.jsonc` with `"thermal-zone": 0`.

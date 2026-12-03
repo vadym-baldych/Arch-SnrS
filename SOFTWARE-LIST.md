@@ -1,0 +1,332 @@
+# Software list
+
+Everything this repo installs on the PC, grouped by what it's for.
+
+- **Source** is the file that installs it. To add or remove software, edit that file and this list together.
+- `tests/check_software_list.py` checks that the two match; run it before committing.
+- To uninstall something, move it to `packages/removed.txt` and to [Removed](#removed) at the end of this file.
+
+Sources: official repos (pacman) unless marked **AUR**. Drivers marked *Intel*, *AMD* or *NVIDIA* are installed only when that hardware is detected.
+
+## Contents
+
+- [Base system and package management](#base-system-and-package-management)
+- [Drivers and hardware](#drivers-and-hardware)
+- [Audio](#audio)
+- [Bluetooth](#bluetooth)
+- [Network and security](#network-and-security)
+- [Desktop: Hyprland](#desktop-hyprland)
+- [Bar, launcher, notifications, power menu](#bar-launcher-notifications-power-menu)
+- [Wallpaper](#wallpaper)
+- [Screenshots, clipboard, colors](#screenshots-clipboard-colors)
+- [Look and theming](#look-and-theming)
+- [Fonts](#fonts)
+- [App toolkit support](#app-toolkit-support)
+- [Terminal and shell](#terminal-and-shell)
+- [Command-line tools](#command-line-tools)
+- [Files and storage](#files-and-storage)
+- [Open-on-click apps](#open-on-click-apps)
+- [Internet and productivity](#internet-and-productivity)
+- [Development](#development)
+- [Power and memory](#power-and-memory)
+- [Gaming](#gaming)
+- [Built into this repo](#built-into-this-repo)
+- [Removed](#removed)
+
+## Base system and package management
+
+| Package | What it is | Source |
+|---|---|---|
+| `base-devel` | Compilers and build tools (needed for AUR packages) | `scripts/base.sh`, `packages/pacman.txt` |
+| `git` | Version control; also pulls this repo on updates | `scripts/base.sh`, `packages/pacman.txt` |
+| `curl` | Downloads from the command line | `scripts/base.sh`, `packages/pacman.txt` |
+| `reflector` | Picks the fastest pacman mirrors | `scripts/base.sh`, `packages/pacman.txt` |
+| `pacman-contrib` | pacman helpers; weekly package cache cleanup (`paccache`) | `packages/pacman.txt` |
+| `paru-bin` | AUR helper (**AUR**, built by the installer) | `scripts/aur.sh` |
+
+## Drivers and hardware
+
+| Package | What it is | Source |
+|---|---|---|
+| `amd-ucode` | CPU microcode updates (*AMD CPU*) | `scripts/drivers.sh` |
+| `intel-ucode` | CPU microcode updates (*Intel CPU*) | `scripts/drivers.sh` |
+| `linux-headers` | Kernel headers for building the NVIDIA module (*NVIDIA*) | `scripts/drivers.sh` |
+| `nvidia-open-dkms` | NVIDIA open kernel driver, required for RTX 50 (*NVIDIA*) | `scripts/drivers.sh` |
+| `nvidia-utils` | NVIDIA OpenGL/Vulkan userspace (*NVIDIA*) | `scripts/drivers.sh` |
+| `lib32-nvidia-utils` | 32-bit NVIDIA libraries for Steam/Wine (*NVIDIA*) | `scripts/drivers.sh` |
+| `nvidia-settings` | NVIDIA control panel (*NVIDIA*) | `scripts/drivers.sh` |
+| `libva-nvidia-driver` | Hardware video decoding on NVIDIA (*NVIDIA*) | `scripts/drivers.sh` |
+| `egl-wayland` | NVIDIA EGL support for Wayland (*NVIDIA*) | `scripts/drivers.sh` |
+| `mesa` | Open-source OpenGL (*AMD / Intel GPU*) | `scripts/drivers.sh` |
+| `lib32-mesa` | 32-bit Mesa for Steam/Wine (*AMD / Intel GPU*) | `scripts/drivers.sh` |
+| `vulkan-radeon` | Vulkan driver (*AMD GPU*) | `scripts/drivers.sh` |
+| `lib32-vulkan-radeon` | 32-bit Vulkan driver (*AMD GPU*) | `scripts/drivers.sh` |
+| `libva-mesa-driver` | Hardware video decoding (*AMD GPU*) | `scripts/drivers.sh` |
+| `vulkan-intel` | Vulkan driver (*Intel GPU*) | `scripts/drivers.sh` |
+| `lib32-vulkan-intel` | 32-bit Vulkan driver (*Intel GPU*) | `scripts/drivers.sh` |
+| `intel-media-driver` | Hardware video decoding (*Intel GPU*) | `scripts/drivers.sh` |
+| `vulkan-tools` | `vulkaninfo`, to check the Vulkan setup | `scripts/drivers.sh` |
+| `libva-utils` | `vainfo`, to check hardware video decoding | `scripts/drivers.sh` |
+| `pciutils` | `lspci` (used to detect the GPU) | `scripts/base.sh`, `packages/pacman.txt` |
+| `usbutils` | `lsusb` | `packages/pacman.txt` |
+| `lm_sensors` | CPU/board temperature sensors | `packages/pacman.txt` |
+| `brightnessctl` | Laptop screen brightness keys | `packages/hyprland.txt` |
+
+## Audio
+
+| Package | What it is | Source |
+|---|---|---|
+| `pipewire` | Audio/video server | `scripts/audio-bluetooth.sh` |
+| `pipewire-alsa` | ALSA apps through PipeWire | `scripts/audio-bluetooth.sh` |
+| `pipewire-pulse` | PulseAudio apps through PipeWire | `scripts/audio-bluetooth.sh` |
+| `pipewire-jack` | JACK (pro audio) apps through PipeWire | `scripts/audio-bluetooth.sh` |
+| `wireplumber` | PipeWire session manager (`wpctl`) | `scripts/audio-bluetooth.sh` |
+| `alsa-utils` | Low-level sound tools (`alsamixer`) | `scripts/audio-bluetooth.sh` |
+| `alsa-firmware` | Firmware for some sound cards | `scripts/audio-bluetooth.sh` |
+| `sof-firmware` | Firmware for modern laptop/onboard audio | `scripts/audio-bluetooth.sh` |
+| `pavucontrol` | Sound devices and per-app volume (Settings → Sound devices) | `scripts/audio-bluetooth.sh` |
+| `playerctl` | Media keys and the bar's player controls | `scripts/audio-bluetooth.sh` |
+| `lib32-pipewire` | 32-bit PipeWire for games | `packages/gaming.txt` |
+| `lib32-libpulse` | 32-bit PulseAudio client for games | `packages/gaming.txt` |
+
+## Bluetooth
+
+| Package | What it is | Source |
+|---|---|---|
+| `bluez` | Bluetooth stack | `scripts/audio-bluetooth.sh` |
+| `bluez-utils` | `bluetoothctl` | `scripts/audio-bluetooth.sh` |
+| `blueman` | Bluetooth pairing app and tray icon | `scripts/audio-bluetooth.sh` |
+
+## Network and security
+
+| Package | What it is | Source |
+|---|---|---|
+| `networkmanager` | Network connections (Wi-Fi, Ethernet, VPN) | `packages/pacman.txt` |
+| `network-manager-applet` | Tray icon and connection editor | `packages/pacman.txt` |
+| `ufw` | Firewall (blocks incoming connections) | `packages/pacman.txt` |
+| `openssh` | SSH client and server | `packages/pacman.txt` |
+| `wget` | Downloads from the command line | `packages/pacman.txt` |
+| `rsync` | Fast file sync and copy | `packages/pacman.txt` |
+| `bind` | DNS tools (`dig`, `nslookup`) | `packages/pacman.txt` |
+
+## Desktop: Hyprland
+
+| Package | What it is | Source |
+|---|---|---|
+| `hyprland` | Tiling Wayland compositor (the desktop) | `packages/hyprland.txt` |
+| `uwsm` | Starts Hyprland as a systemd session | `packages/hyprland.txt` |
+| `hyprlock` | Lock screen | `packages/hyprland.txt` |
+| `hypridle` | Locks and turns screens off when idle | `packages/hyprland.txt` |
+| `hyprpolkitagent` | Password prompts for admin actions | `packages/hyprland.txt` |
+| `hyprsunset` | Night light | `packages/hyprland.txt` |
+| `xdg-desktop-portal-hyprland` | Screen sharing, screenshots for apps | `packages/hyprland.txt` |
+| `xdg-desktop-portal-gtk` | File chooser dialogs for apps | `packages/hyprland.txt` |
+| `polkit` | Permission system for admin actions | `packages/pacman.txt` |
+| `sddm` | Login screen | `packages/pacman.txt` |
+| `xdg-user-dirs` | Creates Documents, Downloads, Pictures... | `packages/pacman.txt` |
+| `xdg-utils` | `xdg-open`, `xdg-mime` (default apps) | `packages/pacman.txt` |
+
+## Bar, launcher, notifications, power menu
+
+| Package | What it is | Source |
+|---|---|---|
+| `waybar` | Top bar | `packages/hyprland.txt` |
+| `wofi` | App launcher and pick lists (clipboard, themes) | `packages/hyprland.txt` |
+| `mako` | Notifications | `packages/hyprland.txt` |
+| `wlogout` | Power menu | `packages/hyprland.txt` |
+
+## Wallpaper
+
+| Package | What it is | Source |
+|---|---|---|
+| `swaybg` | Draws the wallpaper | `packages/hyprland.txt` |
+| `waypaper` | Wallpaper picker (Settings → Wallpaper) (**AUR**) | `packages/aur.txt` |
+
+## Screenshots, clipboard, colors
+
+| Package | What it is | Source |
+|---|---|---|
+| `grim` | Takes screenshots | `packages/hyprland.txt` |
+| `slurp` | Selects a screen area | `packages/hyprland.txt` |
+| `swappy` | Annotates screenshots | `packages/hyprland.txt` |
+| `wl-clipboard` | Copy/paste from the command line | `packages/hyprland.txt` |
+| `cliphist` | Clipboard history (`SUPER + SHIFT + V`) | `packages/hyprland.txt` |
+| `hyprpicker` | Color picker (`SUPER + SHIFT + C`, accent from screen) | `packages/hyprland.txt` |
+
+## Look and theming
+
+| Package | What it is | Source |
+|---|---|---|
+| `adw-gtk-theme` | libadwaita look for GTK3 apps | `packages/hyprland.txt` |
+| `papirus-icon-theme` | Icon theme | `packages/hyprland.txt` |
+| `papirus-folders` | Recolors Papirus folders to match the theme (**AUR**) | `packages/aur.txt` |
+| `adwaita-icon-theme` | Fallback icons and cursor | `packages/hyprland.txt` |
+| `nwg-look` | GTK theme, icons, cursor, fonts (Settings → Appearance) | `packages/hyprland.txt` |
+| `qt5ct` | Qt 5 app appearance | `packages/hyprland.txt` |
+| `qt6ct` | Qt 6 app appearance (Settings → Qt appearance) | `packages/hyprland.txt` |
+| `qt6-imageformats` | Lets the login screen show .webp/.tiff wallpapers | `packages/hyprland.txt` |
+| `cava` | Audio visualizer in the terminal | `packages/hyprland.txt` |
+
+## Fonts
+
+| Package | What it is | Source |
+|---|---|---|
+| `ttf-jetbrains-mono-nerd` | Main UI and terminal font, with icons | `packages/fonts.txt` |
+| `ttf-font-awesome` | Icon font | `packages/fonts.txt` |
+| `noto-fonts` | General text font | `packages/fonts.txt` |
+| `noto-fonts-cjk` | Chinese, Japanese, Korean | `packages/fonts.txt` |
+| `noto-fonts-emoji` | Emoji | `packages/fonts.txt` |
+| `ttf-liberation` | Arial/Times/Courier-compatible fonts for documents | `packages/fonts.txt` |
+
+## App toolkit support
+
+| Package | What it is | Source |
+|---|---|---|
+| `gtk3` | GTK 3 toolkit | `packages/hyprland.txt` |
+| `gtk4` | GTK 4 toolkit | `packages/hyprland.txt` |
+| `libadwaita` | GNOME-style widgets (Settings app) | `packages/hyprland.txt` |
+| `qt5-wayland` | Wayland support for Qt 5 apps | `packages/hyprland.txt` |
+| `qt6-wayland` | Wayland support for Qt 6 apps | `packages/hyprland.txt` |
+| `python-gobject` | Python bindings for GTK (Settings app) | `packages/hyprland.txt` |
+| `python-cairo` | Drawing in Python (Settings → Displays map) | `packages/hyprland.txt` |
+
+## Terminal and shell
+
+| Package | What it is | Source |
+|---|---|---|
+| `kitty` | Terminal | `packages/hyprland.txt` |
+| `zsh` | Shell (set as login shell) | `packages/pacman.txt` |
+| `zsh-autosuggestions` | Suggests commands from history | `packages/pacman.txt` |
+| `zsh-syntax-highlighting` | Colors commands as you type | `packages/pacman.txt` |
+| `starship` | Prompt | `packages/pacman.txt` |
+| `tmux` | Terminal multiplexer | `packages/pacman.txt` |
+| `fastfetch` | System info (`ff`) | `packages/pacman.txt` |
+
+## Command-line tools
+
+| Package | What it is | Source |
+|---|---|---|
+| `neovim` | Text editor | `packages/pacman.txt` |
+| `htop` | Process viewer | `packages/pacman.txt` |
+| `btop` | Process and resource monitor | `packages/pacman.txt` |
+| `ripgrep` | Fast text search (`rg`) | `packages/pacman.txt` |
+| `fd` | Fast file search | `packages/pacman.txt` |
+| `fzf` | Fuzzy finder | `packages/pacman.txt` |
+| `bat` | `cat` with syntax highlighting | `packages/pacman.txt` |
+| `eza` | Modern `ls` | `packages/pacman.txt` |
+| `zoxide` | Smart `cd` (`z`) | `packages/pacman.txt` |
+| `jq` | JSON processor | `packages/pacman.txt` |
+| `man-db` | `man` pages | `packages/pacman.txt` |
+| `man-pages` | Linux manual pages | `packages/pacman.txt` |
+| `tldr` | Short command examples | `packages/pacman.txt` |
+| `github-cli` | GitHub from the terminal (`gh`) | `packages/pacman.txt` |
+| `unzip` | Extract .zip | `packages/pacman.txt` |
+| `zip` | Create .zip | `packages/pacman.txt` |
+| `p7zip` | 7-Zip archives | `packages/pacman.txt` |
+
+## Files and storage
+
+| Package | What it is | Source |
+|---|---|---|
+| `thunar` | File manager | `packages/pacman.txt` |
+| `thunar-archive-plugin` | Extract/compress from the right-click menu | `packages/pacman.txt` |
+| `thunar-volman` | Auto-mount USB drives and phones | `packages/pacman.txt` |
+| `thunar-media-tags-plugin` | Music tags and bulk rename | `packages/pacman.txt` |
+| `tumbler` | Thumbnails | `packages/pacman.txt` |
+| `ffmpegthumbnailer` | Video thumbnails | `packages/pacman.txt` |
+| `poppler-glib` | PDF thumbnails | `packages/pacman.txt` |
+| `file-roller` | Archive manager | `packages/pacman.txt` |
+| `gvfs` | Trash, network and removable drives in the file manager | `packages/pacman.txt` |
+| `gvfs-mtp` | Android phones | `packages/pacman.txt` |
+| `gvfs-smb` | Windows/Samba network shares | `packages/pacman.txt` |
+| `gvfs-afc` | iPhones | `packages/pacman.txt` |
+| `udisks2` | Mounting drives without root | `packages/pacman.txt` |
+| `ntfs-3g` | Windows (NTFS) drives | `packages/pacman.txt` |
+| `exfatprogs` | exFAT drives (SD cards, USB sticks) | `packages/pacman.txt` |
+| `dosfstools` | FAT drives | `packages/pacman.txt` |
+
+## Open-on-click apps
+
+Set as the default for their file types by `scripts/default-apps.sh`.
+
+| Package | What it is | Source |
+|---|---|---|
+| `loupe` | Images (arrow keys browse the folder) | `packages/pacman.txt` |
+| `mpv` | Video | `packages/pacman.txt` |
+| `audacious` | Music | `packages/pacman.txt` |
+| `zathura` | PDF and EPUB | `packages/pacman.txt` |
+| `zathura-pdf-mupdf` | PDF/EPUB support for zathura | `packages/pacman.txt` |
+| `libreoffice-fresh` | Word, Excel, PowerPoint and ODF documents | `packages/pacman.txt` |
+| `mousepad` | Plain text, configs, logs | `packages/pacman.txt` |
+
+## Internet and productivity
+
+| Package | What it is | Source |
+|---|---|---|
+| `firefox` | Web browser | `packages/pacman.txt` |
+| `obsidian` | Markdown notes | `packages/pacman.txt` |
+
+## Development
+
+| Package | What it is | Source |
+|---|---|---|
+| `visual-studio-code-bin` | Code editor (**AUR**) | `packages/aur.txt` |
+| `cmake` | C/C++ build system | `packages/pacman.txt` |
+| `python` | Python | `packages/pacman.txt` |
+| `python-pip` | Python package installer | `packages/pacman.txt` |
+| `nodejs` | JavaScript runtime | `packages/pacman.txt` |
+| `npm` | JavaScript package manager | `packages/pacman.txt` |
+| `rustup` | Rust toolchain installer | `packages/pacman.txt` |
+| `go` | Go | `packages/pacman.txt` |
+| `docker` | Containers | `packages/pacman.txt` |
+| `docker-compose` | Multi-container setups | `packages/pacman.txt` |
+
+## Power and memory
+
+| Package | What it is | Source |
+|---|---|---|
+| `power-profiles-daemon` | Performance / balanced / power saver (Settings → Power mode) | `packages/pacman.txt` |
+| `zram-generator` | Compressed swap in RAM | `packages/pacman.txt` |
+
+## Gaming
+
+| Package | What it is | Source |
+|---|---|---|
+| `steam` | Steam (with Proton for Windows games) | `packages/gaming.txt` |
+| `lutris` | Launcher for games from any source | `packages/gaming.txt` |
+| `heroic-games-launcher-bin` | Epic, GOG and Amazon games (**AUR**) | `packages/gaming-aur.txt` |
+| `protonup-qt` | Installs GE-Proton and other Proton builds (**AUR**) | `packages/gaming-aur.txt` |
+| `wine-staging` | Runs Windows programs | `packages/gaming.txt` |
+| `winetricks` | Wine helper for extra Windows libraries | `packages/gaming.txt` |
+| `gamemode` | CPU/GPU performance mode while gaming | `packages/gaming.txt` |
+| `lib32-gamemode` | 32-bit GameMode | `packages/gaming.txt` |
+| `mangohud` | FPS and hardware overlay | `packages/gaming.txt` |
+| `lib32-mangohud` | 32-bit MangoHud | `packages/gaming.txt` |
+| `gamescope` | Gaming compositor (upscaling, frame limits) | `packages/gaming.txt` |
+| `vulkan-icd-loader` | Vulkan loader | `packages/gaming.txt` |
+| `lib32-vulkan-icd-loader` | 32-bit Vulkan loader | `packages/gaming.txt` |
+
+32-bit audio libraries for games are listed under [Audio](#audio).
+
+## Built into this repo
+
+Not packages: tools from this repo that the installer puts on the PC.
+
+| Tool | What it is | Where |
+|---|---|---|
+| `hypr-settings` | The Settings app | `settings/hypr-settings.py` |
+| `arch-theme` | Color theme and accent switcher | `themes/arch-theme` |
+| Ember login screen | SDDM theme: wallpaper behind frosted glass | `sddm/ember/` |
+| `ember-login-wallpaper` | Copies your wallpaper to the login screen | `sddm/ember-login-wallpaper` |
+| `install.sh`, `update.sh` | Installer and updater | repo root |
+
+## Removed
+
+Uninstalled on every run if still present (see `packages/removed.txt`).
+
+| Package | Why | Source |
+|---|---|---|
+| `hyprpaper` | Replaced by `swaybg` + `waypaper` | `packages/removed.txt` |
+| `imv` | Replaced by `loupe` for images | `packages/removed.txt` |
+| `pulseaudio` | Replaced by PipeWire | `scripts/audio-bluetooth.sh` |
+| `pulseaudio-bluetooth` | Replaced by PipeWire | `scripts/audio-bluetooth.sh` |

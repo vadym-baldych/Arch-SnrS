@@ -16,6 +16,8 @@ bind(mainMod .. " + I",           exec("hypr-settings"))
 bind(mainMod .. " + L",           exec("hyprlock"))
 bind(mainMod .. " + SHIFT + E",   exec("wlogout"))
 bind(mainMod .. " + SHIFT + V",   exec("cliphist list | wofi --dmenu | cliphist decode | wl-copy"))
+bind(mainMod .. " + SHIFT + T",   exec("arch-theme pick"))
+bind(mainMod .. " + SHIFT + C",   exec("hyprpicker --autocopy"))
 
 -- Windows
 bind(mainMod .. " + Q",           hl.dsp.window.close())

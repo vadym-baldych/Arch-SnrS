@@ -1,0 +1,253 @@
+#!/usr/bin/env python3
+"""arch-theme: switch the desktop color theme.
+
+    arch-theme list                 themes (slug and name), current marked with *
+    arch-theme current              current theme slug
+    arch-theme set SLUG             switch theme (resets any custom accent)
+    arch-theme accent COLOR [COLOR2]  custom main (and secondary) accent, e.g. "#ff8800"
+    arch-theme accent reset         back to the theme's own accent
+    arch-theme pick                 choose a theme from a launcher menu
+    arch-theme apply                re-render the current theme (used by install/update)
+    arch-theme folder-color         Papirus folder color for the current theme
+    arch-theme palette              current colors as JSON (used by the Settings app)
+
+Options: --dest DIR renders into DIR instead of the real locations (testing),
+         --no-reload skips reloading running apps.
+
+Palettes live in themes/palettes/*.json, templates in themes/templates/.
+Your choice is stored in ~/.local/state/arch-snrs/theme.json and kept on updates.
+"""
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.realpath(__file__))
+PALETTES = os.path.join(HERE, "palettes")
+TEMPLATES = os.path.join(HERE, "templates")
+STATE = os.path.expanduser("~/.local/state/arch-snrs/theme.json")
+DEFAULT = "ember"
+HEX_RE = re.compile(r"^#?([0-9a-fA-F]{6})$")
+PLACEHOLDER = re.compile(r"\{\{\s*([a-z0-9_]+)(?:\.(hex|rgb))?\s*\}\}")
+
+# template file -> where it is written
+TARGETS = [
+    ("hypr-colors.lua",     "~/.config/hypr/colors.lua"),
+    ("hyprlock-colors.conf", "~/.config/hypr/colors.conf"),
+    ("waybar-colors.css",   "~/.config/waybar/colors.css"),
+    ("waybar-theme.jsonc",  "~/.config/waybar/theme.jsonc"),
+    ("wofi-colors.css",     "~/.config/wofi/colors.css"),
+    ("wlogout-colors.css",  "~/.config/wlogout/colors.css"),
+    ("kitty-theme.conf",    "~/.config/kitty/current-theme.conf"),
+    ("mako.conf",           "~/.config/mako/config"),
+    ("cava.conf",           "~/.config/cava/config"),
+    ("starship.toml",       "~/.config/starship/starship.toml"),
+    ("btop.theme",          "~/.config/btop/themes/current.theme"),
+    ("gtk3.css",            "~/.config/gtk-3.0/gtk.css"),
+    ("gtk4.css",            "~/.config/gtk-4.0/gtk.css"),
+    # Login screen colors; the install makes this one file writable by you.
+    ("sddm-theme.conf.user", "/usr/share/sddm/themes/ember/theme.conf.user"),
+]
+
+
+def die(msg):
+    print(f"arch-theme: {msg}", file=sys.stderr)
+    sys.exit(1)
+
+
+def norm_hex(value):
+    m = HEX_RE.match(value.strip())
+    if not m:
+        die(f"not a color: {value!r} (use #rrggbb)")
+    return "#" + m.group(1).lower()
+
+
+def shade(hex_color, factor):
+    """Darken (factor < 1) or lighten (> 1) a #rrggbb color."""
+    r, g, b = (int(hex_color[i:i + 2], 16) for i in (1, 3, 5))
+    if factor <= 1:
+        r, g, b = (round(c * factor) for c in (r, g, b))
+    else:
+        r, g, b = (round(c + (255 - c) * (factor - 1)) for c in (r, g, b))
+    return "#{:02x}{:02x}{:02x}".format(*(min(255, max(0, c)) for c in (r, g, b)))
+
+
+def themes():
+    out = {}
+    for f in sorted(os.listdir(PALETTES)):
+        if f.endswith(".json"):
+            with open(os.path.join(PALETTES, f), encoding="utf-8") as fh:
+                out[f[:-5]] = json.load(fh)
+    return out
+
+
+def load_state():
+    try:
+        with open(STATE, encoding="utf-8") as fh:
+            state = json.load(fh)
+    except (OSError, ValueError):
+        state = {}
+    if state.get("theme") not in themes():
+        state["theme"] = DEFAULT
+    return state
+
+
+def save_state(state):
+    os.makedirs(os.path.dirname(STATE), exist_ok=True)
+    tmp = STATE + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        json.dump(state, fh, indent=2)
+    os.replace(tmp, STATE)
+
+
+def palette(state):
+    p = dict(themes()[state["theme"]])
+    p["slug"] = state["theme"]
+    if state.get("accent"):
+        p["accent"] = state["accent"]
+        p["accent2"] = state.get("accent2") or shade(state["accent"], 0.75)
+        p["custom_accent"] = True
+    p["accent_fg"] = p["bg"]
+    return p
+
+
+def render_text(text, p, source):
+    def sub(m):
+        key, fmt = m.group(1), m.group(2)
+        if key not in p:
+            die(f"{source}: unknown color {{{{{key}}}}}")
+        value = str(p[key])
+        if fmt == "hex":
+            return value.lstrip("#")
+        if fmt == "rgb":
+            h = value.lstrip("#")
+            return ", ".join(str(int(h[i:i + 2], 16)) for i in (0, 2, 4))
+        return value
+    return PLACEHOLDER.sub(sub, text)
+
+
+def write(target, content):
+    parent = os.path.dirname(target)
+    os.makedirs(parent, exist_ok=True)
+    if os.path.islink(target):  # older installs linked some of these files
+        os.unlink(target)
+    tmp = target + ".arch-theme.tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        fh.write(content)
+    os.replace(tmp, target)
+
+
+def render_all(p, dest=None):
+    skipped = []
+    for template, target in TARGETS:
+        with open(os.path.join(TEMPLATES, template), encoding="utf-8") as fh:
+            content = render_text(fh.read(), p, template)
+        path = os.path.expanduser(target)
+        if dest:
+            path = os.path.join(dest, os.path.relpath(path, "/"))
+        try:
+            write(path, content)
+        except PermissionError:
+            skipped.append(path)
+    for path in skipped:
+        print(f"arch-theme: skipped {path} (not writable; run ./install.sh theme)", file=sys.stderr)
+
+
+def run(cmd):
+    try:
+        subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        pass
+
+
+def reload_apps(p):
+    if os.environ.get("HYPRLAND_INSTANCE_SIGNATURE"):
+        run(["hyprctl", "reload"])
+    run(["pkill", "-SIGUSR2", "-x", "waybar"])
+    run(["makoctl", "reload"])
+    run(["pkill", "-SIGUSR1", "-x", "kitty"])
+    if os.environ.get("DBUS_SESSION_BUS_ADDRESS"):
+        run(["gsettings", "set", "org.gnome.desktop.interface", "accent-color", p["gtk_accent"]])
+        run(["notify-send", "-a", "Theme", "-t", "2500", f"Theme: {p['name']}",
+             "Open apps pick up GTK colors after a restart."])
+
+
+def main(argv):
+    dest, reload = None, True
+    args = []
+    it = iter(argv)
+    for a in it:
+        if a == "--dest":
+            dest = next(it, None) or die("--dest needs a folder")
+        elif a == "--no-reload":
+            reload = False
+        else:
+            args.append(a)
+    if dest:
+        reload = False
+    cmd, rest = (args[0], args[1:]) if args else ("help", [])
+
+    all_themes = themes()
+    state = load_state()
+
+    if cmd == "list":
+        for slug, t in all_themes.items():
+            mark = "*" if slug == state["theme"] else " "
+            print(f"{mark} {slug}\t{t['name']}")
+        return
+    if cmd == "current":
+        print(state["theme"])
+        return
+    if cmd == "folder-color":
+        print(all_themes[state["theme"]]["folder"])
+        return
+    if cmd == "palette":
+        print(json.dumps(palette(state), indent=2, ensure_ascii=False))
+        return
+
+    if cmd == "set":
+        if len(rest) != 1 or rest[0] not in all_themes:
+            die("usage: arch-theme set SLUG  (see: arch-theme list)")
+        state = {"theme": rest[0]}
+    elif cmd == "accent":
+        if rest == ["reset"]:
+            state.pop("accent", None)
+            state.pop("accent2", None)
+        elif 1 <= len(rest) <= 2:
+            state["accent"] = norm_hex(rest[0])
+            if len(rest) == 2:
+                state["accent2"] = norm_hex(rest[1])
+            else:
+                state.pop("accent2", None)
+        else:
+            die("usage: arch-theme accent COLOR [COLOR2] | reset")
+    elif cmd == "pick":
+        names = {t["name"]: slug for slug, t in all_themes.items()}
+        if not shutil.which("wofi"):
+            die("wofi is not installed")
+        chosen = subprocess.run(["wofi", "--dmenu", "--prompt", "Theme", "--insensitive"],
+                                input="\n".join(names), capture_output=True, text=True).stdout.strip()
+        if chosen not in names:
+            return
+        state = {"theme": names[chosen]}
+    elif cmd == "apply":
+        pass
+    else:
+        print(__doc__.strip())
+        return
+
+    p = palette(state)
+    render_all(p, dest)
+    if not dest:
+        save_state(state)
+    if reload:
+        reload_apps(p)
+    if cmd != "apply":
+        extra = " (custom accent)" if p.get("custom_accent") else ""
+        print(f"Theme: {p['name']}{extra}")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
