@@ -171,7 +171,7 @@ These work on the lock screen too.
 | `ff` | System info (fastfetch) |
 | `ll` | Detailed file list with git status (eza) |
 | `update` | Update all packages (`paru -Syu`) |
-| `cat` / `vim` | Mapped to `bat` / `nvim` |
+| `cat` | Mapped to `bat` |
 
 ### Launcher, power menu, lock screen, login screen
 
@@ -248,7 +248,7 @@ Open with `SUPER + ,`, the ⚙ in the bar, or "Settings" in the launcher. It's a
 
 ## Themes and accent color
 
-One floating top bar of rounded islands, no bottom bar, **JetBrainsMono Nerd Font** everywhere. The colors come from a theme, and every part of the desktop switches together: window borders, bar, launcher, terminal, notifications, lock screen, power menu, login screen, GTK apps, Papirus folder color, prompt, btop and cava.
+One floating top bar of rounded islands, no bottom bar, **JetBrainsMono Nerd Font** everywhere. The colors come from a theme, and every part of the desktop switches together: window borders, bar, launcher, terminal, notifications, lock screen, power menu, login screen, GTK apps, Papirus folder color, prompt, btop, cava, Thunderbird, GitKraken and the Godot editor.
 
 | Theme | Slug | Accent |
 |---|---|---|
@@ -280,7 +280,7 @@ arch-theme accent "#ff8800"
 
 An optional second color sets the other end of the window-border gradient (`arch-theme accent "#ff8800" "#cc4400"`); without it, a darker shade of the first is used. `arch-theme accent reset` goes back to the theme's accent, and switching themes resets it too.
 
-Running apps reload right away. GTK apps that are already open pick up new colors after a restart. Your theme and accent are stored in `~/.local/state/arch-snrs/theme.json` and kept across updates.
+Running apps reload right away. GTK apps that are already open pick up new colors after a restart, and so do Thunderbird, GitKraken and Godot (close Godot before switching: it saves its settings on exit). GitKraken and Godot get their theme once you've opened them once, at the next theme switch or update. Your theme and accent are stored in `~/.local/state/arch-snrs/theme.json` and kept across updates.
 
 **How it works:** `themes/palettes/<slug>.json` holds each theme's colors (plus a 16-color terminal palette). `themes/arch-theme` fills them into the templates in `themes/templates/` and writes the results:
 
@@ -295,6 +295,9 @@ Running apps reload right away. GTK apps that are already open pick up new color
 | Notifications, cava, prompt, btop | `mako.conf`, `cava.conf`, `starship.toml`, `btop.theme` → their config files |
 | GTK3 / GTK4 apps | `gtk3.css`, `gtk4.css` → `~/.config/gtk-*/gtk.css` |
 | Login screen | `sddm-theme.conf.user` → `/usr/share/sddm/themes/ember/theme.conf.user` |
+| Thunderbird | a color theme add-on → `~/.local/state/arch-snrs/thunderbird/`, installed through `/etc/thunderbird/policies/policies.json` |
+| GitKraken | `gitkraken.jsonc` → `~/.gitkraken/themes/arch-snrs.jsonc`, selected in each GitKraken profile |
+| Godot editor | "Custom" color preset (base and accent) in `~/.config/godot/editor_settings-*.tres` |
 
 The terminal, file manager, launcher and Settings app are 85% opaque, and Hyprland blurs what's behind them (frosted glass). The bar, notifications and power menu are blurred too.
 

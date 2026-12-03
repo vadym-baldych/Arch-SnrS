@@ -5,7 +5,7 @@ zsh
 zsh-autosuggestions
 zsh-syntax-highlighting
 starship
-neovim
+nano                # text editor (EDITOR)
 git
 github-cli
 openssh

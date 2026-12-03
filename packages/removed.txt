@@ -9,3 +9,4 @@ swaybg      # replaced by awww: swaybg restarted on every change, so the wallpap
 imv         # replaced by loupe for images
 obsidian    # replaced by Notion (notion-app-electron)
 wofi        # replaced by fuzzel (wofi launched stale entries, drew overlapping rows)
+neovim      # replaced by nano as the terminal text editor

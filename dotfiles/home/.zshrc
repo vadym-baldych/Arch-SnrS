@@ -9,11 +9,10 @@ alias ls='eza --icons=auto'
 alias ll='eza -l --icons=auto --git'
 alias cat='bat --paging=never'
 alias update='paru -Syu'
-alias vim='nvim'
 
 alias ff='fastfetch'
 
-export EDITOR=nvim
+export EDITOR=nano
 export STARSHIP_CONFIG=~/.config/starship/starship.toml
 
 eval "$(starship init zsh)"

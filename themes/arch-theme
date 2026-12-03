@@ -24,6 +24,8 @@ import shutil
 import struct
 import subprocess
 import sys
+import time
+import zipfile
 import zlib
 
 HERE = os.path.dirname(os.path.realpath(__file__))
@@ -34,6 +36,21 @@ STATE = os.path.expanduser("~/.local/state/arch-snrs/theme.json")
 # this folder); a root service then copies it to /boot/grub/themes/arch-snrs.
 GRUB_DIR = os.path.expanduser("~/.local/state/arch-snrs/grub")
 GRUB_SELECT_PARTS = ["c", "n", "s", "e", "w", "ne", "nw", "se", "sw"]
+# Thunderbird: a color theme (add-on) built from the palette. Thunderbird
+# installs it through its policy file in /etc (the install makes that file
+# yours), so it is switched on in every profile. Every render gets a new file
+# name, which is how Thunderbird notices new colors (at its next start).
+THUNDERBIRD_POLICIES = "/etc/thunderbird/policies/policies.json"
+THUNDERBIRD_DIR = os.path.expanduser("~/.local/state/arch-snrs/thunderbird")
+THUNDERBIRD_THEME_ID = "arch-snrs@themes.arch-snrs"
+# Godot editor: its settings file (one per Godot version, created on first
+# start) gets the "Custom" color preset with the palette's base and accent.
+# Godot rewrites the file when it closes, so close it before switching themes.
+GODOT_DIR = "~/.config/godot"
+# GitKraken: a theme in ~/.gitkraken/themes, selected in each GitKraken
+# profile (restart GitKraken to see new colors). Only once GitKraken has run.
+GITKRAKEN_DIR = "~/.gitkraken"
+GITKRAKEN_THEME = "arch-snrs.jsonc"
 DEFAULT = "ember"
 HEX_RE = re.compile(r"^#?([0-9a-fA-F]{6})$")
 PLACEHOLDER = re.compile(r"\{\{\s*([a-z0-9_]+)(?:\.(hex|rgb))?\s*\}\}")
@@ -192,6 +209,145 @@ def render_grub(p, dest=None):
     write(os.path.join(folder, "theme.txt"), content)  # last: the copy service watches this
 
 
+def thunderbird_manifest(p):
+    """A Thunderbird static theme in the palette's colors."""
+    def rgba(key, alpha):
+        return f"rgba({render_text('{{' + key + '.rgb}}', p, 'thunderbird theme')}, {alpha})"
+    now = time.gmtime()
+    return {
+        "manifest_version": 2,
+        "name": f"Arch-SnrS ({p['name']})",
+        "description": "Matches the desktop theme. Written by arch-theme.",
+        # Bumped on every render so Thunderbird reloads the new colors.
+        "version": f"1.{time.strftime('%Y%m%d', now)}.{now.tm_hour * 3600 + now.tm_min * 60 + now.tm_sec}",
+        "browser_specific_settings": {"gecko": {"id": THUNDERBIRD_THEME_ID}},
+        "theme": {
+            "colors": {
+                "frame": p["bg"],
+                "frame_inactive": p["bg"],
+                "tab_background_text": p["dim"],
+                "tab_selected": p["base"],
+                "tab_text": p["fg"],
+                "tab_line": p["accent"],
+                "tab_loading": p["accent"],
+                "toolbar": p["base"],
+                "toolbar_text": p["fg"],
+                "icons": p["fg"],
+                "icons_attention": p["accent"],
+                "toolbar_field": p["surface"],
+                "toolbar_field_text": p["fg"],
+                "toolbar_field_border": p["muted"],
+                "toolbar_field_focus": p["surface"],
+                "toolbar_field_text_focus": p["fg"],
+                "toolbar_field_border_focus": p["accent"],
+                "toolbar_top_separator": p["bg"],
+                "toolbar_bottom_separator": p["bg"],
+                "toolbar_vertical_separator": p["muted"],
+                "button_background_hover": rgba("muted", 0.6),
+                "button_background_active": p["muted"],
+                "popup": p["surface"],
+                "popup_text": p["fg"],
+                "popup_border": p["muted"],
+                "popup_highlight": p["accent"],
+                "popup_highlight_text": p["accent_fg"],
+                "sidebar": p["base"],
+                "sidebar_text": p["fg"],
+                "sidebar_border": p["bg"],
+                "sidebar_highlight": p["accent"],
+                "sidebar_highlight_text": p["accent_fg"],
+            },
+            "properties": {"color_scheme": "dark"},
+        },
+    }
+
+
+def render_thunderbird(p, dest=None):
+    """Write the palette theme and point Thunderbird's policy file at it."""
+    def at(path):
+        return os.path.join(dest, os.path.relpath(path, "/")) if dest else path
+    policies = at(THUNDERBIRD_POLICIES)
+    if dest:
+        os.makedirs(os.path.dirname(policies), exist_ok=True)
+        if not os.path.exists(policies):
+            open(policies, "w").close()
+    elif not os.access(policies, os.W_OK):
+        return  # Thunderbird not set up by the install
+    manifest = thunderbird_manifest(p)
+    folder = at(THUNDERBIRD_DIR)
+    os.makedirs(folder, exist_ok=True)
+    xpi = os.path.join(folder, f"theme-{manifest['version']}.xpi")
+    with zipfile.ZipFile(xpi + ".tmp", "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("manifest.json", json.dumps(manifest, indent=2))
+    os.replace(xpi + ".tmp", xpi)
+    for old in os.listdir(folder):  # keep only the current one
+        if old.startswith("theme-") and old.endswith(".xpi") and old != os.path.basename(xpi):
+            os.remove(os.path.join(folder, old))
+    try:  # keep anything else already in the file
+        data = json.load(open(policies, encoding="utf-8"))
+    except (OSError, ValueError):
+        data = {}
+    settings = data.setdefault("policies", {}).setdefault("ExtensionSettings", {})
+    settings[THUNDERBIRD_THEME_ID] = {"installation_mode": "force_installed",
+                              "install_url": "file://" + xpi}
+    write(policies, json.dumps(data, indent=2) + "\n")
+
+
+def godot_color(hex_color):
+    r, g, b = (int(hex_color[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    return f"Color({r:.3f}, {g:.3f}, {b:.3f}, 1)"
+
+
+def render_godot(p, dest=None):
+    """Set the editor colors in every Godot editor_settings-*.tres there is."""
+    folder = os.path.expanduser(GODOT_DIR)
+    if dest:
+        folder = os.path.join(dest, os.path.relpath(folder, "/"))
+    try:
+        files = [f for f in os.listdir(folder) if re.fullmatch(r"editor_settings-[\d.]+\.tres", f)]
+    except OSError:
+        return  # Godot never started
+    values = {
+        "interface/theme/color_preset": '"Custom"',
+        "interface/theme/base_color": godot_color(p["base"]),
+        "interface/theme/accent_color": godot_color(p["accent"]),
+    }
+    for name in files:
+        path = os.path.join(folder, name)
+        with open(path, encoding="utf-8") as fh:
+            lines = fh.read().split("\n")
+        missing = dict(values)
+        for i, line in enumerate(lines):
+            key = line.split(" = ", 1)[0]
+            if key in missing:
+                lines[i] = f"{key} = {missing.pop(key)}"
+        if missing:  # older files may lack a key: add it to the [resource] section
+            at = lines.index("[resource]") + 1 if "[resource]" in lines else len(lines)
+            lines[at:at] = [f"{k} = {v}" for k, v in missing.items()]
+        write(path, "\n".join(lines))
+
+
+def render_gitkraken(p, dest=None):
+    """Write the GitKraken theme and select it in every GitKraken profile."""
+    home = os.path.expanduser(GITKRAKEN_DIR)
+    if dest:
+        home = os.path.join(dest, os.path.relpath(home, "/"))
+    elif not os.path.isdir(home):
+        return  # GitKraken never started
+    with open(os.path.join(TEMPLATES, "gitkraken.jsonc"), encoding="utf-8") as fh:
+        write(os.path.join(home, "themes", GITKRAKEN_THEME),
+              render_text(fh.read(), p, "gitkraken.jsonc"))
+    profiles = os.path.join(home, "profiles")
+    for guid in sorted(os.listdir(profiles)) if os.path.isdir(profiles) else []:
+        path = os.path.join(profiles, guid, "profile")
+        try:
+            data = json.load(open(path, encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if data.get("ui", {}).get("theme") != GITKRAKEN_THEME:
+            data.setdefault("ui", {})["theme"] = GITKRAKEN_THEME
+            write(path, json.dumps(data, indent=2))
+
+
 def run(cmd):
     try:
         subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10)
@@ -279,6 +435,9 @@ def main(argv):
     p = palette(state)
     render_all(p, dest)
     render_grub(p, dest)
+    render_thunderbird(p, dest)
+    render_godot(p, dest)
+    render_gitkraken(p, dest)
     if not dest:
         save_state(state)
     if reload:

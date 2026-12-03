@@ -64,6 +64,13 @@ ember-login-wallpaper || warn "Login wallpaper not synced yet; it will be when y
 # Login screen colors follow the desktop theme: arch-theme writes this file.
 sudo touch "$SDDM_THEME/theme.conf.user"
 sudo chown "$USER:$(id -gn)" "$SDDM_THEME/theme.conf.user"
+# Thunderbird colors: arch-theme writes a matching theme and installs it
+# through this policy file, so the file is made yours (like the login colors).
+if [[ -d /usr/lib/thunderbird ]]; then
+  sudo install -d /etc/thunderbird/policies
+  sudo touch /etc/thunderbird/policies/policies.json
+  sudo chown "$USER:$(id -gn)" /etc/thunderbird/policies/policies.json
+fi
 
 # GRUB boot menu in the desktop's theme colors (only if GRUB is the bootloader).
 # arch-theme renders it into a folder you own; a root path unit copies it into

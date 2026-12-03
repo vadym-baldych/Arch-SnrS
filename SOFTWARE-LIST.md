@@ -221,7 +221,7 @@ English (system language) and Ukrainian. Keyboard: `SUPER + Space` or the EN/UA 
 
 | Package | What it is | Source |
 |---|---|---|
-| `neovim` | Text editor | `packages/pacman.txt` |
+| `nano` | Simple terminal text editor (the default `EDITOR`) | `packages/pacman.txt` |
 | `htop` | Process viewer | `packages/pacman.txt` |
 | `btop` | Process and resource monitor | `packages/pacman.txt` |
 | `nvtop` | GPU monitor: load, VRAM, temperature, per-app usage (click the GPU in the bar) | `packages/hyprland.txt` |
@@ -354,7 +354,7 @@ Not packages: tools from this repo that the installer puts on the PC.
 | Tool | What it is | Where |
 |---|---|---|
 | `hypr-settings` | The Settings app | `settings/hypr-settings.py` |
-| `arch-theme` | Color theme and accent switcher | `themes/arch-theme` |
+| `arch-theme` | Color theme and accent switcher (also colors Thunderbird, GitKraken and the Godot editor) | `themes/arch-theme` |
 | Ember login screen | SDDM theme: wallpaper behind frosted glass | `sddm/ember/` |
 | `ember-login-wallpaper` | Copies your wallpaper to the login screen | `sddm/ember-login-wallpaper` |
 | GRUB theme | Boot menu in the desktop's theme colors (GRUB only); `arch-snrs-grub-sync` copies it to `/boot` | `themes/templates/grub-theme.txt`, `themes/grub/` |
@@ -371,5 +371,6 @@ Uninstalled on every run if still present (see `packages/removed.txt`).
 | `imv` | Replaced by `loupe` for images | `packages/removed.txt` |
 | `obsidian` | Replaced by Notion | `packages/removed.txt` |
 | `wofi` | Replaced by `fuzzel`: wofi could launch the previously highlighted app and drew overlapping rows | `packages/removed.txt` |
+| `neovim` | Replaced by `nano` as the terminal text editor | `packages/removed.txt` |
 | `pulseaudio` | Replaced by PipeWire | `scripts/audio-bluetooth.sh` |
 | `pulseaudio-bluetooth` | Replaced by PipeWire | `scripts/audio-bluetooth.sh` |
