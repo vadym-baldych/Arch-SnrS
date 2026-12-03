@@ -313,7 +313,7 @@ The package lists are plain text, one package per line:
 | `packages/hyprland.txt` | Hyprland ecosystem, bar, launcher, screenshots, clipboard, theme, Settings app libraries |
 | `packages/fonts.txt` | JetBrainsMono Nerd Font, Noto (incl. CJK and emoji), Liberation |
 | `packages/gaming.txt` | Steam, Wine, GameMode, MangoHud, Gamescope, Lutris, 32-bit libraries |
-| `packages/aur.txt`, `gaming-aur.txt` | VS Code, waypaper, wlogout, papirus-folders, ProtonUp-Qt, Heroic |
+| `packages/aur.txt`, `gaming-aur.txt` | VS Code, GitKraken, waypaper, wlogout, Ukrainian dictionary, papirus-folders, ProtonUp-Qt, Heroic |
 | `packages/removed.txt` | Packages to uninstall (dropped from the lists) |
 
 Drivers and audio/Bluetooth packages are chosen in `scripts/drivers.sh` and `scripts/audio-bluetooth.sh`: microcode, NVIDIA/AMD/Intel GPU drivers, PipeWire, BlueZ.

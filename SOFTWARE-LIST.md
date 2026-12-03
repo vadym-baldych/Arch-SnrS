@@ -293,6 +293,7 @@ Set as the default for their file types by `scripts/default-apps.sh`.
 | Package | What it is | Source |
 |---|---|---|
 | `visual-studio-code-bin` | Code editor (**AUR**) | `packages/aur.txt` |
+| `gitkraken` | Git GUI: history graph, branches, merges (**AUR**; free for public repos, paid plan for private ones) | `packages/aur.txt` |
 | `cmake` | C/C++ build system | `packages/pacman.txt` |
 | `python` | Python | `packages/pacman.txt` |
 | `python-pip` | Python package installer | `packages/pacman.txt` |
