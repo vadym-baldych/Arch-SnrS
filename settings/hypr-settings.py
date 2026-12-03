@@ -176,7 +176,7 @@ WINDOW_OPACITY = 0.85  # same as the terminal and launcher; Hyprland blurs what'
 
 
 def translucent_css(p):
-    """Slightly see-through window in the theme's colors; rows stay more solid to keep text readable."""
+    """85% opaque window in the theme's colors, like the terminal; rows get a faint light tint."""
     def rgba(key, alpha, fallback):
         r, g, b = (round(c * 255) for c in hex_rgb(p.get(key, fallback)))
         return f"rgba({r}, {g}, {b}, {alpha})"
@@ -190,7 +190,7 @@ window.translucent scrolledwindow,
 window.translucent viewport,
 window.translucent preferencespage {{ background: transparent; box-shadow: none; }}
 window.translucent .boxed-list,
-window.translucent .boxed-list-separate > row {{ background-color: {rgba("surface", 0.9, "#2a201b")}; }}
+window.translucent .boxed-list-separate > row {{ background-color: {rgba("fg", 0.05, "#e8d5c4")}; }}
 """
 
 

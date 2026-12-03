@@ -288,7 +288,7 @@ Running apps reload right away. GTK apps that are already open pick up new color
 | GTK3 / GTK4 apps | `gtk3.css`, `gtk4.css` → `~/.config/gtk-*/gtk.css` |
 | Login screen | `sddm-theme.conf.user` → `/usr/share/sddm/themes/ember/theme.conf.user` |
 
-The terminal, launcher and Settings app are 85% opaque, and Hyprland blurs what's behind them (frosted glass). The bar, notifications and power menu are blurred too.
+The terminal, file manager, launcher and Settings app are 85% opaque, and Hyprland blurs what's behind them (frosted glass). The bar, notifications and power menu are blurred too.
 
 Layout and effects (gaps, rounding, blur, animations) are shared by all themes and live in `dotfiles/config/hypr/conf/theme.lua`, `waybar/style.css` and `wlogout/style.css` (the launcher's layout is in its template).
 

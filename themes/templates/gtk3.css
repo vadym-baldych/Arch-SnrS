@@ -27,3 +27,21 @@
 @define-color destructive_color {{c9}};
 @define-color warning_color {{yellow}};
 @define-color error_color {{c9}};
+
+/* Thunar: 85% opaque like the terminal (Hyprland blurs what's behind).
+   Only the background is see-through; text, selection and entries stay solid. */
+window.thunar.background { background-color: rgba({{bg.rgb}}, 0.85); }
+window.thunar menubar,
+window.thunar toolbar,
+window.thunar statusbar,
+window.thunar paned,
+window.thunar notebook,
+window.thunar notebook > header,
+window.thunar notebook > stack,
+window.thunar scrolledwindow,
+window.thunar viewport,
+window.thunar .sidebar,
+window.thunar .view:not(:selected),
+window.thunar iconview:not(:selected),
+window.thunar treeview:not(:selected) { background-color: transparent; }
+window.thunar notebook > header tab:checked { background-color: rgba({{fg.rgb}}, 0.06); }
