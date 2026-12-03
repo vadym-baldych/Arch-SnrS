@@ -26,5 +26,6 @@ fi
 log "Installing AUR packages"
 mapfile -t aur < <(read_list "$ROOT/packages/aur.txt")
 if [[ ${#aur[@]} -gt 0 ]]; then
-  aur_install "${aur[@]}"
+  # One package failing to build shouldn't stop the rest of the setup.
+  aur_install "${aur[@]}" || warn "Some AUR packages failed to install (see above); continuing"
 fi

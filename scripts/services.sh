@@ -21,18 +21,41 @@ sudo ufw allow 41641/udp comment 'Tailscale direct connections'
 sudo ufw --force enable
 
 log "zram (compressed swap in RAM)"
-# Up to half of RAM can be compressed swap (about 3x smaller in zstd). It only
-# takes memory for what is actually swapped out.
 if sudo_write_if_changed /etc/systemd/zram-generator.conf \
-     $'[zram0]\nzram-size = ram / 2\ncompression-algorithm = zstd'; then
+     $'[zram0]\nzram-size = min(ram / 2, 8192)\ncompression-algorithm = zstd'; then
   sudo systemctl daemon-reload
   sudo systemctl restart systemd-zram-setup@zram0.service || true
 fi
-# Tuning for zram (Arch Wiki): swap idle memory to zram early instead of
-# dropping file cache, and read it back one page at a time.
-if sudo_write_if_changed /etc/sysctl.d/99-zram.conf \
-     $'vm.swappiness = 180\nvm.watermark_boost_factor = 0\nvm.watermark_scale_factor = 125\nvm.page-cluster = 0'; then
-  sudo sysctl --system >/dev/null || true
+# An earlier version tuned swapping for zram here; that's undone (kernel defaults).
+if [[ -f /etc/sysctl.d/99-zram.conf ]]; then
+  sudo rm -f /etc/sysctl.d/99-zram.conf
+  sudo sysctl -q vm.swappiness=60 vm.watermark_boost_factor=15000 \
+    vm.watermark_scale_factor=10 vm.page-cluster=3 || true
+fi
+
+# Docker Desktop doesn't start at login (it holds a few GB of RAM for its VM):
+# open it from the launcher when you need it. Done once, so if you turn
+# "Start Docker Desktop when you sign in" back on, updates leave it on.
+DOCKER_MARK="${XDG_STATE_HOME:-$HOME/.local/state}/arch-snrs/docker-autostart-off"
+if [[ ! -f "$DOCKER_MARK" ]]; then
+  systemctl --user disable docker-desktop.service &>/dev/null || true
+  for f in "$HOME/.docker/desktop/settings-store.json" "$HOME/.docker/desktop/settings.json"; do
+    [[ -f "$f" ]] || continue
+    python3 - "$f" <<'PYEOF' || warn "Could not turn off Docker Desktop autostart in $f"
+import json, sys
+path = sys.argv[1]
+with open(path) as fh:
+    data = json.load(fh)
+data["AutoStart" if path.endswith("settings-store.json") else "autoStart"] = False
+with open(path, "w") as fh:
+    json.dump(data, fh, indent=2)
+PYEOF
+  done
+  # The plain Docker engine isn't needed at boot either (Docker Desktop has its own).
+  for unit in docker.service docker.socket; do
+    systemctl is-enabled "$unit" &>/dev/null && sudo systemctl disable "$unit" || true
+  done
+  mkdir -p "$(dirname "$DOCKER_MARK")" && touch "$DOCKER_MARK"
 fi
 
 log "Adding user to common groups"

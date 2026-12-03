@@ -217,7 +217,7 @@ The top bar (Waybar) is a row of "islands". From left to right:
 - **Languages:** the system is in English, and you can type in English or Ukrainian: `SUPER + Space` or a click on EN/UA in the bar switches the layout. Both locales are installed, with spellchecking in LibreOffice and the browsers, and LibreOffice's Ukrainian language pack.
 - **Default browser:** Chrome. Pick another in Settings → Default browser; updates keep your choice.
 - **Email:** Thunderbird; email links open in it. Add your account on first start (Gmail and Outlook sign in through their own login page).
-- **Docker Desktop:** in the launcher. It runs Docker in a small VM (your user is in the `kvm` group; log out and in once after installing). Signing in to Docker Hub inside it needs `pass` set up: `gpg --generate-key`, then `pass init <your key id>`. Lower its memory limit in Docker Desktop → Settings → Resources if you need RAM for games, and quit it when you're not using it.
+- **Docker Desktop:** in the launcher; it doesn't start at login (turn that on in its Settings → General if you want). It runs Docker in a small VM (your user is in the `kvm` group; log out and in once after installing). Signing in to Docker Hub inside it needs `pass` set up: `gpg --generate-key`, then `pass init <your key id>`. Lower its memory limit in Docker Desktop → Settings → Resources if you need RAM for games, and quit it when you're not using it.
 - **Tailscale:** connects this PC to your other devices over a private network. The service runs from the first boot; sign in once with `sudo tailscale up --operator=$USER`, which prints a login link, then `tailscale status` lists your devices. The firewall allows traffic from your tailnet.
 
 ## Settings app
@@ -318,7 +318,7 @@ sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/ember
 - **Proton:** install GE-Proton through **ProtonUp-Qt** for games that need it.
 - **Other stores:** **Heroic** (Epic, GOG, Amazon) and **Lutris**.
 - **Adaptive sync** (G-Sync/FreeSync) is on for fullscreen games only. Browsers, video players and chat apps never switch it on, so fullscreen YouTube doesn't blank the screen while the monitor changes mode. Change it per monitor in Settings → Displays, and enable it in your monitor's own menu too.
-- **Memory:** swap is compressed RAM (zram, up to half of RAM, about 3x smaller), tuned so idle memory is compressed before games feel it. The biggest RAM users are apps left open in the background: quit Docker Desktop, Discord and Steam's background mode when you game, and keep Chrome's Memory Saver on.
+- **Memory:** swap is compressed RAM (zram). The biggest RAM users are apps left open in the background: quit Docker Desktop, Discord and Steam's background mode when you game, and keep Chrome's Memory Saver on.
 - **NVIDIA:** RTX 50-series cards need the open kernel modules (`nvidia-open-dkms`), which the `drivers` step installs.
 
 ## What gets installed

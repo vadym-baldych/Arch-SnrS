@@ -325,7 +325,7 @@ Set as the default for their file types by `scripts/default-apps.sh`.
 | Package | What it is | Source |
 |---|---|---|
 | `power-profiles-daemon` | Performance / balanced / power saver (Settings → Power mode) | `packages/pacman.txt` |
-| `zram-generator` | Compressed swap in RAM (up to half of RAM, with zram tuning in `/etc/sysctl.d/99-zram.conf`) | `packages/pacman.txt` |
+| `zram-generator` | Compressed swap in RAM | `packages/pacman.txt` |
 
 ## Gaming
 
