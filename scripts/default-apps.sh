@@ -16,7 +16,7 @@ DEFAULT_APPS=(
   org.xfce.mousepad.desktop            # text
   org.gnome.FileRoller.desktop         # archives
   thunar.desktop                       # folders
-  thunderbird.desktop                  # email links and .eml files
+  org.mozilla.Thunderbird.desktop      # email links and .eml files
 )
 # The web browser is set separately below (Settings > Default browser can change it).
 

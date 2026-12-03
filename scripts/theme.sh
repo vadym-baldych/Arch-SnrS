@@ -68,7 +68,8 @@ sudo chown "$USER:$(id -gn)" "$SDDM_THEME/theme.conf.user"
 # GRUB boot menu in the desktop's theme colors (only if GRUB is the bootloader).
 # arch-theme renders it into a folder you own; a root path unit copies it into
 # /boot whenever it changes, so switching themes needs no password.
-if [[ -f /etc/default/grub && -d /boot/grub ]] && command -v grub-mkconfig >/dev/null; then
+# /boot is often the EFI partition, readable only by root: check it with sudo.
+if [[ -f /etc/default/grub ]] && sudo test -d /boot/grub && command -v grub-mkconfig >/dev/null; then
   log "GRUB boot menu theme"
   GRUB_THEME_DIR=/boot/grub/themes/arch-snrs
   GRUB_STATE="$HOME/.local/state/arch-snrs/grub"
@@ -78,7 +79,7 @@ if [[ -f /etc/default/grub && -d /boot/grub ]] && command -v grub-mkconfig >/dev
   FONT_TTF=/usr/share/fonts/TTF/JetBrainsMonoNerdFont-Regular.ttf
   [[ -f "$FONT_TTF" ]] || FONT_TTF="$(fc-match -f '%{file}' 'JetBrains Mono')"
   for size in 16 20 28; do
-    [[ -f "$GRUB_THEME_DIR/archsnrs-$size.pf2" ]] && continue
+    sudo test -f "$GRUB_THEME_DIR/archsnrs-$size.pf2" && continue
     sudo grub-mkfont -n ArchSnrS -s "$size" -r 0x20-0x7E,0xA0-0x17F,0x400-0x4FF,0x2190-0x2193 \
       -o "$GRUB_THEME_DIR/archsnrs-$size.pf2" "$FONT_TTF" || warn "grub-mkfont $size failed"
   done
