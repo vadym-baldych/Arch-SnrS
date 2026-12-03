@@ -31,6 +31,16 @@ HYPR = os.path.expanduser("~/.config/hypr")
 REPO = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
 MONITORS_FILE = os.path.join(HYPR, "monitors.lua")  # required by hyprland.lua
 WAYBAR_OUTPUT_FILE = os.path.expanduser("~/.config/waybar/output.jsonc")  # included by Waybar
+INPUT_FILE = os.path.join(HYPR, "input.lua")  # required by hyprland.lua; kept across updates
+INPUT_DEFAULTS = {
+    "sensitivity": 0.0,   # pointer speed, -1.0 (slow) .. 1.0 (fast)
+    "acceleration": True,  # libinput "adaptive" profile; off = "flat" (1:1, preferred for games)
+    "natural_scroll": False,
+    "scroll_factor": 1.0,
+    "touchpad_natural_scroll": True,
+    "touchpad_tap_to_click": True,
+    "touchpad_scroll_factor": 1.0,
+}
 REVERT_SECONDS = 15
 SNAP_PX = 14  # snap distance on the arrangement canvas, in screen pixels
 WALLPAPERS = os.path.expanduser("~/Pictures/Wallpapers")
@@ -111,6 +121,44 @@ def swatches(colors, size=18):
             cr.stroke()
     area.set_draw_func(draw)
     return area
+
+
+def read_input_settings():
+    """Settings saved in input.lua (on its "-- settings:" line), over the defaults."""
+    settings = dict(INPUT_DEFAULTS)
+    for line in read_file(INPUT_FILE).splitlines():
+        if line.startswith("-- settings: "):
+            try:
+                saved = json.loads(line[len("-- settings: "):])
+            except ValueError:
+                break
+            settings.update({k: v for k, v in saved.items() if k in INPUT_DEFAULTS})
+            break
+    return settings
+
+
+def render_input_lua(s):
+    def num(v):
+        return f"{float(v):.2f}"
+
+    def flag(v):
+        return "true" if v else "false"
+    return f"""-- Written by Settings > Mouse & touchpad. Kept across updates.
+-- settings: {json.dumps(s)}
+hl.config({{
+    input = {{
+        sensitivity    = {num(s["sensitivity"])},
+        accel_profile  = "{"adaptive" if s["acceleration"] else "flat"}",
+        natural_scroll = {flag(s["natural_scroll"])},
+        scroll_factor  = {num(s["scroll_factor"])},
+        touchpad = {{
+            natural_scroll = {flag(s["touchpad_natural_scroll"])},
+            tap_to_click   = {flag(s["touchpad_tap_to_click"])},
+            scroll_factor  = {num(s["touchpad_scroll_factor"])},
+        }},
+    }},
+}})
+"""
 
 
 def rounded_rect(cr, x, y, w, h, r):
@@ -243,8 +291,10 @@ class SettingsWindow(Adw.ApplicationWindow):
         g.add(row)
         self.launch_row(g, "audio-card-symbolic", "Sound devices",
                         "Outputs, inputs, per-app volume", ["pavucontrol"])
-        self.launch_row(g, "input-keyboard-symbolic", "Keyboard & mouse",
-                        "Layout, sensitivity, touchpad (Hyprland config)",
+        self.sub_row(g, "input-mouse-symbolic", "Mouse & touchpad",
+                     "Pointer speed, acceleration, scrolling, tap to click", self.open_input)
+        self.launch_row(g, "input-keyboard-symbolic", "Keyboard",
+                        "Layouts and options (Hyprland config)",
                         ["mousepad", os.path.join(HYPR, "conf/main.lua")])
         self.launch_row(g, "input-keyboard-symbolic", "Keyboard shortcuts",
                         "Edit Hyprland key bindings",
@@ -729,6 +779,104 @@ class SettingsWindow(Adw.ApplicationWindow):
                 self.theme_command(["accent", m.group()])
 
         proc.communicate_utf8_async(None, None, done)
+
+    # ---------- mouse & touchpad ----------
+
+    def open_input(self):
+        self.input_settings = read_input_settings()
+        self.input_widgets = {}
+        self._input_timer = None
+        page = Adw.PreferencesPage()
+
+        g = Adw.PreferencesGroup(title="Mouse")
+        page.add(g)
+        self.input_scale(g, "sensitivity", "Pointer speed", "Slower or faster than default",
+                         -1.0, 1.0, 0.05, 0.0)
+        self.input_switch(g, "acceleration", "Mouse acceleration",
+                          "Faster movement moves the pointer further. Off: 1:1, best for games")
+        self.input_scale(g, "scroll_factor", "Scroll speed", None, 0.25, 3.0, 0.05, 1.0)
+        self.input_switch(g, "natural_scroll", "Natural scrolling",
+                          "Content follows your fingers, like on a phone")
+
+        g = Adw.PreferencesGroup(title="Touchpad", description="Laptops and external touchpads")
+        page.add(g)
+        self.input_switch(g, "touchpad_tap_to_click", "Tap to click",
+                          "One-finger tap: click. Two fingers: right-click")
+        self.input_scale(g, "touchpad_scroll_factor", "Scroll speed", None, 0.25, 3.0, 0.05, 1.0)
+        self.input_switch(g, "touchpad_natural_scroll", "Natural scrolling", None)
+
+        g = Adw.PreferencesGroup()
+        page.add(g)
+        row = Adw.ActionRow(use_markup=False, title="Reset to defaults", activatable=True)
+        row.add_prefix(icon("edit-undo-symbolic"))
+        row.connect("activated", lambda *_: self.reset_input())
+        g.add(row)
+
+        self.nav.push(self.page("Mouse & touchpad", page))
+
+    def input_scale(self, group, key, title, subtitle, low, high, step, default):
+        scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, low, high, step)
+        scale.set_size_request(240, -1)
+        scale.set_valign(Gtk.Align.CENTER)
+        scale.set_draw_value(True)
+        scale.set_digits(2)
+        scale.set_value_pos(Gtk.PositionType.RIGHT)
+        scale.add_mark(default, Gtk.PositionType.BOTTOM, None)
+        scale.set_value(self.input_settings[key])
+        scale.connect("value-changed", lambda s: self.set_input(key, round(s.get_value(), 2)))
+        row = Adw.ActionRow(use_markup=False, title=title)
+        if subtitle:
+            row.set_subtitle(subtitle)
+        row.add_suffix(scale)
+        group.add(row)
+        self.input_widgets[key] = scale
+
+    def input_switch(self, group, key, title, subtitle):
+        row = Adw.SwitchRow(use_markup=False, title=title, active=self.input_settings[key])
+        if subtitle:
+            row.set_subtitle(subtitle)
+        row.connect("notify::active", lambda r, _p: self.set_input(key, r.get_active()))
+        group.add(row)
+        self.input_widgets[key] = row
+
+    def set_input(self, key, value):
+        if self._loading or self.input_settings.get(key) == value:
+            return
+        self.input_settings[key] = value
+        # Sliders fire many events while dragging: write once they settle.
+        if self._input_timer:
+            GLib.source_remove(self._input_timer)
+        self._input_timer = GLib.timeout_add(300, self.apply_input)
+
+    def apply_input(self):
+        self._input_timer = None
+        if self.input_settings == INPUT_DEFAULTS:
+            try:
+                os.remove(INPUT_FILE)
+            except FileNotFoundError:
+                pass
+        else:
+            os.makedirs(HYPR, exist_ok=True)
+            tmp = INPUT_FILE + ".tmp"
+            with open(tmp, "w") as f:
+                f.write(render_input_lua(self.input_settings))
+            os.replace(tmp, INPUT_FILE)
+        spawn(["hyprctl", "reload"])
+        return False
+
+    def reset_input(self):
+        self._loading = True
+        try:
+            self.input_settings = dict(INPUT_DEFAULTS)
+            for key, widget in self.input_widgets.items():
+                if isinstance(widget, Gtk.Scale):
+                    widget.set_value(INPUT_DEFAULTS[key])
+                else:
+                    widget.set_active(INPUT_DEFAULTS[key])
+        finally:
+            self._loading = False
+        self.apply_input()
+        self.toast("Mouse and touchpad reset to defaults")
 
     def open_users(self):
         page = Adw.PreferencesPage()

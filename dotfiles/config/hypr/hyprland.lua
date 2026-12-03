@@ -11,3 +11,4 @@ require("conf.binds")
 -- Optional modules (load only if the file exists):
 pcall(require, "conf.nvidia") -- copied in by install.sh when an NVIDIA GPU is found
 pcall(require, "monitors")    -- written by Settings > Displays
+pcall(require, "input")       -- written by Settings > Mouse & touchpad
