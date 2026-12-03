@@ -63,6 +63,17 @@ def spawn(cmd):
                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
+def english_layout():
+    """Switch every keyboard to the first layout (English) before a password
+    prompt: a password typed while the Ukrainian layout is active comes out
+    in Cyrillic and sudo/polkit reject it as wrong."""
+    try:
+        subprocess.run(["hyprctl", "switchxkblayout", "all", "0"], timeout=2,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except (OSError, subprocess.SubprocessError):
+        pass
+
+
 def icon(name):
     return Gtk.Image.new_from_icon_name(name)
 
@@ -230,14 +241,17 @@ class SettingsWindow(Adw.ApplicationWindow):
     def toast(self, text):
         self.toasts.add_toast(Adw.Toast(title=text))
 
-    def run(self, cmd):
+    def run(self, cmd, password=False):
         if not shutil.which(cmd[0]):
             self.toast(f"{cmd[0]} is not installed")
             return
+        if password:
+            english_layout()
         spawn(cmd)
 
     def privileged(self, argv, on_ok):
         """Run argv (starting with pkexec) without blocking the UI."""
+        english_layout()
         try:
             proc = Gio.Subprocess.new(argv, Gio.SubprocessFlags.NONE)
         except GLib.Error as e:
@@ -253,11 +267,11 @@ class SettingsWindow(Adw.ApplicationWindow):
 
         proc.wait_check_async(None, done)
 
-    def launch_row(self, group, icon_name, title, subtitle, cmd):
+    def launch_row(self, group, icon_name, title, subtitle, cmd, password=False):
         row = Adw.ActionRow(use_markup=False, title=title, subtitle=subtitle, activatable=True)
         row.add_prefix(icon(icon_name))
         row.add_suffix(icon("go-next-symbolic"))
-        row.connect("activated", lambda *_: self.run(cmd))
+        row.connect("activated", lambda *_: self.run(cmd, password))
         group.add(row)
 
     def sub_row(self, group, icon_name, title, subtitle, opener):
@@ -339,10 +353,12 @@ class SettingsWindow(Adw.ApplicationWindow):
         g.add(self.power)
         self.load_profiles()
         self.launch_row(g, "software-update-available-symbolic", "Updates",
-                        "Update all packages (paru -Syu)", ["kitty", "--hold", "-e", "paru", "-Syu"])
+                        "Update all packages (paru -Syu)", ["kitty", "--hold", "-e", "paru", "-Syu"],
+                        password=True)
         self.launch_row(g, "view-refresh-symbolic", "Update desktop config",
                         "Pull the latest repo and re-apply it (keeps wallpaper, displays, audio)",
-                        ["kitty", "--hold", "-e", os.path.join(REPO, "update.sh")])
+                        ["kitty", "--hold", "-e", os.path.join(REPO, "update.sh")],
+                        password=True)
         self.sub_row(g, "help-about-symbolic", "About this PC",
                      "Hardware and system information", self.open_about)
         return page
