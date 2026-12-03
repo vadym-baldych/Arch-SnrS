@@ -154,6 +154,7 @@ These work on the lock screen too.
 | `CTRL + SHIFT + →` / `←` | Next / previous tab |
 | `CTRL + SHIFT + Enter` | Split: new window inside kitty |
 | `CTRL + SHIFT + =` / `-` | Bigger / smaller text |
+| `CTRL + SHIFT + A`, then `M` / `L` / `1` / `D` | Transparency: more opaque / more transparent / opaque / back to default (half-transparent, blurred) |
 
 ### Shell (zsh)
 
@@ -195,7 +196,7 @@ The top bar (Waybar) is a row of "islands". From left to right:
 | ⌨ EN / UA | | Current keyboard layout; `Alt + Shift` switches |
 | Network | Network connections | Hover: network name, IP |
 | Bluetooth | Bluetooth devices | Hover: connected devices |
-| CPU / RAM / temperature | Open btop | |
+| CPU load + temp │ GPU load + temp │ RAM used/total | CPU, RAM: open btop. GPU: open nvtop | Hover: details (GPU model, VRAM, swap). Turns red at 85°C |
 | Tray | App tray icons | |
 | ⚙ | Settings | |
 | ⏻ | Power menu | |
@@ -286,6 +287,8 @@ Running apps reload right away. GTK apps that are already open pick up new color
 | Notifications, cava, prompt, btop | `mako.conf`, `cava.conf`, `starship.toml`, `btop.theme` → their config files |
 | GTK3 / GTK4 apps | `gtk3.css`, `gtk4.css` → `~/.config/gtk-*/gtk.css` |
 | Login screen | `sddm-theme.conf.user` → `/usr/share/sddm/themes/ember/theme.conf.user` |
+
+The terminal, launcher and Settings app are half-transparent, and Hyprland blurs what's behind them (frosted glass). The bar, notifications and power menu are blurred too.
 
 Layout and effects (gaps, rounding, blur, animations) are shared by all themes and live in `dotfiles/config/hypr/conf/theme.lua`, `waybar/style.css` and `wlogout/style.css` (the launcher's layout is in its template).
 

@@ -28,7 +28,7 @@ tooltip label { color: @fg; }
 #workspaces,
 #audio,
 #idle_inhibitor,
-#clock,
+#custom-clock,
 #mpris,
 #language,
 #net,
@@ -45,17 +45,22 @@ tooltip label { color: @fg; }
 /* modules inside a grouped island */
 #pulseaudio, #pulseaudio.mic,
 #network, #bluetooth, #battery,
-#cpu, #memory, #temperature {
+#cpu, #memory, #temperature, #custom-gpu {
   padding: 0 6px;
   background: transparent;
 }
 
 /* ---------- details ---------- */
-#custom-logo {
-  color: @accent;
+/* icon-only buttons: equal squares, icon centred */
+#custom-logo,
+#idle_inhibitor,
+#custom-settings,
+#custom-power {
+  padding: 0;
+  min-width: 34px;
   font-size: 15px;
-  padding: 0 14px 0 12px;
 }
+#custom-logo { color: @accent; }
 
 #workspaces { padding: 0 4px; }
 #workspaces button {
@@ -77,7 +82,7 @@ tooltip label { color: @fg; }
 }
 #workspaces button.urgent { color: @red; }
 
-#clock { color: @fg; padding: 0 16px; }
+#custom-clock { color: @fg; padding: 0 16px; }
 
 #language { color: @accent; min-width: 22px; }
 
@@ -93,10 +98,19 @@ tooltip label { color: @fg; }
 
 #battery.warning { color: @accent; }
 #battery.critical:not(.charging),
-#temperature.critical { color: @red; }
+#temperature.critical,
+#custom-gpu.critical { color: @red; }
 
-#custom-settings, #custom-power { font-size: 14px; }
-#custom-power { color: @accent; padding: 0 14px; }
+/* hardware island: CPU load+temp | GPU | RAM, split by thin lines */
+#cpu { padding-right: 3px; }
+#temperature { padding-left: 3px; }
+#custom-gpu, #memory {
+  border-left: 1px solid @line;
+  margin-left: 4px;
+  padding-left: 10px;
+}
+
+#custom-power { color: @accent; }
 #custom-settings:hover, #custom-power:hover, #custom-logo:hover {
   background: @surface;
 }

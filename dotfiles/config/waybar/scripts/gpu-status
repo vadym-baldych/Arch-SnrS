@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Waybar GPU module: prints one JSON line per update: load % and temperature.
+# NVIDIA: streams from nvidia-smi (one long-running process).
+# AMD: reads the amdgpu sysfs files. Prints nothing (module hidden) otherwise.
+INTERVAL=3
+CRITICAL=85
+
+emit() { # load temp name vram_used_mib vram_total_mib
+  local class="" used10=$(( $4 * 10 / 1024 )) total=$(( ($5 + 512) / 1024 ))
+  (( $2 >= CRITICAL )) && class="critical"
+  printf '{"text":"%s%% %s°C","tooltip":"%s\\nLoad %s%%  ·  %s°C\\nVRAM %s.%s / %s GiB","class":"%s"}\n' \
+    "$1" "$2" "$3" "$1" "$2" "$(( used10 / 10 ))" "$(( used10 % 10 ))" "$total" "$class"
+}
+
+if command -v nvidia-smi >/dev/null && nvidia-smi -L >/dev/null 2>&1; then
+  nvidia-smi --query-gpu=utilization.gpu,temperature.gpu,name,memory.used,memory.total \
+    --format=csv,noheader,nounits -i 0 -l "$INTERVAL" |
+    while IFS=',' read -r load temp name used total; do
+      emit "${load// /}" "${temp// /}" "${name# }" "${used// /}" "${total// /}"
+    done
+  exit 0
+fi
+
+# AMD: prefer the card with the most VRAM (the discrete GPU over an iGPU).
+best="" best_vram=0
+for dev in /sys/class/drm/card[0-9]*/device; do
+  [[ -r $dev/gpu_busy_percent ]] || continue
+  vram=$(cat "$dev/mem_info_vram_total" 2>/dev/null || echo 0)
+  (( vram > best_vram )) && { best=$dev; best_vram=$vram; }
+done
+[[ -n $best ]] || exit 0
+name=$(lspci -s "$(basename "$(readlink -f "$best")")" 2>/dev/null | sed 's/^[^:]*: //; s/.*\[\(.*\)\].*/\1/')
+temp_file=$(ls "$best"/hwmon/hwmon*/temp1_input 2>/dev/null | head -1)
+while :; do
+  load=$(cat "$best/gpu_busy_percent" 2>/dev/null || echo 0)
+  temp=$(( $(cat "$temp_file" 2>/dev/null || echo 0) / 1000 ))
+  used=$(( $(cat "$best/mem_info_vram_used" 2>/dev/null || echo 0) / 1048576 ))
+  emit "$load" "$temp" "${name:-AMD GPU}" "$used" "$(( best_vram / 1048576 ))"
+  sleep "$INTERVAL"
+done

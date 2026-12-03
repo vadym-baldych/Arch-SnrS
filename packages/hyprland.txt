@@ -38,6 +38,7 @@ adwaita-icon-theme
 adw-gtk-theme       # libadwaita look for GTK3 apps
 papirus-icon-theme
 cava                # audio visualizer
+nvtop               # GPU monitor (click the GPU in the bar)
 qt6-imageformats    # login screen can show .webp/.tiff wallpapers
 
 # Settings app (settings/hypr-settings.py)

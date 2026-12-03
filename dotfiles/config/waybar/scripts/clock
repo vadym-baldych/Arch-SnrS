@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+"""Waybar clock: prints one JSON line with the time (or date) and a month
+calendar as the tooltip.
+
+Replaces Waybar's built-in clock, whose calendar tooltip sometimes shows up
+empty (a small blank bubble): it uses a custom GTK tooltip widget, while this
+script's tooltip is plain text, which GTK always draws.
+
+Usage: clock ACCENT DIM BG     print the module (colors come from theme.jsonc)
+       clock --toggle          switch between time and date, then refresh
+"""
+import calendar
+import datetime
+import json
+import os
+import subprocess
+import sys
+
+STATE = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "waybar-clock-alt")
+SIGNAL = 8  # matches "signal" in theme.jsonc
+
+
+def toggle():
+    if os.path.exists(STATE):
+        os.remove(STATE)
+    else:
+        open(STATE, "w").close()
+    subprocess.run(["pkill", f"-RTMIN+{SIGNAL}", "-x", "waybar"], check=False)
+
+
+def first_weekday():
+    """0 = Monday, 6 = Sunday, from the locale (en_US: Sunday)."""
+    try:
+        out = subprocess.run(["locale", "week-1stday", "first_weekday"],
+                             capture_output=True, text=True, timeout=2).stdout.split()
+        day0 = datetime.date(int(out[0][:4]), int(out[0][4:6]), int(out[0][6:8]))
+        return (day0.weekday() + int(out[1]) - 1) % 7
+    except Exception:
+        return 6
+
+
+def month_calendar(today, accent, dim, bg):
+    cal = calendar.Calendar(first_weekday())
+    title = today.strftime("%B %Y")
+    lines = [f"<span color='{accent}'><b>{title:^20}</b></span>"]
+    names = [calendar.day_abbr[(cal.firstweekday + i) % 7][:2] for i in range(7)]
+    lines.append(f"<span color='{dim}'>{' '.join(names)}</span>")
+    for week in cal.monthdayscalendar(today.year, today.month):
+        cells = []
+        for day in week:
+            if day == 0:
+                cells.append("  ")
+            elif day == today.day:
+                cells.append(f"<span color='{bg}' bgcolor='{accent}'><b>{day:>2}</b></span>")
+            else:
+                cells.append(f"{day:>2}")
+        lines.append(" ".join(cells))
+    return "<tt>" + "\n".join(lines) + "</tt>"
+
+
+def main():
+    if sys.argv[1:2] == ["--toggle"]:
+        toggle()
+        return
+    accent, dim, bg = (sys.argv[1:4] + ["#ffffff", "#888888", "#000000"][len(sys.argv[1:4]):])
+    now = datetime.datetime.now()
+    if os.path.exists(STATE):
+        text = "  " + now.strftime("%a %d %b")
+    else:
+        text = "  " + now.strftime("%H:%M")
+    print(json.dumps({"text": text, "tooltip": month_calendar(now.date(), accent, dim, bg)}),
+          flush=True)
+
+
+if __name__ == "__main__":
+    main()

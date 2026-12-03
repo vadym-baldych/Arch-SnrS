@@ -223,6 +223,7 @@ English (system language) and Ukrainian. Keyboard: `Alt + Shift` switches; local
 | `neovim` | Text editor | `packages/pacman.txt` |
 | `htop` | Process viewer | `packages/pacman.txt` |
 | `btop` | Process and resource monitor | `packages/pacman.txt` |
+| `nvtop` | GPU monitor: load, VRAM, temperature, per-app usage (click the GPU in the bar) | `packages/hyprland.txt` |
 | `ripgrep` | Fast text search (`rg`) | `packages/pacman.txt` |
 | `fd` | Fast file search | `packages/pacman.txt` |
 | `fzf` | Fuzzy finder | `packages/pacman.txt` |

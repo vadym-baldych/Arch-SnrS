@@ -161,6 +161,28 @@ hl.config({{
 """
 
 
+WINDOW_OPACITY = 0.5  # same as the terminal and launcher; Hyprland blurs what's behind
+
+
+def translucent_css(p):
+    """Half-transparent window in the theme's colors; rows stay more solid to keep text readable."""
+    def rgba(key, alpha, fallback):
+        r, g, b = (round(c * 255) for c in hex_rgb(p.get(key, fallback)))
+        return f"rgba({r}, {g}, {b}, {alpha})"
+    return f"""
+window.translucent {{ background-color: {rgba("bg", WINDOW_OPACITY, "#140f0d")}; }}
+window.translucent navigation-view,
+window.translucent navigation-view > navigation-page,
+window.translucent toolbarview,
+window.translucent headerbar,
+window.translucent scrolledwindow,
+window.translucent viewport,
+window.translucent preferencespage {{ background: transparent; box-shadow: none; }}
+window.translucent .boxed-list,
+window.translucent .boxed-list-separate > row {{ background-color: {rgba("surface", 0.55, "#2a201b")}; }}
+"""
+
+
 def rounded_rect(cr, x, y, w, h, r):
     r = max(0, min(r, w / 2, h / 2))
     cr.new_sub_path()
@@ -178,6 +200,11 @@ class SettingsWindow(Adw.ApplicationWindow):
         self._loading = True
         self.profiles = []
         self.palette = load_palette()
+        self.css = Gtk.CssProvider()
+        Gtk.StyleContext.add_provider_for_display(
+            Gdk.Display.get_default(), self.css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+        self.add_css_class("translucent")
+        self.apply_translucency()
 
         self.toasts = Adw.ToastOverlay()
         self.nav = Adw.NavigationView()
@@ -190,6 +217,9 @@ class SettingsWindow(Adw.ApplicationWindow):
         self.connect("notify::is-active", lambda *_: self.is_active() and self.refresh())
 
     # ---------- helpers ----------
+
+    def apply_translucency(self):
+        self.css.load_from_string(translucent_css(self.palette))
 
     def page(self, title, content):
         view = Adw.ToolbarView()
@@ -733,6 +763,7 @@ class SettingsWindow(Adw.ApplicationWindow):
 
     def update_theme_page(self):
         self.palette = load_palette()
+        self.apply_translucency()
         for slug, check in getattr(self, "theme_checks", {}).items():
             check.set_visible(slug == self.palette.get("slug"))
         self._loading = True
