@@ -29,6 +29,7 @@ Tuned for an RTX 5080 + Ryzen 9 9900X3D, but it detects the hardware and works o
 - [Repository layout](#repository-layout)
 - [Customizing](#customizing)
 - [Troubleshooting](#troubleshooting)
+- [License](#license)
 
 ## Installing
 
@@ -384,3 +385,7 @@ hypridle and hyprlock still use their own `.conf` files.
 - **Login screen shows a plain background:** pick a wallpaper in Settings, or run `ember-login-wallpaper`.
 - **Run one part again:** `./install.sh <step>`, e.g. `./install.sh theme`.
 - **Display layout logic:** `python3 settings/test_display_layout.py` runs its tests on any machine.
+
+## License
+
+[MIT](LICENSE): use, change and share it freely, keeping the copyright notice.
