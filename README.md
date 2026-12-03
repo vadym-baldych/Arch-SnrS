@@ -317,7 +317,7 @@ sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/ember
 - **Steam:** set each game's launch options to `gamemoderun mangohud %command%` for the performance mode and FPS overlay.
 - **Proton:** install GE-Proton through **ProtonUp-Qt** for games that need it.
 - **Other stores:** **Heroic** (Epic, GOG, Amazon) and **Lutris**.
-- **Adaptive sync** (G-Sync/FreeSync) is on for fullscreen games only. Browsers, video players and chat apps never switch it on, so fullscreen YouTube doesn't blank the screen while the monitor changes mode. Change it per monitor in Settings → Displays, and enable it in your monitor's own menu too.
+- **Adaptive sync** (G-Sync/FreeSync) is on for fullscreen games only. Browsers, video players and chat apps never switch it (or HDR) on, so fullscreen YouTube doesn't blank the screen while the monitor changes mode. Change it per monitor in Settings → Displays, and enable it in your monitor's own menu too.
 - **Memory:** swap is compressed RAM (zram). The biggest RAM users are apps left open in the background: quit Docker Desktop, Discord and Steam's background mode when you game, and keep Chrome's Memory Saver on.
 - **NVIDIA:** RTX 50-series cards need the open kernel modules (`nvidia-open-dkms`), which the `drivers` step installs.
 

@@ -96,14 +96,19 @@ hl.window_rule({
     no_focus = true,
 })
 
--- Fullscreen video (YouTube, mpv...) keeps the display as it is. With VRR set
--- to "fullscreen only" (vrr = 2, the default) Hyprland turns adaptive sync on
--- for any fullscreen window, and many monitors go black for a second while
--- they switch. Games still get VRR; these apps never trigger it.
+-- Fullscreen video (YouTube, mpv...) keeps the display as it is. Going
+-- fullscreen in these apps used to blank the screen for a second while the
+-- monitor changed mode:
+--   no_auto_hdr: Hyprland offers HDR to fullscreen windows on an HDR monitor;
+--                browsers accept and the monitor switches into HDR mode.
+--   no_vrr:      with VRR "fullscreen only" (vrr = 2) any fullscreen window
+--                turns adaptive sync on, which some monitors re-sync for.
+-- Games keep both.
 hl.window_rule({
-    name  = "no-vrr-browsers-video",
-    match = { class = "(?i)(google-chrome|chromium|firefox|librewolf|brave|mpv|vlc|celluloid|discord|telegram|notion|thunderbird|code)" },
-    no_vrr = true,
+    name  = "no-mode-switch-browsers-video",
+    match = { class = "(?i).*(google-chrome|chromium|firefox|librewolf|brave|mpv|vlc|celluloid|discord|telegram|notion|thunderbird|code).*" },
+    no_vrr      = true,
+    no_auto_hdr = true,
 })
 
 -- Settings-type tools open as floating windows.
