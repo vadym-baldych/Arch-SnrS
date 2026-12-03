@@ -279,7 +279,7 @@ Set as the default for their file types by `scripts/default-apps.sh`.
 |---|---|---|
 | `firefox` | Web browser (default) | `packages/pacman.txt` |
 | `librewolf` | Privacy-focused Firefox fork: no telemetry, uBlock Origin built in | `packages/pacman.txt` |
-| `obsidian` | Markdown notes | `packages/pacman.txt` |
+| `notion-app-electron` | Notion: notes, docs, wikis, tasks (**AUR**; the official app repackaged for Linux) | `packages/aur.txt` |
 
 ## Chat
 
@@ -358,5 +358,6 @@ Uninstalled on every run if still present (see `packages/removed.txt`).
 |---|---|---|
 | `hyprpaper` | Replaced by `swaybg` + `waypaper` | `packages/removed.txt` |
 | `imv` | Replaced by `loupe` for images | `packages/removed.txt` |
+| `obsidian` | Replaced by Notion | `packages/removed.txt` |
 | `pulseaudio` | Replaced by PipeWire | `scripts/audio-bluetooth.sh` |
 | `pulseaudio-bluetooth` | Replaced by PipeWire | `scripts/audio-bluetooth.sh` |

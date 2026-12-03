@@ -76,7 +76,6 @@ zathura             # PDF / EPUB
 zathura-pdf-mupdf
 libreoffice-fresh   # Word / Excel / PowerPoint / ODF
 mousepad            # plain text, configs, logs
-obsidian
 
 # --- Chat ---
 discord

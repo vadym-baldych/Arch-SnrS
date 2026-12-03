@@ -6,3 +6,4 @@
 
 hyprpaper   # replaced by swaybg + waypaper (Settings > Wallpaper)
 imv         # replaced by loupe for images
+obsidian    # replaced by Notion (notion-app-electron)
