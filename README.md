@@ -395,7 +395,7 @@ hypridle and hyprlock still use their own `.conf` files.
 - **Software:** add packages to `packages/*.txt` and to [SOFTWARE-LIST.md](SOFTWARE-LIST.md). To uninstall something later, move it to `packages/removed.txt` (and to the Removed section of the list). `python3 tests/check_software_list.py` tells you if the list is out of date.
 - **Configs:** edit files in `dotfiles/`. Changes apply live (most apps reload automatically). Commit and push them, or the next update resets them.
 - **Colors:** switch themes or set an accent (see [Themes](#themes-and-accent-color)). To change how an app uses the colors, edit its template in `themes/templates/` and run `arch-theme apply`.
-- **Keyboard layouts:** English and Ukrainian by default. Change `kb_layout` / `kb_options` in `dotfiles/config/hypr/conf/main.lua` (e.g. `"us,ua,de"`, or `grp:win_space_toggle` to switch with `SUPER + Space`), and add a `format-<code>` line to `hyprland/language` in `dotfiles/config/waybar/config.jsonc`.
+- **Keyboard layouts:** English and Ukrainian by default; `SUPER + Space` or the bar's EN / UA button switches. Change `kb_layout` in `dotfiles/config/hypr/conf/main.lua` (e.g. `"us,ua,de"`), and add the short name the bar shows to `SHORT` in `dotfiles/config/waybar/scripts/language` (e.g. `"German": "DE"`).
 - **Old NVIDIA cards** (before RTX 20 / GTX 16): swap `nvidia-open-dkms` in `scripts/drivers.sh` for a legacy driver from the AUR.
 - **Intel CPU temperature in the bar:** replace the `hwmon-path-abs` lines in `dotfiles/config/waybar/config.jsonc` with `"thermal-zone": 0`.
 

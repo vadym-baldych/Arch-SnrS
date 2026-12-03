@@ -68,8 +68,9 @@ sudo chown "$USER:$(id -gn)" "$SDDM_THEME/theme.conf.user"
 # through this policy file, so the file is made yours (like the login colors).
 if [[ -d /usr/lib/thunderbird ]]; then
   sudo install -d /etc/thunderbird/policies
-  sudo touch /etc/thunderbird/policies/policies.json
-  sudo chown "$USER:$(id -gn)" /etc/thunderbird/policies/policies.json
+  TB_POLICIES=/etc/thunderbird/policies/policies.json
+  sudo test -s "$TB_POLICIES" || echo '{"policies": {}}' | sudo tee "$TB_POLICIES" >/dev/null
+  sudo chown "$USER:$(id -gn)" "$TB_POLICIES"
 fi
 
 # GRUB boot menu in the desktop's theme colors (only if GRUB is the bootloader).
@@ -115,7 +116,8 @@ if systemctl is-enabled arch-snrs-grub-theme.path &>/dev/null; then
   sudo_write_if_changed "$GRUB_DEFAULT_FILE" "$grub_new" || true
   if ! sudo test -f "$GRUB_THEME_FILE"; then
     warn "GRUB theme wasn't copied to /boot; boot menu keeps its old look"
-  elif ! sudo grep -q "$GRUB_THEME_FILE" /boot/grub/grub.cfg 2>/dev/null; then
+  # (grub.cfg has the path relative to /boot's partition when /boot is separate.)
+  elif ! sudo grep -q "themes/arch-snrs/theme.txt" /boot/grub/grub.cfg 2>/dev/null; then
     log "Regenerating GRUB config with the theme"
     sudo grub-mkconfig -o /boot/grub/grub.cfg || warn "grub-mkconfig failed; run it yourself"
   fi

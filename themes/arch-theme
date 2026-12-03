@@ -275,10 +275,24 @@ def render_thunderbird(p, dest=None):
     manifest = thunderbird_manifest(p)
     folder = at(THUNDERBIRD_DIR)
     os.makedirs(folder, exist_ok=True)
-    xpi = os.path.join(folder, f"theme-{manifest['version']}.xpi")
-    with zipfile.ZipFile(xpi + ".tmp", "w", zipfile.ZIP_DEFLATED) as z:
-        z.writestr("manifest.json", json.dumps(manifest, indent=2))
-    os.replace(xpi + ".tmp", xpi)
+    # Same colors as the theme already there (e.g. an update, not a theme
+    # switch): keep it, so Thunderbird doesn't reinstall it for nothing.
+    xpi = None
+    for old in sorted(os.listdir(folder)):
+        if old.startswith("theme-") and old.endswith(".xpi"):
+            try:
+                with zipfile.ZipFile(os.path.join(folder, old)) as z:
+                    existing = json.loads(z.read("manifest.json"))
+            except (OSError, ValueError, KeyError, zipfile.BadZipFile):
+                continue
+            existing["version"] = manifest["version"]
+            if existing == manifest:
+                xpi = os.path.join(folder, old)
+    if not xpi:
+        xpi = os.path.join(folder, f"theme-{manifest['version']}.xpi")
+        with zipfile.ZipFile(xpi + ".tmp", "w", zipfile.ZIP_DEFLATED) as z:
+            z.writestr("manifest.json", json.dumps(manifest, indent=2))
+        os.replace(xpi + ".tmp", xpi)
     for old in os.listdir(folder):  # keep only the current one
         if old.startswith("theme-") and old.endswith(".xpi") and old != os.path.basename(xpi):
             os.remove(os.path.join(folder, old))

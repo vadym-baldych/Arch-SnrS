@@ -34,12 +34,16 @@ if [[ -f /etc/sysctl.d/99-zram.conf ]]; then
 fi
 
 # Docker Desktop doesn't start at login (it holds a few GB of RAM for its VM):
-# open it from the launcher when you need it. Done once, so if you turn
-# "Start Docker Desktop when you sign in" back on, updates leave it on.
+# open it from the launcher when you need it. Done once Docker Desktop has
+# created its settings (first start), so if you turn "Start Docker Desktop
+# when you sign in" back on later, updates leave it on.
 DOCKER_MARK="${XDG_STATE_HOME:-$HOME/.local/state}/arch-snrs/docker-autostart-off"
-if [[ ! -f "$DOCKER_MARK" ]]; then
+DOCKER_SETTINGS=("$HOME/.docker/desktop/settings-store.json" "$HOME/.docker/desktop/settings.json")
+docker_started=false
+for f in "${DOCKER_SETTINGS[@]}"; do [[ -f "$f" ]] && docker_started=true; done
+if [[ ! -f "$DOCKER_MARK" ]] && $docker_started; then
   systemctl --user disable docker-desktop.service &>/dev/null || true
-  for f in "$HOME/.docker/desktop/settings-store.json" "$HOME/.docker/desktop/settings.json"; do
+  for f in "${DOCKER_SETTINGS[@]}"; do
     [[ -f "$f" ]] || continue
     python3 - "$f" <<'PYEOF' || warn "Could not turn off Docker Desktop autostart in $f"
 import json, sys
