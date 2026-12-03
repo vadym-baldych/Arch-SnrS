@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 # Shared helpers.
 
+# Some environments (su, containers, cron) leave USER unset; steps rely on it.
+USER="${USER:-$(id -un)}"
+export USER
+
 log() { printf '\033[1;34m[+]\033[0m %s\n' "$*"; }
 warn() { printf '\033[1;33m[!]\033[0m %s\n' "$*" >&2; }
 die() { printf '\033[1;31m[x]\033[0m %s\n' "$*" >&2; exit 1; }

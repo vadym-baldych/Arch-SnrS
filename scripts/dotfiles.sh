@@ -26,9 +26,10 @@ else
 fi
 
 # Default shell
-if command -v zsh >/dev/null && [[ "$SHELL" != *zsh ]]; then
+zsh_path="$(grep -m1 '/zsh$' /etc/shells 2>/dev/null || true)"  # a path chsh accepts
+if [[ -n "$zsh_path" && "$(getent passwd "$USER" | cut -d: -f7)" != */zsh ]]; then
   log "Setting zsh as login shell"
-  chsh -s "$(command -v zsh)"
+  sudo chsh -s "$zsh_path" "$USER"
 fi
 
 mkdir -p "$HOME/Pictures/Screenshots" "$HOME/Pictures/Wallpapers"

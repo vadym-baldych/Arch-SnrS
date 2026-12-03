@@ -57,11 +57,10 @@ Sources: official repos (pacman) unless marked **AUR**. Drivers marked *Intel*, 
 | `nvidia-settings` | NVIDIA control panel (*NVIDIA*) | `scripts/drivers.sh` |
 | `libva-nvidia-driver` | Hardware video decoding on NVIDIA (*NVIDIA*) | `scripts/drivers.sh` |
 | `egl-wayland` | NVIDIA EGL support for Wayland (*NVIDIA*) | `scripts/drivers.sh` |
-| `mesa` | Open-source OpenGL (*AMD / Intel GPU*) | `scripts/drivers.sh` |
+| `mesa` | Open-source OpenGL and VA-API video decoding (*AMD / Intel GPU*) | `scripts/drivers.sh` |
 | `lib32-mesa` | 32-bit Mesa for Steam/Wine (*AMD / Intel GPU*) | `scripts/drivers.sh` |
 | `vulkan-radeon` | Vulkan driver (*AMD GPU*) | `scripts/drivers.sh` |
 | `lib32-vulkan-radeon` | 32-bit Vulkan driver (*AMD GPU*) | `scripts/drivers.sh` |
-| `libva-mesa-driver` | Hardware video decoding (*AMD GPU*) | `scripts/drivers.sh` |
 | `vulkan-intel` | Vulkan driver (*Intel GPU*) | `scripts/drivers.sh` |
 | `lib32-vulkan-intel` | 32-bit Vulkan driver (*Intel GPU*) | `scripts/drivers.sh` |
 | `intel-media-driver` | Hardware video decoding (*Intel GPU*) | `scripts/drivers.sh` |
@@ -133,7 +132,7 @@ Sources: official repos (pacman) unless marked **AUR**. Drivers marked *Intel*, 
 | `waybar` | Top bar | `packages/hyprland.txt` |
 | `wofi` | App launcher and pick lists (clipboard, themes) | `packages/hyprland.txt` |
 | `mako` | Notifications | `packages/hyprland.txt` |
-| `wlogout` | Power menu | `packages/hyprland.txt` |
+| `wlogout` | Power menu (**AUR**) | `packages/aur.txt` |
 
 ## Wallpaper
 
@@ -172,7 +171,7 @@ Sources: official repos (pacman) unless marked **AUR**. Drivers marked *Intel*, 
 | Package | What it is | Source |
 |---|---|---|
 | `ttf-jetbrains-mono-nerd` | Main UI and terminal font, with icons | `packages/fonts.txt` |
-| `ttf-font-awesome` | Icon font | `packages/fonts.txt` |
+| `otf-font-awesome` | Icon font | `packages/fonts.txt` |
 | `noto-fonts` | General text font | `packages/fonts.txt` |
 | `noto-fonts-cjk` | Chinese, Japanese, Korean | `packages/fonts.txt` |
 | `noto-fonts-emoji` | Emoji | `packages/fonts.txt` |
@@ -222,7 +221,7 @@ Sources: official repos (pacman) unless marked **AUR**. Drivers marked *Intel*, 
 | `github-cli` | GitHub from the terminal (`gh`) | `packages/pacman.txt` |
 | `unzip` | Extract .zip | `packages/pacman.txt` |
 | `zip` | Create .zip | `packages/pacman.txt` |
-| `p7zip` | 7-Zip archives | `packages/pacman.txt` |
+| `7zip` | 7-Zip archives (`7z`) | `packages/pacman.txt` |
 
 ## Files and storage
 

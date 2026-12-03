@@ -2,6 +2,12 @@
 # PipeWire audio stack + Bluetooth.
 
 log "Audio: PipeWire"
+# jack2 (pulled in as a dependency on some systems) conflicts with pipewire-jack;
+# remove it without its dependents, pipewire-jack provides the same "jack".
+if pacman -Qq jack2 >/dev/null 2>&1; then
+  log "Replacing jack2 with pipewire-jack"
+  sudo pacman -Rdd --noconfirm jack2
+fi
 pacman_install \
   pipewire pipewire-alsa pipewire-pulse pipewire-jack wireplumber \
   alsa-utils alsa-firmware sof-firmware pavucontrol playerctl

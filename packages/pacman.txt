@@ -13,7 +13,7 @@ wget
 curl
 unzip
 zip
-p7zip
+7zip
 htop
 btop
 fastfetch

@@ -1,4 +1,5 @@
 # AUR packages (installed with paru).
 visual-studio-code-bin
 papirus-folders     # orange folder icons
+wlogout             # power menu
 waypaper            # wallpaper picker used by Settings > Wallpaper

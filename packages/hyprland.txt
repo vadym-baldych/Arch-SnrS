@@ -23,7 +23,6 @@ swappy
 wl-clipboard
 cliphist
 brightnessctl
-wlogout
 nwg-look
 
 # Wayland toolkit support

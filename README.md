@@ -309,7 +309,7 @@ The package lists are plain text, one package per line:
 | `packages/hyprland.txt` | Hyprland ecosystem, bar, launcher, screenshots, clipboard, theme, Settings app libraries |
 | `packages/fonts.txt` | JetBrainsMono Nerd Font, Noto (incl. CJK and emoji), Liberation |
 | `packages/gaming.txt` | Steam, Wine, GameMode, MangoHud, Gamescope, Lutris, 32-bit libraries |
-| `packages/aur.txt`, `gaming-aur.txt` | VS Code, waypaper, papirus-folders, ProtonUp-Qt, Heroic |
+| `packages/aur.txt`, `gaming-aur.txt` | VS Code, waypaper, wlogout, papirus-folders, ProtonUp-Qt, Heroic |
 | `packages/removed.txt` | Packages to uninstall (dropped from the lists) |
 
 Drivers and audio/Bluetooth packages are chosen in `scripts/drivers.sh` and `scripts/audio-bluetooth.sh`: microcode, NVIDIA/AMD/Intel GPU drivers, PipeWire, BlueZ.
@@ -322,9 +322,9 @@ Drivers and audio/Bluetooth packages are chosen in `scripts/drivers.sh` and `scr
 |---|---|
 | `base` | pacman.conf tweaks (color, parallel downloads), multilib, fastest mirrors, full upgrade |
 | `aur` | Installs `paru` (AUR helper) |
-| `packages` | `packages/pacman.txt` + `packages/aur.txt` |
 | `drivers` | CPU microcode, GPU drivers by vendor; NVIDIA early KMS |
-| `audio-bluetooth` | PipeWire + WirePlumber, BlueZ + Blueman |
+| `audio-bluetooth` | PipeWire + WirePlumber, BlueZ + Blueman (replaces jack2 if present) |
+| `packages` | `packages/pacman.txt` + `packages/aur.txt` |
 | `hyprland` | Hyprland ecosystem + fonts |
 | `gaming` | Gaming packages, GameMode group |
 | `dotfiles` | Symlinks `dotfiles/config/*` into `~/.config` and `dotfiles/home/*` into `~`; zsh as login shell |

@@ -133,6 +133,12 @@ def write(target, content):
     os.makedirs(parent, exist_ok=True)
     if os.path.islink(target):  # older installs linked some of these files
         os.unlink(target)
+    if not os.access(parent, os.W_OK) and os.access(target, os.W_OK):
+        # A file you own in a root-owned folder (the login screen colors):
+        # no temp file possible there, so write it in place.
+        with open(target, "w", encoding="utf-8") as fh:
+            fh.write(content)
+        return
     tmp = target + ".arch-theme.tmp"
     with open(tmp, "w", encoding="utf-8") as fh:
         fh.write(content)

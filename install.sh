@@ -19,7 +19,9 @@ export ROOT
 # shellcheck source=scripts/lib.sh
 source "$ROOT/scripts/lib.sh"
 
-STEPS=(base aur packages drivers audio-bluetooth hyprland gaming dotfiles
+# drivers and audio-bluetooth come before packages: apps that need a JACK or
+# OpenGL provider must find PipeWire / the right GPU driver already installed.
+STEPS=(base aur drivers audio-bluetooth packages hyprland gaming dotfiles
        settings-app theme default-apps services removals reload)
 
 # Everything runs inside main(), so bash has read this whole file before an

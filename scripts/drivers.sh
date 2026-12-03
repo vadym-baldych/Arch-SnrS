@@ -18,7 +18,7 @@ fi
 
 if grep -Eq 'amd|ati|radeon' <<<"$gpus"; then
   log "AMD GPU"
-  pacman_install mesa lib32-mesa vulkan-radeon lib32-vulkan-radeon libva-mesa-driver
+  pacman_install mesa lib32-mesa vulkan-radeon lib32-vulkan-radeon
 fi
 
 if grep -q 'nvidia' <<<"$gpus"; then

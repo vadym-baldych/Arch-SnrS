@@ -176,21 +176,21 @@ class SettingsWindow(Adw.ApplicationWindow):
         proc.wait_check_async(None, done)
 
     def launch_row(self, group, icon_name, title, subtitle, cmd):
-        row = Adw.ActionRow(title=title, subtitle=subtitle, activatable=True)
+        row = Adw.ActionRow(use_markup=False, title=title, subtitle=subtitle, activatable=True)
         row.add_prefix(icon(icon_name))
         row.add_suffix(icon("go-next-symbolic"))
         row.connect("activated", lambda *_: self.run(cmd))
         group.add(row)
 
     def sub_row(self, group, icon_name, title, subtitle, opener):
-        row = Adw.ActionRow(title=title, subtitle=subtitle, activatable=True)
+        row = Adw.ActionRow(use_markup=False, title=title, subtitle=subtitle, activatable=True)
         row.add_prefix(icon(icon_name))
         row.add_suffix(icon("go-next-symbolic"))
         row.connect("activated", lambda *_: opener())
         group.add(row)
 
     def switch_row(self, group, icon_name, title, subtitle, handler):
-        row = Adw.SwitchRow(title=title)
+        row = Adw.SwitchRow(use_markup=False, title=title)
         if subtitle:
             row.set_subtitle(subtitle)
         row.add_prefix(icon(icon_name))
@@ -237,7 +237,7 @@ class SettingsWindow(Adw.ApplicationWindow):
         self.vol.set_size_request(240, -1)
         self.vol.set_valign(Gtk.Align.CENTER)
         self.vol.connect("value-changed", self.set_volume)
-        row = Adw.ActionRow(title="Volume")
+        row = Adw.ActionRow(use_markup=False, title="Volume")
         row.add_prefix(icon("audio-volume-high-symbolic"))
         row.add_suffix(self.vol)
         g.add(row)
@@ -253,7 +253,7 @@ class SettingsWindow(Adw.ApplicationWindow):
         g = Adw.PreferencesGroup(title="System")
         page.add(g)
         self.sub_row(g, "system-users-symbolic", "Users", "Accounts and passwords", self.open_users)
-        self.power = Adw.ComboRow(title="Power mode")
+        self.power = Adw.ComboRow(use_markup=False, title="Power mode")
         self.power.add_prefix(icon("system-shutdown-symbolic"))
         self.power.connect("notify::selected", self.set_power)
         g.add(self.power)
@@ -363,14 +363,14 @@ class SettingsWindow(Adw.ApplicationWindow):
         names = [d.name for d in self.displays]
         g = Adw.PreferencesGroup()
         page.add(g)
-        self.primary_row = Adw.ComboRow(title="Primary display",
+        self.primary_row = Adw.ComboRow(use_markup=False, title="Primary display",
                                         subtitle="Workspace 1 opens here",
                                         model=Gtk.StringList.new(names))
         primary = saved_primary if saved_primary in names else next(
             (d.name for d in self.displays if d.shown and d.x == 0 and d.y == 0), names[0])
         self.primary_row.set_selected(names.index(primary))
         g.add(self.primary_row)
-        self.bar_row = Adw.ComboRow(title="Show the bar on",
+        self.bar_row = Adw.ComboRow(use_markup=False, title="Show the bar on",
                                     model=Gtk.StringList.new(["All displays",
                                                               "Primary display only"]))
         self.bar_row.set_selected(1 if '"output"' in read_file(WAYBAR_OUTPUT_FILE) else 0)
@@ -393,7 +393,7 @@ class SettingsWindow(Adw.ApplicationWindow):
         g = Adw.PreferencesGroup(title=d.name, description=d.desc)
 
         def combo(title, items, selected, on_change, subtitle=None):
-            row = Adw.ComboRow(title=title, model=Gtk.StringList.new(items))
+            row = Adw.ComboRow(use_markup=False, title=title, model=Gtk.StringList.new(items))
             if subtitle:
                 row.set_subtitle(subtitle)
             row.set_selected(selected)
@@ -401,7 +401,7 @@ class SettingsWindow(Adw.ApplicationWindow):
             g.add(row)
             return row
 
-        enabled = Adw.SwitchRow(title="Enabled", active=d.enabled)
+        enabled = Adw.SwitchRow(use_markup=False, title="Enabled", active=d.enabled)
         enabled.connect("notify::active", lambda r, _p: self.update_display(d, enabled=r.get_active()))
         g.add(enabled)
 
@@ -616,7 +616,7 @@ class SettingsWindow(Adw.ApplicationWindow):
         page.add(g)
         self.theme_checks = {}
         for slug, t in load_themes():
-            row = Adw.ActionRow(title=t.get("name", slug), activatable=True)
+            row = Adw.ActionRow(use_markup=False, title=t.get("name", slug), activatable=True)
             row.add_prefix(swatches([t["bg"], t["surface"], t["accent"], t["accent2"], t["fg"]]))
             check = icon("object-select-symbolic")
             check.set_visible(slug == current)
@@ -639,18 +639,18 @@ class SettingsWindow(Adw.ApplicationWindow):
             rgba.parse(self.palette.get(key, "#f2a477"))
             button.set_rgba(rgba)
             button.connect("notify::rgba", self.on_accent_chosen)
-            row = Adw.ActionRow(title=title, subtitle=subtitle)
+            row = Adw.ActionRow(use_markup=False, title=title, subtitle=subtitle)
             row.add_suffix(button)
             g.add(row)
             self.accent_buttons.append(button)
 
-        row = Adw.ActionRow(title="Pick from screen",
+        row = Adw.ActionRow(use_markup=False, title="Pick from screen",
                             subtitle="Click any pixel (wallpaper, window...) to use it as the accent",
                             activatable=True)
         row.add_prefix(icon("color-select-symbolic"))
         row.connect("activated", lambda *_: self.pick_accent())
         g.add(row)
-        self.reset_accent_row = Adw.ActionRow(title="Reset accent",
+        self.reset_accent_row = Adw.ActionRow(use_markup=False, title="Reset accent",
                                               subtitle="Use the theme's own accent colors",
                                               activatable=True)
         self.reset_accent_row.add_prefix(icon("edit-undo-symbolic"))
@@ -750,7 +750,7 @@ class SettingsWindow(Adw.ApplicationWindow):
             if not 1000 <= u.pw_uid < 60000 or u.pw_shell.endswith(("nologin", "false")):
                 continue
             name = u.pw_name
-            row = Adw.ActionRow(
+            row = Adw.ActionRow(use_markup=False,
                 title=name + ("  (you)" if name == me else ""),
                 subtitle="Administrator" if name in admins else "Standard user")
             row.add_prefix(icon("avatar-default-symbolic"))
@@ -778,8 +778,8 @@ class SettingsWindow(Adw.ApplicationWindow):
         dialog = Adw.AlertDialog(heading="Add user",
                                  body="You'll set the password in a terminal next.")
         box = Adw.PreferencesGroup()
-        entry = Adw.EntryRow(title="Username")
-        admin = Adw.SwitchRow(title="Administrator", subtitle="Can use sudo")
+        entry = Adw.EntryRow(use_markup=False, title="Username")
+        admin = Adw.SwitchRow(use_markup=False, title="Administrator", subtitle="Can use sudo")
         box.add(entry)
         box.add(admin)
         dialog.set_extra_child(box)
@@ -833,7 +833,7 @@ class SettingsWindow(Adw.ApplicationWindow):
         g = Adw.PreferencesGroup()
         page.add(g)
         for title, value in self.system_info():
-            row = Adw.ActionRow(title=title, subtitle=value, subtitle_selectable=True)
+            row = Adw.ActionRow(use_markup=False, title=title, subtitle=value, subtitle_selectable=True)
             row.add_css_class("property")
             g.add(row)
         self.nav.push(self.page("About this PC", page))
