@@ -154,7 +154,7 @@ These work on the lock screen too.
 | `CTRL + SHIFT + →` / `←` | Next / previous tab |
 | `CTRL + SHIFT + Enter` | Split: new window inside kitty |
 | `CTRL + SHIFT + =` / `-` | Bigger / smaller text |
-| `CTRL + SHIFT + A`, then `M` / `L` / `1` / `D` | Transparency: more opaque / more transparent / opaque / back to default (half-transparent, blurred) |
+| `CTRL + SHIFT + A`, then `M` / `L` / `1` / `D` | Transparency: more opaque / more transparent / opaque / back to default (85% opaque, blurred) |
 
 ### Shell (zsh)
 
@@ -288,7 +288,7 @@ Running apps reload right away. GTK apps that are already open pick up new color
 | GTK3 / GTK4 apps | `gtk3.css`, `gtk4.css` → `~/.config/gtk-*/gtk.css` |
 | Login screen | `sddm-theme.conf.user` → `/usr/share/sddm/themes/ember/theme.conf.user` |
 
-The terminal, launcher and Settings app are half-transparent, and Hyprland blurs what's behind them (frosted glass). The bar, notifications and power menu are blurred too.
+The terminal, launcher and Settings app are 85% opaque, and Hyprland blurs what's behind them (frosted glass). The bar, notifications and power menu are blurred too.
 
 Layout and effects (gaps, rounding, blur, animations) are shared by all themes and live in `dotfiles/config/hypr/conf/theme.lua`, `waybar/style.css` and `wlogout/style.css` (the launcher's layout is in its template).
 
@@ -322,7 +322,7 @@ The package lists are plain text, one package per line:
 | `packages/hyprland.txt` | Hyprland ecosystem, bar, launcher, screenshots, clipboard, theme, Settings app libraries |
 | `packages/fonts.txt` | JetBrainsMono Nerd Font, Noto (incl. CJK and emoji), Liberation |
 | `packages/gaming.txt` | Steam, Wine, GameMode, MangoHud, Gamescope, Lutris, 32-bit libraries |
-| `packages/aur.txt`, `gaming-aur.txt` | VS Code, GitKraken, Notion, waypaper, wlogout, Ukrainian dictionary, papirus-folders, ProtonUp-Qt, Heroic |
+| `packages/aur.txt`, `gaming-aur.txt` | VS Code, Google Chrome, GitKraken, Notion, waypaper, wlogout, Ukrainian dictionary, papirus-folders, ProtonUp-Qt, Heroic |
 | `packages/removed.txt` | Packages to uninstall (dropped from the lists) |
 
 Drivers and audio/Bluetooth packages are chosen in `scripts/drivers.sh` and `scripts/audio-bluetooth.sh`: microcode, NVIDIA/AMD/Intel GPU drivers, PipeWire, BlueZ.

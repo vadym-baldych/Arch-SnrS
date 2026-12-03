@@ -4,7 +4,8 @@
 #
 # When you drop a package from a list, move it here instead of just deleting it.
 
-hyprpaper   # replaced by swaybg + waypaper (Settings > Wallpaper)
+hyprpaper   # replaced by awww + waypaper (Settings > Wallpaper)
+swaybg      # replaced by awww: swaybg restarted on every change, so the wallpaper flickered
 imv         # replaced by loupe for images
 obsidian    # replaced by Notion (notion-app-electron)
 wofi        # replaced by fuzzel (wofi launched stale entries, drew overlapping rows)

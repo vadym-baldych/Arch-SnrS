@@ -172,11 +172,11 @@ hl.config({{
 """
 
 
-WINDOW_OPACITY = 0.5  # same as the terminal and launcher; Hyprland blurs what's behind
+WINDOW_OPACITY = 0.85  # same as the terminal and launcher; Hyprland blurs what's behind
 
 
 def translucent_css(p):
-    """Half-transparent window in the theme's colors; rows stay more solid to keep text readable."""
+    """Slightly see-through window in the theme's colors; rows stay more solid to keep text readable."""
     def rgba(key, alpha, fallback):
         r, g, b = (round(c * 255) for c in hex_rgb(p.get(key, fallback)))
         return f"rgba({r}, {g}, {b}, {alpha})"
@@ -190,7 +190,7 @@ window.translucent scrolledwindow,
 window.translucent viewport,
 window.translucent preferencespage {{ background: transparent; box-shadow: none; }}
 window.translucent .boxed-list,
-window.translucent .boxed-list-separate > row {{ background-color: {rgba("surface", 0.55, "#2a201b")}; }}
+window.translucent .boxed-list-separate > row {{ background-color: {rgba("surface", 0.9, "#2a201b")}; }}
 """
 
 

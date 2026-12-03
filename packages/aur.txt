@@ -1,5 +1,6 @@
 # AUR packages (installed with paru).
 visual-studio-code-bin
+google-chrome       # Chrome web browser
 gitkraken           # Git GUI
 notion-app-electron # Notion (official app, repackaged for Linux)
 papirus-folders     # orange folder icons

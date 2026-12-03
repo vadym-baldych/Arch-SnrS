@@ -2,7 +2,7 @@
 hyprland
 hyprlock
 hypridle
-swaybg              # wallpaper (set via waypaper in Settings)
+awww                # wallpaper daemon: fades between wallpapers (set via waypaper in Settings)
 hyprpicker
 hyprsunset          # night light
 hyprpolkitagent

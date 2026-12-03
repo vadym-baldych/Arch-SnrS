@@ -142,7 +142,7 @@ Sources: official repos (pacman) unless marked **AUR**. Drivers marked *Intel*, 
 
 | Package | What it is | Source |
 |---|---|---|
-| `swaybg` | Draws the wallpaper | `packages/hyprland.txt` |
+| `awww` | Draws the wallpaper; fades smoothly when you change it | `packages/hyprland.txt` |
 | `waypaper` | Wallpaper picker (Settings → Wallpaper) (**AUR**) | `packages/aur.txt` |
 
 ## Screenshots, clipboard, colors
@@ -280,6 +280,7 @@ Set as the default for their file types by `scripts/default-apps.sh`.
 |---|---|---|
 | `firefox` | Web browser (default) | `packages/pacman.txt` |
 | `librewolf` | Privacy-focused Firefox fork: no telemetry, uBlock Origin built in | `packages/pacman.txt` |
+| `google-chrome` | Google Chrome web browser (**AUR**; Google's official build) | `packages/aur.txt` |
 | `notion-app-electron` | Notion: notes, docs, wikis, tasks (**AUR**; the official app repackaged for Linux) | `packages/aur.txt` |
 
 ## Chat
@@ -357,7 +358,8 @@ Uninstalled on every run if still present (see `packages/removed.txt`).
 
 | Package | Why | Source |
 |---|---|---|
-| `hyprpaper` | Replaced by `swaybg` + `waypaper` | `packages/removed.txt` |
+| `hyprpaper` | Replaced by `awww` + `waypaper` | `packages/removed.txt` |
+| `swaybg` | Replaced by `awww`: swaybg restarted on every wallpaper change, so the screen flickered | `packages/removed.txt` |
 | `imv` | Replaced by `loupe` for images | `packages/removed.txt` |
 | `obsidian` | Replaced by Notion | `packages/removed.txt` |
 | `wofi` | Replaced by `fuzzel`: wofi could launch the previously highlighted app and drew overlapping rows | `packages/removed.txt` |

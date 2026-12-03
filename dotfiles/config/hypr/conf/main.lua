@@ -26,7 +26,10 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("systemctl --user start hyprpolkitagent")
     hl.exec_cmd("wl-paste --type text --watch cliphist store")
     hl.exec_cmd("wl-paste --type image --watch cliphist store")
-    hl.exec_cmd("waypaper --restore") -- last wallpaper picked in Settings > Wallpaper
+    -- Wallpaper: awww daemon, then the last wallpaper picked in Settings > Wallpaper
+    -- (waits up to 10 s for the daemon so the restore isn't lost).
+    hl.exec_cmd("uwsm app -- awww-daemon")
+    hl.exec_cmd("sh -c 'for i in $(seq 50); do awww query >/dev/null 2>&1 && break; sleep 0.2; done; waypaper --restore'")
 end)
 
 -------------------------------
