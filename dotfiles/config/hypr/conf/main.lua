@@ -3,10 +3,12 @@
 ------------------
 -- Fallback for any monitor without its own rule. Per-monitor rules are
 -- written to ~/.config/hypr/monitors.lua by Settings > Displays.
+-- mode = "highres": the highest resolution, at its highest refresh rate
+--   (e.g. 3840x2160@240 rather than the monitor's advertised 4K@60).
 -- vrr = 2: adaptive sync (G-Sync/FreeSync) only for fullscreen apps, i.e. games.
 hl.monitor({
     output   = "",
-    mode     = "preferred",
+    mode     = "highres",
     position = "auto",
     scale    = "auto",
     vrr      = 2,

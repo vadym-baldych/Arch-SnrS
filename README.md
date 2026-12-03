@@ -225,6 +225,7 @@ Open with `SUPER + I`, the ⚙ in the bar, or "Settings" in the launcher. It's a
 | System | **Users**, power mode (performance / balanced / power saver), package updates, **Update desktop config**, About this PC |
 
 **Displays:**
+- **Default:** every monitor starts at its highest resolution and, at that resolution, its highest refresh rate. Anything you set here overrides that for that monitor.
 - **Arrange:** drag monitors on the map; they snap edge-to-edge and can't overlap. You can also type exact X/Y positions.
 - **Per monitor:** resolution and refresh rate, scale, rotation (including portrait and flipped), adaptive sync (VRR), mirroring, on/off.
 - **Primary display:** workspace 1 opens there. The bar can show on all displays or the primary only.
