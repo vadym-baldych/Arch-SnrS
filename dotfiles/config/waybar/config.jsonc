@@ -136,7 +136,7 @@
   "tray": { "icon-size": 15, "spacing": 8 },
   "custom/settings": {
     "format": "\uf013",
-    "tooltip-format": "Settings (SUPER+I)",
+    "tooltip-format": "Settings (SUPER+,)",
     "on-click": "hypr-settings"
   },
   "custom/power": {

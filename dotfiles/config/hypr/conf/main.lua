@@ -103,3 +103,12 @@ hl.window_rule({
     match = { class = "(archsnrs\\.Settings|pavucontrol|blueman|nm-connection-editor|waypaper|nwg-look|qt6ct)" },
     float = true,
 })
+
+-- SUPER + I cheat sheet: a floating panel in the middle of the screen.
+hl.window_rule({
+    name  = "cheatsheet",
+    match = { class = "archsnrs\\.Cheatsheet" },
+    float  = true,
+    center = true,
+    pin    = true,
+})

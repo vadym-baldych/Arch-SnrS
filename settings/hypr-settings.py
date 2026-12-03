@@ -41,6 +41,14 @@ INPUT_DEFAULTS = {
     "touchpad_tap_to_click": True,
     "touchpad_scroll_factor": 1.0,
 }
+KEYBINDS_FILE = os.path.join(HYPR, "keybinds.lua")  # required by conf/binds.lua; kept across updates
+KEYBINDS_CATALOG = os.path.join(os.environ.get("XDG_CACHE_HOME", os.path.expanduser("~/.cache")),
+                                "arch-snrs", "keybinds.json")  # written by conf/binds.lua
+CHEATSHEET_ID = "dev.archsnrs.Cheatsheet"
+MODIFIERS = [("SUPER", Gdk.ModifierType.SUPER_MASK), ("CTRL", Gdk.ModifierType.CONTROL_MASK),
+             ("ALT", Gdk.ModifierType.ALT_MASK), ("SHIFT", Gdk.ModifierType.SHIFT_MASK)]
+MODIFIER_KEYS = {"Shift_L", "Shift_R", "Control_L", "Control_R", "Alt_L", "Alt_R", "Super_L",
+                 "Super_R", "Meta_L", "Meta_R", "Hyper_L", "Hyper_R", "ISO_Level3_Shift"}
 REVERT_SECONDS = 15
 SNAP_PX = 14  # snap distance on the arrangement canvas, in screen pixels
 WALLPAPERS = os.path.expanduser("~/Pictures/Wallpapers")
@@ -181,7 +189,10 @@ def translucent_css(p):
         r, g, b = (round(c * 255) for c in hex_rgb(p.get(key, fallback)))
         return f"rgba({r}, {g}, {b}, {alpha})"
     return f"""
-window.translucent {{ background-color: {rgba("bg", WINDOW_OPACITY, "#140f0d")}; }}
+/* backdrop-filter makes GTK 4.24+ ask Hyprland to blur behind the window
+   (ext-background-effect); without it GTK asks for no blur at all. */
+window.translucent {{ background-color: {rgba("bg", WINDOW_OPACITY, "#140f0d")};
+                      backdrop-filter: blur(12px); }}
 window.translucent navigation-view,
 window.translucent navigation-view > navigation-page,
 window.translucent toolbarview,
@@ -191,7 +202,105 @@ window.translucent viewport,
 window.translucent preferencespage {{ background: transparent; box-shadow: none; }}
 window.translucent .boxed-list,
 window.translucent .boxed-list-separate > row {{ background-color: {rgba("fg", 0.05, "#e8d5c4")}; }}
+.keycap {{ font-family: "JetBrainsMono Nerd Font", monospace; font-size: 0.9em; padding: 2px 8px;
+          border-radius: 6px; background-color: {rgba("fg", 0.08, "#e8d5c4")}; }}
+.keycap.off {{ opacity: 0.5; }}
+.cheatsheet-group {{ color: {p.get("accent", "#f2a477")}; font-weight: bold; }}
 """
+
+
+# ---------- keyboard shortcuts ----------
+
+def load_keybinds():
+    """Current shortcuts as written by conf/binds.lua at the last Hyprland (re)load."""
+    try:
+        with open(KEYBINDS_CATALOG) as f:
+            data = json.load(f)
+        return data if isinstance(data, list) else []
+    except (OSError, ValueError):
+        return []
+
+
+def read_keybind_overrides():
+    for line in read_file(KEYBINDS_FILE).splitlines():
+        if line.startswith("-- settings:"):
+            try:
+                data = json.loads(line.split(":", 1)[1])
+                return {k: v for k, v in data.items() if isinstance(v, str)}
+            except (ValueError, AttributeError):
+                break
+    return {}
+
+
+def render_keybinds_lua(overrides):
+    lines = ["-- Written by Settings > Keyboard shortcuts: the shortcuts you changed.",
+             '-- "" = turned off. Defaults and actions are in conf/binds.lua.',
+             "-- settings: " + json.dumps(overrides, sort_keys=True),
+             "return {"]
+    for key in sorted(overrides):
+        lines.append(f"    [{json.dumps(key)}] = {json.dumps(overrides[key])},")
+    lines.append("}")
+    return "\n".join(lines) + "\n"
+
+
+def combo_parts(keys):
+    """'super + shift + e' -> ({'SUPER', 'SHIFT'}, 'e'); for comparing shortcuts."""
+    parts = [p.strip() for p in keys.split("+") if p.strip()]
+    mods = {p.upper() for p in parts if p.upper() in dict(MODIFIERS)}
+    rest = [p.lower() for p in parts if p.upper() not in dict(MODIFIERS)]
+    return frozenset(mods), (rest[-1] if rest else "")
+
+
+def expand_combos(entry, keys):
+    """Every key combination an entry takes with `keys` (families: one per member)."""
+    if not keys:
+        return set()
+    if entry.get("family"):
+        mods, _ = combo_parts(keys)
+        return {(mods, m.lower()) for m in entry.get("members", [])}
+    return {combo_parts(keys)}
+
+
+KEY_LABELS = {"comma": ",", "period": ".", "slash": "/", "backslash": "\\", "semicolon": ";",
+              "apostrophe": "'", "minus": "-", "equal": "=", "grave": "`", "bracketleft": "[",
+              "bracketright": "]", "Return": "Enter", "space": "Space"}
+
+
+def shortcut_text(entry, keys=None):
+    """How a shortcut is shown: 'SUPER + comma' -> 'SUPER + ,'."""
+    keys = entry["keys"] if keys is None else keys
+    if not keys:
+        return "Off"
+    keys = " + ".join(KEY_LABELS.get(k.strip(), k.strip()) for k in keys.split("+"))
+    if entry.get("family"):
+        return f"{keys} + {entry['family']}"
+    return keys
+
+
+def plain_key_allowed(name):
+    """Keys that may be bound without a modifier (they don't type text)."""
+    return bool(re.fullmatch(r"F\d{1,2}|XF86\w+|Print|Pause|Scroll_Lock|Insert|Menu", name))
+
+
+def base_key_name(keycode, keyval):
+    """Key name on the first (English) layout without Shift: SHIFT + 1 is '1', not 'exclam'."""
+    display = Gdk.Display.get_default()
+    try:
+        found, keys, keyvals = display.map_keycode(keycode)
+    except (TypeError, ValueError):
+        found = False
+    if found:
+        for k, kv in zip(keys, keyvals):
+            if k.group == 0 and k.level == 0:
+                keyval = kv
+                break
+    name = Gdk.keyval_name(Gdk.keyval_to_lower(keyval)) or ""
+    return name.upper() if len(name) == 1 else name
+
+
+def hypr_submap(name):
+    """Pause (keycapture) or restore (reset) Hyprland's shortcuts while recording one."""
+    spawn(["hyprctl", "dispatch", f'hl.dsp.submap("{name}")'])
 
 
 def rounded_rect(cr, x, y, w, h, r):
@@ -340,9 +449,8 @@ class SettingsWindow(Adw.ApplicationWindow):
         self.launch_row(g, "input-keyboard-symbolic", "Keyboard",
                         "Layouts and options (Hyprland config)",
                         ["mousepad", os.path.join(HYPR, "conf/main.lua")])
-        self.launch_row(g, "input-keyboard-symbolic", "Keyboard shortcuts",
-                        "Edit Hyprland key bindings",
-                        ["mousepad", os.path.join(HYPR, "conf/binds.lua")])
+        self.sub_row(g, "input-keyboard-symbolic", "Keyboard shortcuts",
+                     "Change any shortcut. SUPER + I shows them all", self.open_shortcuts)
 
         g = Adw.PreferencesGroup(title="System")
         page.add(g)
@@ -925,6 +1033,203 @@ class SettingsWindow(Adw.ApplicationWindow):
         self.apply_input()
         self.toast("Mouse and touchpad reset to defaults")
 
+    # ---------- keyboard shortcuts ----------
+
+    def open_shortcuts(self):
+        self.shortcut_page = Adw.NavigationPage(title="Keyboard shortcuts",
+                                                child=self.build_shortcuts())
+        self.nav.push(self.shortcut_page)
+
+    def refresh_shortcuts(self):
+        if getattr(self, "shortcut_page", None) and self.nav.get_visible_page() is self.shortcut_page:
+            self.shortcut_page.set_child(self.build_shortcuts(reload=False))
+
+    def build_shortcuts(self, reload=True):
+        if reload:
+            self.keybinds = load_keybinds()
+            self.overrides = read_keybind_overrides()
+        view = Adw.ToolbarView()
+        header = Adw.HeaderBar()
+        view.add_top_bar(header)
+
+        if not self.keybinds:
+            view.set_content(Adw.StatusPage(
+                icon_name="input-keyboard-symbolic", title="Shortcuts not loaded yet",
+                description="Hyprland lists the shortcuts when it loads its config. "
+                            "Log in to the desktop (or run hyprctl reload), then open this page again."))
+            return view
+
+        if self.overrides:
+            reset = Gtk.Button(label="Reset all")
+            reset.add_css_class("flat")
+            reset.connect("clicked", lambda *_: self.confirm_reset_shortcuts())
+            header.pack_end(reset)
+
+        page = Adw.PreferencesPage()
+        intro = Adw.PreferencesGroup(
+            description="Click a shortcut to change it. Changes apply right away; "
+                        "SUPER + I shows the cheat sheet.")
+        page.add(intro)
+
+        groups = {}
+        for entry in self.keybinds:
+            g = groups.get(entry["group"])
+            if g is None:
+                g = groups[entry["group"]] = Adw.PreferencesGroup(title=entry["group"])
+                page.add(g)
+            g.add(self.shortcut_row(entry))
+
+        g = Adw.PreferencesGroup()
+        page.add(g)
+        row = Adw.ActionRow(use_markup=False, title="Edit the config file",
+                            subtitle="Add new shortcuts or change what they do (conf/binds.lua)",
+                            activatable=True)
+        row.add_prefix(icon("text-editor-symbolic"))
+        row.add_suffix(icon("go-next-symbolic"))
+        row.connect("activated", lambda *_: self.run(["mousepad", os.path.join(HYPR, "conf/binds.lua")]))
+        g.add(row)
+
+        view.set_content(page)
+        return view
+
+    def shortcut_row(self, entry):
+        row = Adw.ActionRow(use_markup=False, title=entry["desc"], activatable=True)
+        if entry.get("family"):
+            row.set_subtitle(f"Change the modifier keys; the {entry['family'].lower()} stay the same")
+        if entry["keys"] != entry["default"]:
+            undo = Gtk.Button(icon_name="edit-undo-symbolic", valign=Gtk.Align.CENTER,
+                              tooltip_text=f"Back to default: {shortcut_text(entry, entry['default'])}")
+            undo.add_css_class("flat")
+            undo.connect("clicked", lambda *_: self.set_shortcut(entry, entry["default"]))
+            row.add_suffix(undo)
+        label = Gtk.Label(label=shortcut_text(entry), valign=Gtk.Align.CENTER)
+        label.add_css_class("keycap")
+        if not entry["keys"]:
+            label.add_css_class("off")
+        row.add_suffix(label)
+        row.connect("activated", lambda *_: self.capture_shortcut(entry))
+        return row
+
+    def capture_shortcut(self, entry):
+        family = bool(entry.get("family"))
+        body = ("Hold the new modifier keys (SUPER, CTRL, ALT, SHIFT) and press any key."
+                if family else
+                "Press the new key combination, e.g. SUPER + T. Esc cancels.")
+        dialog = Adw.AlertDialog(heading=entry["desc"], body=body)
+        shown = Gtk.Label(label=shortcut_text(entry))
+        shown.add_css_class("keycap")
+        shown.add_css_class("title-2")
+        dialog.set_extra_child(shown)
+        dialog.add_response("cancel", "Cancel")
+        dialog.add_response("off", "Turn off")
+        dialog.add_response("set", "Set")
+        dialog.set_response_appearance("set", Adw.ResponseAppearance.SUGGESTED)
+        dialog.set_response_appearance("off", Adw.ResponseAppearance.DESTRUCTIVE)
+        dialog.set_response_enabled("set", False)
+        dialog.set_default_response("set")
+        dialog.set_close_response("cancel")
+        captured = {"keys": None}
+
+        def on_key(_ctrl, keyval, keycode, state):
+            name = base_key_name(keycode, keyval)
+            if name in MODIFIER_KEYS:
+                return False
+            mods = [m for m, mask in MODIFIERS if state & mask]
+            if family:
+                if not mods:
+                    return False  # Esc, Enter, Tab keep working
+                keys = " + ".join(mods)
+            else:
+                if not mods and not plain_key_allowed(name):
+                    return False
+                keys = " + ".join(mods + [name])
+            captured["keys"] = keys
+            shown.set_label(shortcut_text(entry, keys))
+            dialog.set_response_enabled("set", True)
+            return True
+
+        ctrl = Gtk.EventControllerKey()
+        ctrl.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
+        ctrl.connect("key-pressed", on_key)
+        dialog.add_controller(ctrl)
+
+        def on_response(_d, response):
+            hypr_submap("reset")
+            if response == "set" and captured["keys"]:
+                self.set_shortcut(entry, captured["keys"])
+            elif response == "off":
+                self.set_shortcut(entry, "")
+
+        dialog.connect("response", on_response)
+        hypr_submap("keycapture")
+        dialog.present(self)
+
+    def set_shortcut(self, entry, keys):
+        if keys == entry["keys"]:
+            return
+        clash = None
+        mine = expand_combos(entry, keys)
+        for other in self.keybinds:
+            if other is not entry and mine & expand_combos(other, other["keys"]):
+                clash = other
+                break
+        if clash is None:
+            self.save_shortcuts({entry["id"]: keys})
+            return
+        dialog = Adw.AlertDialog(
+            heading="Shortcut already in use",
+            body=f"{shortcut_text(entry, keys)} is used by “{clash['desc']}”. "
+                 f"Use it for “{entry['desc']}” and turn “{clash['desc']}” off?")
+        dialog.add_response("cancel", "Cancel")
+        dialog.add_response("replace", "Replace")
+        dialog.set_response_appearance("replace", Adw.ResponseAppearance.DESTRUCTIVE)
+        dialog.connect("response", lambda _d, r: r == "replace" and self.save_shortcuts(
+            {entry["id"]: keys, clash["id"]: ""}))
+        dialog.present(self)
+
+    def save_shortcuts(self, changes):
+        by_id = {e["id"]: e for e in self.keybinds}
+        for key_id, keys in changes.items():
+            if keys == by_id[key_id]["default"]:
+                self.overrides.pop(key_id, None)
+            else:
+                self.overrides[key_id] = keys
+            by_id[key_id]["keys"] = keys
+        self.write_shortcuts()
+
+    def write_shortcuts(self):
+        if self.overrides:
+            os.makedirs(HYPR, exist_ok=True)
+            tmp = KEYBINDS_FILE + ".tmp"
+            with open(tmp, "w") as f:
+                f.write(render_keybinds_lua(self.overrides))
+            os.replace(tmp, KEYBINDS_FILE)
+        else:
+            try:
+                os.remove(KEYBINDS_FILE)
+            except FileNotFoundError:
+                pass
+        spawn(["hyprctl", "reload"])
+        self.refresh_shortcuts()
+
+    def confirm_reset_shortcuts(self):
+        dialog = Adw.AlertDialog(heading="Reset all shortcuts?",
+                                 body="Every shortcut goes back to its default.")
+        dialog.add_response("cancel", "Cancel")
+        dialog.add_response("reset", "Reset all")
+        dialog.set_response_appearance("reset", Adw.ResponseAppearance.DESTRUCTIVE)
+
+        def on_response(_d, response):
+            if response == "reset":
+                self.overrides = {}
+                for e in self.keybinds:
+                    e["keys"] = e["default"]
+                self.write_shortcuts()
+                self.toast("Shortcuts reset to defaults")
+
+        dialog.connect("response", on_response)
+        dialog.present(self)
+
     def open_users(self):
         page = Adw.PreferencesPage()
         g = Adw.PreferencesGroup(title="Users")
@@ -1065,6 +1370,87 @@ class SettingsWindow(Adw.ApplicationWindow):
         return info
 
 
+class CheatSheetWindow(Gtk.ApplicationWindow):
+    """SUPER + I: every shortcut at a glance. Esc, SUPER + I again or clicking elsewhere closes it."""
+
+    COLUMNS = [["Apps"], ["Windows", "Screenshots"], ["Workspaces"]]
+
+    def __init__(self, app):
+        super().__init__(application=app, title="Keyboard shortcuts", decorated=False,
+                         resizable=False)
+        css = Gtk.CssProvider()
+        css.load_from_string(translucent_css(load_palette()))
+        Gtk.StyleContext.add_provider_for_display(
+            Gdk.Display.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+        self.add_css_class("translucent")
+
+        entries = load_keybinds()
+        outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16,
+                        margin_top=22, margin_bottom=22, margin_start=26, margin_end=26)
+        title = Gtk.Label(label="Keyboard shortcuts", xalign=0)
+        title.add_css_class("title-2")
+        outer.append(title)
+
+        if not entries:
+            outer.append(Gtk.Label(label="Shortcuts appear after Hyprland loads its config.", xalign=0))
+        columns = Gtk.Box(spacing=36)
+        outer.append(columns)
+        for groups in self.COLUMNS:
+            col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=18)
+            for group in groups:
+                items = [e for e in entries if e["group"] == group and e["keys"]]
+                if items:
+                    col.append(self.group_box(group, items))
+            columns.append(col)
+
+        hint = Gtk.Label(label="Esc to close  ·  Change them in Settings › Keyboard shortcuts", xalign=0)
+        hint.add_css_class("dim-label")
+        hint.add_css_class("caption")
+        outer.append(hint)
+        self.set_child(outer)
+
+        keys = Gtk.EventControllerKey()
+        keys.connect("key-pressed", lambda _c, kv, _kc, _s: kv == Gdk.KEY_Escape and self.close())
+        self.add_controller(keys)
+        # Close when another window gets focus (after it has been focused once).
+        self._was_active = False
+        self.connect("notify::is-active", self.on_active)
+
+    def on_active(self, *_):
+        if self.is_active():
+            self._was_active = True
+        elif self._was_active:
+            self.close()
+
+    @staticmethod
+    def group_box(name, items):
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        heading = Gtk.Label(label=name, xalign=0)
+        heading.add_css_class("cheatsheet-group")
+        box.append(heading)
+        grid = Gtk.Grid(column_spacing=14, row_spacing=6)
+        for i, e in enumerate(items):
+            keys = Gtk.Label(label=shortcut_text(e), xalign=0, halign=Gtk.Align.START)
+            keys.add_css_class("keycap")
+            grid.attach(keys, 0, i, 1, 1)
+            grid.attach(Gtk.Label(label=e["desc"], xalign=0), 1, i, 1, 1)
+        box.append(grid)
+        return box
+
+
+class CheatSheetApp(Adw.Application):
+    def __init__(self):
+        super().__init__(application_id=CHEATSHEET_ID, flags=Gio.ApplicationFlags.DEFAULT_FLAGS)
+
+    def do_activate(self):
+        # Launched again while open (SUPER + I twice): close it.
+        windows = self.get_windows()
+        if windows:
+            windows[0].close()
+            return
+        CheatSheetWindow(self).present()
+
+
 class SettingsApp(Adw.Application):
     def __init__(self):
         super().__init__(application_id=APP_ID, flags=Gio.ApplicationFlags.DEFAULT_FLAGS)
@@ -1075,4 +1461,6 @@ class SettingsApp(Adw.Application):
 
 
 if __name__ == "__main__":
+    if "--cheatsheet" in sys.argv[1:]:
+        sys.exit(CheatSheetApp().run(sys.argv[:1]))
     sys.exit(SettingsApp().run(sys.argv))

@@ -78,13 +78,13 @@ An update:
 | Default apps (what opens on click) | Volume, audio devices, Bluetooth pairings, Wi-Fi networks |
 | System tweaks (pacman.conf, zram, firewall, services) | Users, power mode, dark/light choice, btop options |
 
-> **Local edits to repo files are discarded without a backup.** Files in `~/.config/...` that this repo manages are symlinks into it, so editing them (including through Settings → Keyboard / Keyboard shortcuts) edits the repo. Commit and push a change to keep it.
+> **Local edits to repo files are discarded without a backup.** Files in `~/.config/...` that this repo manages are symlinks into it, so editing them (including through Settings → Keyboard and **Edit the config file** on the shortcuts page) edits the repo. Shortcuts you change in Settings → Keyboard shortcuts are saved separately and kept. Commit and push a change to keep it.
 
 **Removing a package:** move it from its list to `packages/removed.txt`. Every run uninstalls listed packages that are still installed. It skips any that are back in another list or that something else depends on, and pacman asks before removing.
 
 ## Keyboard shortcuts
 
-`SUPER` is the Windows key. Everything is defined in `dotfiles/config/hypr/conf/binds.lua`.
+`SUPER` is the Windows key. These are the defaults: **`SUPER + I`** shows a cheat sheet of your current shortcuts, and **Settings → Keyboard shortcuts** changes any of them (saved to `~/.config/hypr/keybinds.lua`, kept across updates). The actions themselves are defined in `dotfiles/config/hypr/conf/binds.lua`.
 
 ### Apps
 
@@ -93,7 +93,8 @@ An update:
 | `SUPER + Enter` | Terminal (kitty) |
 | `SUPER + D` | App launcher (fuzzel); press again to close |
 | `SUPER + E` | File manager (Thunar) |
-| `SUPER + I` | Settings |
+| `SUPER + I` | Shortcut cheat sheet; press again or Esc to close |
+| `SUPER + ,` | Settings |
 | `SUPER + SHIFT + V` | Clipboard history: pick an entry to copy it again |
 | `SUPER + SHIFT + T` | Switch color theme (pick from a list) |
 | `SUPER + SHIFT + C` | Color picker: click any pixel to copy its hex code |
@@ -216,13 +217,13 @@ The top bar (Waybar) is a row of "islands". From left to right:
 
 ## Settings app
 
-Open with `SUPER + I`, the ⚙ in the bar, or "Settings" in the launcher. It's a GTK4/libadwaita app in `settings/hypr-settings.py`.
+Open with `SUPER + ,`, the ⚙ in the bar, or "Settings" in the launcher. It's a GTK4/libadwaita app in `settings/hypr-settings.py`.
 
 | Section | What's inside |
 |---|---|
 | Personalization | Wallpaper picker, **Theme & accent color**, GTK theme/icons/cursor/fonts, Qt theme, **Dark style** switch, **Night light** switch |
 | Connectivity | **Wi-Fi** and **Bluetooth** switches, network connections (Wi-Fi, Ethernet, VPN), Bluetooth pairing |
-| Devices | **Displays**, volume slider, sound devices, **Mouse & touchpad**, keyboard config, keyboard shortcuts |
+| Devices | **Displays**, volume slider, sound devices, **Mouse & touchpad**, keyboard config, **Keyboard shortcuts** |
 | System | **Users**, power mode (performance / balanced / power saver), package updates, **Update desktop config**, About this PC |
 
 **Displays:**
@@ -235,6 +236,8 @@ Open with `SUPER + I`, the ⚙ in the bar, or "Settings" in the launcher. It's a
 **Theme & accent color:** click a theme to switch the whole desktop to it. Below that, two color buttons set a custom main and secondary accent; **Pick from screen** takes the accent from any pixel (say, your wallpaper); **Reset accent** goes back to the theme's own. See [Themes](#themes-and-accent-color).
 
 **Mouse & touchpad:** pointer speed, mouse acceleration (turn it off for 1:1 aim in games), scroll speed and natural scrolling for the mouse; tap to click, scroll speed and natural scrolling for touchpads. Changes apply instantly and are kept across updates (saved to `~/.config/hypr/input.lua`). **Reset to defaults** removes them.
+
+**Keyboard shortcuts:** every shortcut, grouped like the cheat sheet. Click one and press the new key combination (while you do, your other shortcuts pause so the keys reach Settings; Esc cancels). Arrow, number and mouse shortcuts change as a group: you pick the modifier keys. If a combination is already taken, Settings offers to move it. Each changed shortcut has an undo button; **Reset all** goes back to the defaults. Changes apply immediately and are kept across updates in `~/.config/hypr/keybinds.lua`.
 
 **Users:** add a user (standard or administrator), delete a user (removes their home folder), change passwords. Actions that need admin rights ask for your password.
 
@@ -370,10 +373,11 @@ sddm/                      login screen theme and wallpaper sync
 - `conf/nvidia.lua`: NVIDIA machines only
 - `monitors.lua`: written by Settings → Displays
 - `input.lua`: written by Settings → Mouse & touchpad
+- `keybinds.lua`: written by Settings → Keyboard shortcuts (read by `conf/binds.lua`)
 
 hypridle and hyprlock still use their own `.conf` files.
 
-**Files written on the PC** (git-ignored, kept across updates): `hypr/monitors.lua`, `hypr/input.lua`, `hypr/conf/nvidia.lua`, `waybar/output.jsonc`, and the color files `arch-theme` generates (`hypr/colors.*`, `waybar/colors.css`, `waybar/theme.jsonc`, `wlogout/colors.css`, `kitty/current-theme.conf`).
+**Files written on the PC** (git-ignored, kept across updates): `hypr/monitors.lua`, `hypr/input.lua`, `hypr/keybinds.lua`, `hypr/conf/nvidia.lua`, `waybar/output.jsonc`, and the color files `arch-theme` generates (`hypr/colors.*`, `waybar/colors.css`, `waybar/theme.jsonc`, `wlogout/colors.css`, `kitty/current-theme.conf`).
 
 ## Customizing
 

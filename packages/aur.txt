@@ -7,3 +7,4 @@ papirus-folders     # orange folder icons
 hunspell-uk         # Ukrainian spellcheck dictionary
 wlogout             # power menu
 waypaper            # wallpaper picker used by Settings > Wallpaper
+fuzzel-git          # app launcher; latest code: 1.15.0's mouse wheel scrolling is broken (fixed upstream)

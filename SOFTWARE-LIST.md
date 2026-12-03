@@ -134,7 +134,7 @@ Sources: official repos (pacman) unless marked **AUR**. Drivers marked *Intel*, 
 | Package | What it is | Source |
 |---|---|---|
 | `waybar` | Top bar | `packages/hyprland.txt` |
-| `fuzzel` | App launcher and pick lists (clipboard, themes) | `packages/hyprland.txt` |
+| `fuzzel-git` | App launcher and pick lists (clipboard, themes) (**AUR**; latest code, because fuzzel 1.15.0's mouse wheel scrolling is broken) | `packages/aur.txt` |
 | `mako` | Notifications | `packages/hyprland.txt` |
 | `wlogout` | Power menu (**AUR**) | `packages/aur.txt` |
 

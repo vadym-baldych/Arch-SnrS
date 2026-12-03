@@ -51,11 +51,14 @@ tooltip label { color: @fg; }
 }
 
 /* ---------- details ---------- */
-/* icon-only buttons: equal squares, icon centred */
+/* icon-only buttons: equal squares, icon centred. The "Propo" font variant
+   gives each icon its own width, so its centre is the button's centre
+   (the regular variant pads icons to the text cell width). */
 #custom-logo,
 #idle_inhibitor,
 #custom-settings,
 #custom-power {
+  font-family: "JetBrainsMono Nerd Font Propo";
   padding: 0;
   min-width: 34px;
   font-size: 15px;

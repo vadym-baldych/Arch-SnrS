@@ -12,7 +12,6 @@ uwsm
 
 # Bar / launcher / notifications
 waybar
-fuzzel              # app launcher, clipboard and theme pickers
 mako
 kitty
 
