@@ -45,6 +45,10 @@ KEYBINDS_FILE = os.path.join(HYPR, "keybinds.lua")  # required by conf/binds.lua
 KEYBINDS_CATALOG = os.path.join(os.environ.get("XDG_CACHE_HOME", os.path.expanduser("~/.cache")),
                                 "arch-snrs", "keybinds.json")  # written by conf/binds.lua
 CHEATSHEET_ID = "dev.archsnrs.Cheatsheet"
+BROWSER_STATE = os.path.join(os.environ.get("XDG_STATE_HOME", os.path.expanduser("~/.local/state")),
+                             "arch-snrs", "browser")  # read by scripts/default-apps.sh on updates
+BROWSER_TYPES = ["text/html", "application/xhtml+xml", "x-scheme-handler/http", "x-scheme-handler/https",
+                 "x-scheme-handler/about", "x-scheme-handler/unknown"]
 MODIFIERS = [("SUPER", Gdk.ModifierType.SUPER_MASK), ("CTRL", Gdk.ModifierType.CONTROL_MASK),
              ("ALT", Gdk.ModifierType.ALT_MASK), ("SHIFT", Gdk.ModifierType.SHIFT_MASK)]
 MODIFIER_KEYS = {"Shift_L", "Shift_R", "Control_L", "Control_R", "Alt_L", "Alt_R", "Super_L",
@@ -415,6 +419,7 @@ class SettingsWindow(Adw.ApplicationWindow):
                         "GTK theme, icons, cursor, fonts", ["nwg-look"])
         self.launch_row(g, "preferences-desktop-appearance-symbolic", "Qt appearance",
                         "Theme and fonts for Qt apps", ["qt6ct"])
+        self.browser_row(g)
         self.dark = self.switch_row(g, "weather-clear-night-symbolic", "Dark style",
                                     "Prefer dark theme in apps", self.set_dark)
         self.night = self.switch_row(g, "night-light-symbolic", "Night light",
@@ -470,6 +475,37 @@ class SettingsWindow(Adw.ApplicationWindow):
         self.sub_row(g, "help-about-symbolic", "About this PC",
                      "Hardware and system information", self.open_about)
         return page
+
+    def browser_row(self, group):
+        """Default web browser: every installed app that opens https links."""
+        self.browsers = [a for a in Gio.AppInfo.get_all_for_type("x-scheme-handler/https") if a.should_show()]
+        current = Gio.AppInfo.get_default_for_type("x-scheme-handler/https", False)
+        ids = [a.get_id() for a in self.browsers]
+        row = Adw.ComboRow(use_markup=False, title="Default browser",
+                           subtitle="Opens links from other apps")
+        row.add_prefix(icon("web-browser-symbolic"))
+        row.set_model(Gtk.StringList.new([a.get_display_name() for a in self.browsers]))
+        if current and current.get_id() in ids:
+            row.set_selected(ids.index(current.get_id()))
+        row.connect("notify::selected", self.set_browser)
+        group.add(row)
+        if not self.browsers:
+            row.set_visible(False)
+
+    def set_browser(self, row, _pspec):
+        i = row.get_selected()
+        if self._loading or i >= len(self.browsers):
+            return
+        app = self.browsers[i]
+        try:
+            subprocess.run(["xdg-mime", "default", app.get_id(), *BROWSER_TYPES], timeout=10, check=True)
+        except (OSError, subprocess.SubprocessError):
+            self.toast("Couldn't change the default browser")
+            return
+        os.makedirs(os.path.dirname(BROWSER_STATE), exist_ok=True)
+        with open(BROWSER_STATE, "w") as f:
+            f.write(app.get_id() + "\n")
+        self.toast(f"Links now open in {app.get_display_name()}")
 
     def load_profiles(self):
         listing = out(["powerprofilesctl", "list"])

@@ -21,11 +21,20 @@ sudo ufw allow 41641/udp comment 'Tailscale direct connections'
 sudo ufw --force enable
 
 log "zram (compressed swap in RAM)"
+# Up to half of RAM can be compressed swap (about 3x smaller in zstd). It only
+# takes memory for what is actually swapped out.
 if sudo_write_if_changed /etc/systemd/zram-generator.conf \
-     $'[zram0]\nzram-size = min(ram / 2, 8192)\ncompression-algorithm = zstd'; then
+     $'[zram0]\nzram-size = ram / 2\ncompression-algorithm = zstd'; then
   sudo systemctl daemon-reload
   sudo systemctl restart systemd-zram-setup@zram0.service || true
 fi
+# Tuning for zram (Arch Wiki): swap idle memory to zram early instead of
+# dropping file cache, and read it back one page at a time.
+if sudo_write_if_changed /etc/sysctl.d/99-zram.conf \
+     $'vm.swappiness = 180\nvm.watermark_boost_factor = 0\nvm.watermark_scale_factor = 125\nvm.page-cluster = 0'; then
+  sudo sysctl --system >/dev/null || true
+fi
 
 log "Adding user to common groups"
-sudo usermod -aG video,input,audio "$USER" || true
+# kvm: Docker Desktop runs Docker in a small VM.
+sudo usermod -aG video,input,audio,kvm "$USER" || true

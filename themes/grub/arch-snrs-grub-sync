@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Copy the GRUB theme that `arch-theme` renders for you into /boot (run as
+# root by arch-snrs-grub-theme.service when it changes; no password needed).
+#   arch-snrs-grub-sync SOURCE_DIR
+# Only theme.txt and the select_*.png highlight images are copied; fonts are
+# made once by the install.
+set -euo pipefail
+SRC="${1:?usage: arch-snrs-grub-sync SOURCE_DIR}"
+DEST=/boot/grub/themes/arch-snrs
+[[ -d "$DEST" ]] || { echo "arch-snrs-grub-sync: $DEST missing (run install.sh theme)" >&2; exit 1; }
+for f in "$SRC"/theme.txt "$SRC"/select_*.png; do
+  [[ -f "$f" && ! -L "$f" ]] || continue
+  name="$(basename "$f")"
+  [[ "$name" =~ ^(theme\.txt|select_[a-z]{1,2}\.png)$ ]] || continue
+  (( $(stat -c %s "$f") < 65536 )) || continue
+  install -m644 "$f" "$DEST/$name"
+done

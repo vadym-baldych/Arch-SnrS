@@ -59,11 +59,13 @@ bind("launcher",    "Apps", "App launcher",        mainMod .. " + D",         ex
 bind("cheatsheet",  "Apps", "Shortcut cheat sheet", mainMod .. " + I",        exec("hypr-settings --cheatsheet"))
 bind("settings",    "Apps", "Settings",            mainMod .. " + comma",     exec("hypr-settings"))
 bind("lock",        "Apps", "Lock screen",         mainMod .. " + L",         exec("hyprlock"))
-bind("power",       "Apps", "Power menu",          mainMod .. " + SHIFT + E", exec("wlogout"))
+bind("power",       "Apps", "Power menu",          mainMod .. " + SHIFT + E", exec("~/.config/wlogout/power-menu"))
 bind("clipboard",   "Apps", "Clipboard history",   mainMod .. " + SHIFT + V",
      exec("cliphist list | fuzzel --dmenu --prompt 'Clipboard ❯ ' --placeholder 'Search history…' | cliphist decode | wl-copy"))
 bind("theme",       "Apps", "Pick a theme",        mainMod .. " + SHIFT + T", exec("arch-theme pick"))
 bind("colorpicker", "Apps", "Color picker (copies hex)", mainMod .. " + SHIFT + C", exec("hyprpicker --autocopy"))
+bind("layout",      "Apps", "Switch keyboard layout (EN / UA)", mainMod .. " + Space",
+     exec("hyprctl switchxkblayout all next"))
 
 -- Windows
 bind("close",       "Windows", "Close window",      mainMod .. " + Q", hl.dsp.window.close())
@@ -102,6 +104,11 @@ bind("scratchpadmove", "Workspaces", "Move window to scratchpad", mainMod .. " +
      hl.dsp.window.move({ workspace = "special:magic" }))
 
 -- Screenshots
+local shotDir = "~/Pictures/Screenshots/$(date +%F_%H-%M-%S).png"
+bind("shotcopy", "Screenshots", "Screenshot an area to the clipboard", "ALT + SHIFT + 4",
+     exec('grim -g "$(slurp)" - | wl-copy --type image/png && notify-send -i camera-photo "Screenshot copied" "Paste it anywhere"'))
+bind("shotsave", "Screenshots", "Screenshot an area to Pictures/Screenshots", "CTRL + ALT + SHIFT + 4",
+     exec('f=' .. shotDir .. '; grim -g "$(slurp)" "$f" && notify-send -i camera-photo "Screenshot saved" "$f"'))
 bind("shotarea", "Screenshots", "Screenshot an area (then annotate)", "Print",
      exec('grim -g "$(slurp)" - | swappy -f -'))
 bind("shotfull", "Screenshots", "Screenshot the whole screen (saved to Pictures)", "SHIFT + Print",

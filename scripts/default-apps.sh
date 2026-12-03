@@ -16,8 +16,9 @@ DEFAULT_APPS=(
   org.xfce.mousepad.desktop            # text
   org.gnome.FileRoller.desktop         # archives
   thunar.desktop                       # folders
-  firefox.desktop                      # web pages
+  thunderbird.desktop                  # email links and .eml files
 )
+# The web browser is set separately below (Settings > Default browser can change it).
 
 find_desktop() {
   local f
@@ -40,6 +41,22 @@ done
 # Text-ish types that no editor's .desktop lists explicitly.
 xdg-mime default org.xfce.mousepad.desktop \
   text/plain text/markdown text/x-log application/x-shellscript application/json application/xml application/toml application/x-yaml
+
+# Web browser: your pick in Settings (remembered in the state file), else
+# Chrome, else Firefox. Updates keep your pick.
+BROWSER_STATE="${XDG_STATE_HOME:-$HOME/.local/state}/arch-snrs/browser"
+browser="$(cat "$BROWSER_STATE" 2>/dev/null || true)"
+if [[ -z "$browser" ]] || ! find_desktop "$browser" >/dev/null; then
+  browser=""
+  for b in google-chrome.desktop firefox.desktop; do
+    find_desktop "$b" >/dev/null && { browser="$b"; break; }
+  done
+fi
+if [[ -n "$browser" ]]; then
+  log "Default browser: ${browser%.desktop}"
+  xdg-mime default "$browser" text/html application/xhtml+xml \
+    x-scheme-handler/http x-scheme-handler/https x-scheme-handler/about x-scheme-handler/unknown
+fi
 
 # Rebuild the cache so file managers pick up the changes.
 update-desktop-database "$HOME/.local/share/applications" 2>/dev/null || true

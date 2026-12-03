@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""Waybar keyboard-layout button: shows EN / UA, click switches.
+
+Prints one JSON line now and another whenever the layout changes (it listens
+to Hyprland's event socket, so switching with SUPER + Space or the click shows
+up immediately).
+"""
+import json
+import os
+import socket
+import subprocess
+import time
+
+SHORT = {"English": "EN", "Ukrainian": "UA"}
+ICON = ""
+
+
+def short(name):
+    for long_name, code in SHORT.items():
+        if name.startswith(long_name):
+            return code
+    return name[:2].upper() or "??"
+
+
+def current_layout():
+    try:
+        out = subprocess.run(["hyprctl", "devices", "-j"], capture_output=True,
+                             text=True, timeout=3).stdout
+        keyboards = json.loads(out).get("keyboards", [])
+    except (OSError, subprocess.SubprocessError, ValueError):
+        return ""
+    main = [k for k in keyboards if k.get("main")] or keyboards
+    return main[0].get("active_keymap", "") if main else ""
+
+
+def emit(name):
+    if not name:
+        return
+    print(json.dumps({
+        "text": f"{ICON} {short(name)}",
+        "tooltip": f"Keyboard: {name}\nClick or SUPER + Space to switch",
+        "class": short(name).lower(),
+    }), flush=True)
+
+
+def events():
+    """Yield layout names from Hyprland's event socket (reconnects if it drops)."""
+    sig = os.environ.get("HYPRLAND_INSTANCE_SIGNATURE")
+    path = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "hypr", sig or "", ".socket2.sock")
+    while True:
+        try:
+            with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as sock:
+                sock.connect(path)
+                buf = b""
+                while True:
+                    data = sock.recv(4096)
+                    if not data:
+                        break
+                    buf += data
+                    while b"\n" in buf:
+                        line, buf = buf.split(b"\n", 1)
+                        event, _, payload = line.decode(errors="replace").partition(">>")
+                        if event == "activelayout":
+                            yield payload.rsplit(",", 1)[-1]
+        except OSError:
+            pass
+        time.sleep(2)
+        yield current_layout()
+
+
+def main():
+    last = current_layout()
+    emit(last or "English (US)")
+    for name in events():
+        if name and name != last:
+            last = name
+            emit(name)
+
+
+if __name__ == "__main__":
+    main()

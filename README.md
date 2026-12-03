@@ -98,9 +98,9 @@ An update:
 | `SUPER + SHIFT + V` | Clipboard history: pick an entry to copy it again |
 | `SUPER + SHIFT + T` | Switch color theme (pick from a list) |
 | `SUPER + SHIFT + C` | Color picker: click any pixel to copy its hex code |
-| `ALT + SHIFT` | Switch keyboard layout: English / Ukrainian |
+| `SUPER + Space` | Switch keyboard layout: English / Ukrainian (or click EN/UA in the bar) |
 | `SUPER + L` | Lock the screen |
-| `SUPER + SHIFT + E` | Power menu (lock, log out, suspend, hibernate, reboot, shut down) |
+| `SUPER + SHIFT + E` | Power menu: lock, sleep, log out, restart, shut down; press again or Esc to close |
 
 ### Windows
 
@@ -132,6 +132,8 @@ An update:
 
 | Shortcut | Action |
 |---|---|
+| `ALT + SHIFT + 4` | Select an area: copied to the clipboard |
+| `CTRL + ALT + SHIFT + 4` | Select an area: saved to `~/Pictures/Screenshots/` |
 | `Print` | Select an area, then annotate/save/copy it in Swappy |
 | `SHIFT + Print` | Whole screen, saved to `~/Pictures/Screenshots/` |
 
@@ -177,7 +179,7 @@ These work on the lock screen too.
 |---|---|
 | Launcher | Type to search, `↑ ↓` to choose, `Enter` to open, `Esc` to close |
 | Clipboard history | Same as the launcher |
-| Power menu | `L` lock, `E` log out, `U` suspend, `H` hibernate, `R` reboot, `S` shut down, `Esc` cancel |
+| Power menu | `L` lock, `S` sleep, `E` log out, `R` restart, `P` shut down, `Esc` cancel |
 | Lock screen | Type your password, `Enter` |
 | Login screen | Type your password, `Enter`; click the session name to switch session |
 
@@ -194,7 +196,7 @@ The top bar (Waybar) is a row of "islands". From left to right:
 | ☕ Coffee | Stay awake: no auto-lock or screen-off | Click again to turn off |
 | Clock (center) | Switch between time and date | Hover: calendar |
 | Now playing | Play/pause | Scroll: previous/next track. Hidden when nothing plays |
-| ⌨ EN / UA | | Current keyboard layout; `Alt + Shift` switches |
+| ⌨ EN / UA | Switch keyboard layout | Current keyboard layout; `SUPER + Space` switches too |
 | Network | Network connections | Hover: network name, IP |
 | Bluetooth | Bluetooth devices | Hover: connected devices |
 | CPU load + temp │ GPU load + temp │ RAM used/total | CPU, RAM: open btop. GPU: open nvtop | Hover: details (GPU model, VRAM, swap). Turns red at 85°C |
@@ -212,7 +214,10 @@ The top bar (Waybar) is a row of "islands". From left to right:
 - **Notifications** appear top-right and disappear after 5 seconds; critical ones stay until clicked.
 - **Night light / dark style / Wi-Fi / Bluetooth** are switches in Settings.
 - **Wallpaper:** put images in `~/Pictures/Wallpapers`, then pick one in Settings → Wallpaper. The login screen follows automatically.
-- **Languages:** the system is in English, and you can type in English or Ukrainian: `Alt + Shift` switches the layout, and the bar shows EN or UA. Both locales are installed, with spellchecking in LibreOffice and the browsers, and LibreOffice's Ukrainian language pack.
+- **Languages:** the system is in English, and you can type in English or Ukrainian: `SUPER + Space` or a click on EN/UA in the bar switches the layout. Both locales are installed, with spellchecking in LibreOffice and the browsers, and LibreOffice's Ukrainian language pack.
+- **Default browser:** Chrome. Pick another in Settings → Default browser; updates keep your choice.
+- **Email:** Thunderbird; email links open in it. Add your account on first start (Gmail and Outlook sign in through their own login page).
+- **Docker Desktop:** in the launcher. It runs Docker in a small VM (your user is in the `kvm` group; log out and in once after installing). Signing in to Docker Hub inside it needs `pass` set up: `gpg --generate-key`, then `pass init <your key id>`. Lower its memory limit in Docker Desktop → Settings → Resources if you need RAM for games, and quit it when you're not using it.
 - **Tailscale:** connects this PC to your other devices over a private network. The service runs from the first boot; sign in once with `sudo tailscale up --operator=$USER`, which prints a login link, then `tailscale status` lists your devices. The firewall allows traffic from your tailnet.
 
 ## Settings app
@@ -221,7 +226,7 @@ Open with `SUPER + ,`, the ⚙ in the bar, or "Settings" in the launcher. It's a
 
 | Section | What's inside |
 |---|---|
-| Personalization | Wallpaper picker, **Theme & accent color**, GTK theme/icons/cursor/fonts, Qt theme, **Dark style** switch, **Night light** switch |
+| Personalization | Wallpaper picker, **Theme & accent color**, **Default browser**, GTK theme/icons/cursor/fonts, Qt theme, **Dark style** switch, **Night light** switch |
 | Connectivity | **Wi-Fi** and **Bluetooth** switches, network connections (Wi-Fi, Ethernet, VPN), Bluetooth pairing |
 | Devices | **Displays**, volume slider, sound devices, **Mouse & touchpad**, keyboard config, **Keyboard shortcuts** |
 | System | **Users**, power mode (performance / balanced / power saver), package updates, **Update desktop config**, About this PC |
@@ -299,6 +304,8 @@ Layout and effects (gaps, rounding, blur, animations) are shared by all themes a
 
 No wallpaper is included; warm pixel art fits the theme best.
 
+**Boot menu (GRUB):** if GRUB is your bootloader, its menu uses the current theme's colors and font (no wallpaper). Switching themes updates it too: `arch-theme` writes the theme to `~/.local/state/arch-snrs/grub/` and a system service copies it to `/boot/grub/themes/arch-snrs/`.
+
 **Login screen:** shows your desktop wallpaper with a single frosted-glass panel holding the clock, password, session and power buttons. When you change the wallpaper, `ember-login-wallpaper` (run by a systemd user path unit) copies it to the login screen, since SDDM can't read your home folder. Preview it without logging out:
 
 ```bash
@@ -310,7 +317,8 @@ sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/ember
 - **Steam:** set each game's launch options to `gamemoderun mangohud %command%` for the performance mode and FPS overlay.
 - **Proton:** install GE-Proton through **ProtonUp-Qt** for games that need it.
 - **Other stores:** **Heroic** (Epic, GOG, Amazon) and **Lutris**.
-- **Adaptive sync** (G-Sync/FreeSync) is on for fullscreen apps only. Change it per monitor in Settings → Displays, and enable it in your monitor's own menu too.
+- **Adaptive sync** (G-Sync/FreeSync) is on for fullscreen games only. Browsers, video players and chat apps never switch it on, so fullscreen YouTube doesn't blank the screen while the monitor changes mode. Change it per monitor in Settings → Displays, and enable it in your monitor's own menu too.
+- **Memory:** swap is compressed RAM (zram, up to half of RAM, about 3x smaller), tuned so idle memory is compressed before games feel it. The biggest RAM users are apps left open in the background: quit Docker Desktop, Discord and Steam's background mode when you game, and keep Chrome's Memory Saver on.
 - **NVIDIA:** RTX 50-series cards need the open kernel modules (`nvidia-open-dkms`), which the `drivers` step installs.
 
 ## What gets installed
@@ -325,7 +333,7 @@ The package lists are plain text, one package per line:
 | `packages/hyprland.txt` | Hyprland ecosystem, bar, launcher, screenshots, clipboard, theme, Settings app libraries |
 | `packages/fonts.txt` | JetBrainsMono Nerd Font, Noto (incl. CJK and emoji), Liberation |
 | `packages/gaming.txt` | Steam, Wine, GameMode, MangoHud, Gamescope, Lutris, 32-bit libraries |
-| `packages/aur.txt`, `gaming-aur.txt` | VS Code, Google Chrome, GitKraken, Notion, waypaper, wlogout, Ukrainian dictionary, papirus-folders, ProtonUp-Qt, Heroic |
+| `packages/aur.txt`, `gaming-aur.txt` | VS Code, Google Chrome, GitKraken, Docker Desktop, Notion, waypaper, wlogout, Ukrainian dictionary, papirus-folders, ProtonUp-Qt, Heroic |
 | `packages/removed.txt` | Packages to uninstall (dropped from the lists) |
 
 Drivers and audio/Bluetooth packages are chosen in `scripts/drivers.sh` and `scripts/audio-bluetooth.sh`: microcode, NVIDIA/AMD/Intel GPU drivers, PipeWire, BlueZ.

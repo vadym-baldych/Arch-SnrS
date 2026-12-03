@@ -22,7 +22,6 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("uwsm app -- mako")
     hl.exec_cmd("uwsm app -- hypridle")
     hl.exec_cmd("uwsm app -- nm-applet --indicator")
-    hl.exec_cmd("uwsm app -- blueman-applet")
     hl.exec_cmd("systemctl --user start hyprpolkitagent")
     hl.exec_cmd("wl-paste --type text --watch cliphist store")
     hl.exec_cmd("wl-paste --type image --watch cliphist store")
@@ -66,9 +65,9 @@ hl.config({
 ---------------
 hl.config({
     input = {
-        -- English + Ukrainian; Alt+Shift switches (shown in the bar).
+        -- English + Ukrainian. SUPER + Space or the EN/UA button in the bar
+        -- switches (conf/binds.lua; changeable in Settings > Keyboard shortcuts).
         kb_layout    = "us,ua",
-        kb_options   = "grp:alt_shift_toggle",
         follow_mouse = 1,
         sensitivity  = 0, -- -1.0 to 1.0, 0 = unchanged
         touchpad = {
@@ -95,6 +94,16 @@ hl.window_rule({
     name  = "fix-xwayland-drags",
     match = { class = "^$", title = "^$", xwayland = true, float = true, fullscreen = false, pin = false },
     no_focus = true,
+})
+
+-- Fullscreen video (YouTube, mpv...) keeps the display as it is. With VRR set
+-- to "fullscreen only" (vrr = 2, the default) Hyprland turns adaptive sync on
+-- for any fullscreen window, and many monitors go black for a second while
+-- they switch. Games still get VRR; these apps never trigger it.
+hl.window_rule({
+    name  = "no-vrr-browsers-video",
+    match = { class = "(?i)(google-chrome|chromium|firefox|librewolf|brave|mpv|vlc|celluloid|discord|telegram|notion|thunderbird|code)" },
+    no_vrr = true,
 })
 
 -- Settings-type tools open as floating windows.

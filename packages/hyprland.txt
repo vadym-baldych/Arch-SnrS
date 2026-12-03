@@ -20,6 +20,7 @@ grim
 slurp
 swappy
 wl-clipboard
+libnotify           # notify-send: "Screenshot copied/saved" messages
 cliphist
 brightnessctl
 nwg-look

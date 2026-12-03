@@ -30,7 +30,7 @@ tooltip label { color: @fg; }
 #idle_inhibitor,
 #custom-clock,
 #mpris,
-#language,
+#custom-language,
 #net,
 #hw,
 #tray,
@@ -87,7 +87,7 @@ tooltip label { color: @fg; }
 
 #custom-clock { color: @fg; padding: 0 16px; }
 
-#language { color: @accent; min-width: 22px; }
+#custom-language { color: @accent; min-width: 22px; }
 
 #mpris { color: @dim; }
 #mpris.playing { color: @fg; }
@@ -114,7 +114,7 @@ tooltip label { color: @fg; }
 }
 
 #custom-power { color: @accent; }
-#custom-settings:hover, #custom-power:hover, #custom-logo:hover {
+#custom-settings:hover, #custom-power:hover, #custom-logo:hover, #custom-language:hover {
   background: @surface;
 }
 

@@ -8,16 +8,20 @@
 
 window { background-color: @shade; }
 
+/* Small tiles (size and placement: power-menu). Icon above, label below. */
 button {
   color: @fg;
-  font-size: 14px;
+  font-size: 12px;
   background-color: @button;
   border: 1px solid @line;
-  border-radius: 16px;
-  margin: 10px;
+  border-radius: 14px;
+  margin: 0;
+  min-width: 120px;   /* = TILE in power-menu */
+  min-height: 120px;
+  padding-bottom: 10px;
   background-repeat: no-repeat;
-  background-position: center;
-  background-size: 22%;
+  background-position: center 38%;
+  background-size: 34%;
 }
 
 button:focus, button:hover {
@@ -29,6 +33,5 @@ button:focus, button:hover {
 #lock      { background-image: image(url("/usr/share/wlogout/icons/lock.png")); }
 #logout    { background-image: image(url("/usr/share/wlogout/icons/logout.png")); }
 #suspend   { background-image: image(url("/usr/share/wlogout/icons/suspend.png")); }
-#hibernate { background-image: image(url("/usr/share/wlogout/icons/hibernate.png")); }
 #shutdown  { background-image: image(url("/usr/share/wlogout/icons/shutdown.png")); }
 #reboot    { background-image: image(url("/usr/share/wlogout/icons/reboot.png")); }

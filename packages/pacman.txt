@@ -81,6 +81,9 @@ mousepad            # plain text, configs, logs
 discord
 telegram-desktop
 
+# --- Email ---
+thunderbird         # email, calendar and contacts
+
 # --- Languages: English + Ukrainian ---
 hunspell            # spellchecker used by LibreOffice and browsers
 hunspell-en_us      # English dictionary

@@ -65,8 +65,46 @@ ember-login-wallpaper || warn "Login wallpaper not synced yet; it will be when y
 sudo touch "$SDDM_THEME/theme.conf.user"
 sudo chown "$USER:$(id -gn)" "$SDDM_THEME/theme.conf.user"
 
+# GRUB boot menu in the desktop's theme colors (only if GRUB is the bootloader).
+# arch-theme renders it into a folder you own; a root path unit copies it into
+# /boot whenever it changes, so switching themes needs no password.
+if [[ -f /etc/default/grub && -d /boot/grub ]] && command -v grub-mkconfig >/dev/null; then
+  log "GRUB boot menu theme"
+  GRUB_THEME_DIR=/boot/grub/themes/arch-snrs
+  GRUB_STATE="$HOME/.local/state/arch-snrs/grub"
+  mkdir -p "$GRUB_STATE"
+  sudo install -d "$GRUB_THEME_DIR"
+  # Fonts: JetBrains Mono, Latin + Cyrillic + arrows, in the sizes the theme uses.
+  FONT_TTF=/usr/share/fonts/TTF/JetBrainsMonoNerdFont-Regular.ttf
+  [[ -f "$FONT_TTF" ]] || FONT_TTF="$(fc-match -f '%{file}' 'JetBrains Mono')"
+  for size in 16 20 28; do
+    [[ -f "$GRUB_THEME_DIR/archsnrs-$size.pf2" ]] && continue
+    sudo grub-mkfont -n ArchSnrS -s "$size" -r 0x20-0x7E,0xA0-0x17F,0x400-0x4FF,0x2190-0x2193 \
+      -o "$GRUB_THEME_DIR/archsnrs-$size.pf2" "$FONT_TTF" || warn "grub-mkfont $size failed"
+  done
+  sudo install -m755 "$ROOT/themes/grub/arch-snrs-grub-sync" /usr/local/bin/arch-snrs-grub-sync
+  sudo_write_if_changed /etc/systemd/system/arch-snrs-grub-theme.service \
+    $'[Unit]\nDescription=Copy the Arch-SnrS GRUB theme to /boot\n\n[Service]\nType=oneshot\nExecStart=/usr/local/bin/arch-snrs-grub-sync '"$GRUB_STATE" || true
+  sudo_write_if_changed /etc/systemd/system/arch-snrs-grub-theme.path \
+    $'[Unit]\nDescription=Watch the Arch-SnrS GRUB theme\n\n[Path]\nPathChanged='"$GRUB_STATE"$'/theme.txt\n\n[Install]\nWantedBy=multi-user.target' || true
+  sudo systemctl daemon-reload
+  sudo systemctl enable --now arch-snrs-grub-theme.path
+
+  # Point GRUB at the theme (graphical output needed); regenerate only on change.
+  GRUB_DEFAULT_FILE=/etc/default/grub
+  grub_new="$(sed -e '/^#\?GRUB_THEME=/d' -e 's/^GRUB_TERMINAL_OUTPUT=.*console.*/#&/' "$GRUB_DEFAULT_FILE")"
+  grub_new+=$'\nGRUB_THEME="'"$GRUB_THEME_DIR"$'/theme.txt"'
+  if sudo_write_if_changed "$GRUB_DEFAULT_FILE" "$grub_new"; then
+    sudo grub-mkconfig -o /boot/grub/grub.cfg || warn "grub-mkconfig failed; run it yourself"
+  fi
+fi
+
 log "Applying color theme"
 "$ROOT/themes/arch-theme" apply --no-reload || warn "arch-theme apply failed"
+# First copy into /boot right away (later theme changes are copied automatically).
+if systemctl is-enabled arch-snrs-grub-theme.path &>/dev/null; then
+  sudo systemctl start arch-snrs-grub-theme.service || warn "Could not copy the GRUB theme"
+fi
 
 # Papirus folder color to match the theme
 if command -v papirus-folders >/dev/null; then

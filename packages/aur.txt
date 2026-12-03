@@ -2,6 +2,7 @@
 visual-studio-code-bin
 google-chrome       # Chrome web browser
 gitkraken           # Git GUI
+docker-desktop      # Docker Desktop (runs Docker in its own VM; needs the kvm group)
 notion-app-electron # Notion (official app, repackaged for Linux)
 papirus-folders     # orange folder icons
 hunspell-uk         # Ukrainian spellcheck dictionary
