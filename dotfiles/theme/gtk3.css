@@ -1,0 +1,30 @@
+/* Ember colors for GTK3 apps (Thunar, Mousepad, pavucontrol, Blueman...).
+   Works with the adw-gtk3-dark theme, which reads libadwaita's named colors.
+   Linked to ~/.config/gtk-3.0/gtk.css by the theme step. */
+@define-color accent_bg_color #f2a477;
+@define-color accent_fg_color #140f0d;
+@define-color accent_color #f2a477;
+
+@define-color window_bg_color #1a1310;
+@define-color window_fg_color #e8d5c4;
+@define-color view_bg_color #140f0d;
+@define-color view_fg_color #e8d5c4;
+
+@define-color headerbar_bg_color #1a1310;
+@define-color headerbar_fg_color #e8d5c4;
+@define-color headerbar_backdrop_color #1a1310;
+
+@define-color sidebar_bg_color #1f1713;
+@define-color sidebar_fg_color #e8d5c4;
+
+@define-color card_bg_color rgba(242, 164, 119, 0.05);
+@define-color card_fg_color #e8d5c4;
+@define-color dialog_bg_color #221a16;
+@define-color dialog_fg_color #e8d5c4;
+@define-color popover_bg_color #221a16;
+@define-color popover_fg_color #e8d5c4;
+
+@define-color destructive_bg_color #c2452d;
+@define-color destructive_color #e0664a;
+@define-color warning_color #e0b56e;
+@define-color error_color #e0664a;

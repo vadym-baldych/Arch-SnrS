@@ -1,0 +1,113 @@
+/* Ember: warm, minimal floating islands. Palette shared with Hyprland,
+   wofi, kitty, mako, hyprlock and GTK (README "Theme"). */
+@define-color bg      rgba(20, 15, 13, 0.86);
+@define-color surface #2a201b;
+@define-color line    rgba(242, 164, 119, 0.16);
+@define-color fg      #e8d5c4;
+@define-color dim     #a89080;
+@define-color accent  #f2a477;
+@define-color rust    #d9653b;
+@define-color red     #c2452d;
+@define-color dark    #140f0d;
+
+* {
+  font-family: "JetBrainsMono Nerd Font";
+  font-size: 12.5px;
+  font-weight: 600;
+  min-height: 0;
+  border: none;
+  border-radius: 0;
+}
+
+window#waybar {
+  background: transparent;
+  color: @fg;
+}
+
+tooltip {
+  background: @bg;
+  border: 1px solid @line;
+  border-radius: 10px;
+}
+tooltip label { color: @fg; }
+
+/* ---------- islands ---------- */
+#custom-logo,
+#workspaces,
+#audio,
+#idle_inhibitor,
+#clock,
+#mpris,
+#net,
+#hw,
+#tray,
+#custom-settings,
+#custom-power {
+  background: @bg;
+  border: 1px solid @line;
+  border-radius: 10px;
+  padding: 0 12px;
+}
+
+/* modules inside a grouped island */
+#pulseaudio, #pulseaudio.mic,
+#network, #bluetooth, #battery,
+#cpu, #memory, #temperature {
+  padding: 0 6px;
+  background: transparent;
+}
+
+/* ---------- details ---------- */
+#custom-logo {
+  color: @accent;
+  font-size: 15px;
+  padding: 0 14px 0 12px;
+}
+
+#workspaces { padding: 0 4px; }
+#workspaces button {
+  color: @dim;
+  padding: 0 7px;
+  margin: 5px 2px;
+  border-radius: 7px;
+  background: transparent;
+  box-shadow: none;
+  text-shadow: none;
+}
+#workspaces button.active {
+  background: @accent;
+  color: @dark;
+}
+#workspaces button:hover {
+  background: @surface;
+  color: @fg;
+}
+#workspaces button.urgent { color: @red; }
+
+#clock { color: @fg; padding: 0 16px; }
+
+#mpris { color: @dim; }
+#mpris.playing { color: @fg; }
+
+#pulseaudio.muted,
+#pulseaudio.mic.source-muted,
+#network.disconnected,
+#bluetooth.off { color: @dim; }
+
+#idle_inhibitor.activated { color: @accent; }
+
+#battery.warning { color: @accent; }
+#battery.critical:not(.charging),
+#temperature.critical { color: @red; }
+
+#custom-settings, #custom-power { font-size: 14px; }
+#custom-power { color: @accent; padding: 0 14px; }
+#custom-settings:hover, #custom-power:hover, #custom-logo:hover {
+  background: @surface;
+}
+
+#tray menu {
+  background: @bg;
+  border: 1px solid @line;
+  border-radius: 8px;
+}

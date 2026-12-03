@@ -1,0 +1,6 @@
+[Unit]
+Description=Copy the desktop wallpaper to the login screen
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/ember-login-wallpaper

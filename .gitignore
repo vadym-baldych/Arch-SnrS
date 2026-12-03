@@ -1,0 +1,8 @@
+.nvidia-detected
+# Machine-specific files written at install time / by the Settings app
+dotfiles/config/hypr/conf/nvidia.lua
+dotfiles/config/hypr/monitors.lua
+dotfiles/config/waybar/output.jsonc
+dotfiles/config/btop/btop.conf
+dotfiles/config/btop/btop.log
+__pycache__/

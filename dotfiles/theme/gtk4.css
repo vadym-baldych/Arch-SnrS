@@ -1,0 +1,37 @@
+/* Ember colors for GTK4 / libadwaita apps (Settings, Loupe, Nautilus-style apps).
+   Linked to ~/.config/gtk-4.0/gtk.css by the theme step. */
+:root {
+  --accent-bg-color: #f2a477;
+  --accent-fg-color: #140f0d;
+  --accent-color: #f2a477;
+
+  --window-bg-color: #1a1310;
+  --window-fg-color: #e8d5c4;
+  --view-bg-color: #140f0d;
+  --view-fg-color: #e8d5c4;
+
+  --headerbar-bg-color: #1a1310;
+  --headerbar-fg-color: #e8d5c4;
+  --headerbar-backdrop-color: #1a1310;
+
+  --sidebar-bg-color: #1f1713;
+  --sidebar-fg-color: #e8d5c4;
+  --secondary-sidebar-bg-color: #1c1512;
+
+  --card-bg-color: rgba(242, 164, 119, 0.05);
+  --card-fg-color: #e8d5c4;
+  --dialog-bg-color: #221a16;
+  --dialog-fg-color: #e8d5c4;
+  --popover-bg-color: #221a16;
+  --popover-fg-color: #e8d5c4;
+  --thumbnail-bg-color: #221a16;
+
+  --destructive-bg-color: #c2452d;
+  --destructive-color: #e0664a;
+  --success-bg-color: #7f8f5c;
+  --success-color: #b7c48f;
+  --warning-bg-color: #c9953f;
+  --warning-color: #e0b56e;
+  --error-bg-color: #c2452d;
+  --error-color: #e0664a;
+}

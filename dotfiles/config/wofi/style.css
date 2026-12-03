@@ -1,0 +1,38 @@
+/* Ember launcher */
+* {
+  font-family: "JetBrainsMono Nerd Font";
+  font-size: 13px;
+}
+
+window {
+  background-color: rgba(20, 15, 13, 0.92);
+  border: 1px solid rgba(242, 164, 119, 0.22);
+  border-radius: 14px;
+}
+
+#outer-box { padding: 12px; }
+
+#input {
+  background-color: #2a201b;
+  color: #e8d5c4;
+  border: 1px solid rgba(242, 164, 119, 0.12);
+  border-radius: 9px;
+  padding: 7px 12px;
+  margin-bottom: 10px;
+  box-shadow: none;
+}
+#input:focus { border-color: rgba(242, 164, 119, 0.45); }
+
+#scroll { margin: 0; }
+
+#entry {
+  padding: 7px 12px;
+  border-radius: 9px;
+}
+#entry:selected {
+  background-color: #f2a477;
+  outline: none;
+}
+
+#text { color: #e8d5c4; margin-left: 8px; }
+#entry:selected #text { color: #140f0d; font-weight: 600; }

@@ -1,0 +1,132 @@
+{
+  // Written by Settings > Displays ("Show the bar on"): {} or { "output": "DP-1" }
+  "include": ["~/.config/waybar/output.jsonc"],
+
+  // One floating top bar made of separate "islands" (see style.css).
+  "layer": "top",
+  "position": "top",
+  "height": 34,
+  "margin-top": 8,
+  "margin-left": 12,
+  "margin-right": 12,
+  "spacing": 6,
+
+  "modules-left": ["custom/logo", "hyprland/workspaces", "group/audio", "idle_inhibitor"],
+  "modules-center": ["clock"],
+  "modules-right": ["mpris", "group/net", "group/hw", "tray", "custom/settings", "custom/power"],
+
+  // ---------- left ----------
+  "custom/logo": {
+    "format": "\uf303",
+    "tooltip-format": "Apps (SUPER+D)",
+    "on-click": "wofi --show drun"
+  },
+  "hyprland/workspaces": {
+    "format": "{id}",
+    "persistent-workspaces": { "*": 3 },
+    "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'",
+    "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'"
+  },
+  "group/audio": {
+    "orientation": "horizontal",
+    "modules": ["pulseaudio", "pulseaudio#mic"]
+  },
+  "pulseaudio": {
+    "format": "{icon} {volume}%",
+    "format-muted": "󰝟 muted",
+    "format-icons": { "headphone": "\uf025", "default": ["\uf026", "\uf027", "\uf028"] },
+    "scroll-step": 5,
+    "on-click": "pavucontrol",
+    "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+  },
+  "pulseaudio#mic": {
+    "format": "{format_source}",
+    "format-source": "\uf130",
+    "format-source-muted": "\uf131",
+    "tooltip-format": "Microphone {source_volume}% (click to mute)",
+    "on-click": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"
+  },
+  "idle_inhibitor": {
+    "format": "{icon}",
+    "format-icons": { "activated": "\uf0f4", "deactivated": "\uf0f4" },
+    "tooltip-format-activated": "Staying awake",
+    "tooltip-format-deactivated": "Idle lock on"
+  },
+
+  // ---------- center ----------
+  "clock": {
+    "format": "\uf017  {:%H:%M}",
+    "format-alt": "\uf073  {:%a %d %b}",
+    "tooltip-format": "<tt>{calendar}</tt>",
+    "calendar": {
+      "mode": "month",
+      "format": {
+        "months": "<span color='#f2a477'><b>{}</b></span>",
+        "weekdays": "<span color='#a89080'>{}</span>",
+        "today": "<span color='#140f0d' bgcolor='#f2a477'><b>{}</b></span>"
+      }
+    }
+  },
+
+  // ---------- right ----------
+  "mpris": {
+    "format": "{status_icon}  {title} - {artist}",
+    "format-stopped": "",
+    "title-len": 22,
+    "artist-len": 14,
+    "status-icons": { "playing": "\uf04b", "paused": "\uf04c" },
+    "tooltip-format": "{player}: {title} - {artist}",
+    "on-click": "playerctl play-pause",
+    "on-scroll-up": "playerctl previous",
+    "on-scroll-down": "playerctl next"
+  },
+  "group/net": {
+    "orientation": "horizontal",
+    "modules": ["network", "bluetooth", "battery"]
+  },
+  "network": {
+    "format-wifi": "\uf1eb",
+    "format-ethernet": "󰈀",
+    "format-disconnected": "󰖪",
+    "tooltip-format-wifi": "{essid} ({signalStrength}%)",
+    "tooltip-format-ethernet": "{ifname} {ipaddr}",
+    "on-click": "nm-connection-editor"
+  },
+  "bluetooth": {
+    "format": "\uf293",
+    "format-off": "󰂲",
+    "format-connected": "\uf293 {num_connections}",
+    "tooltip-format-connected": "{device_enumerate}",
+    "tooltip-format-enumerate-connected": "{device_alias}",
+    "on-click": "blueman-manager"
+  },
+  "battery": {
+    "format": "{icon} {capacity}%",
+    "format-charging": "󰂄 {capacity}%",
+    "format-icons": ["\uf244", "\uf243", "\uf242", "\uf241", "\uf240"]
+  },
+  "group/hw": {
+    "orientation": "horizontal",
+    "modules": ["cpu", "memory", "temperature"]
+  },
+  "cpu": { "format": "\uf2db {usage}%", "interval": 3, "on-click": "kitty -e btop" },
+  "memory": { "format": "󰍛 {percentage}%", "interval": 5, "on-click": "kitty -e btop" },
+  "temperature": {
+    // AMD Ryzen (k10temp, Tctl). For Intel use "thermal-zone" instead.
+    "hwmon-path-abs": "/sys/devices/pci0000:00/0000:00:18.3/hwmon",
+    "input-filename": "temp1_input",
+    "critical-threshold": 85,
+    "format": "\uf2c9 {temperatureC}°C"
+  },
+  "tray": { "icon-size": 15, "spacing": 8 },
+  "custom/settings": {
+    "format": "\uf013",
+    "tooltip-format": "Settings (SUPER+I)",
+    "on-click": "hypr-settings"
+  },
+  "custom/power": {
+    "format": "⏻",
+    "tooltip-format": "Power menu (SUPER+SHIFT+E)",
+    "on-click": "wlogout -b 4"
+  }
+}

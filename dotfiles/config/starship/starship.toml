@@ -1,0 +1,36 @@
+# Ember prompt: minimal, warm. Loaded via STARSHIP_CONFIG in ~/.zshrc.
+add_newline = true
+format = "$directory$git_branch$git_status$python$character"
+right_format = "$cmd_duration[at](fg:#a89080) $time"
+
+[character]
+success_symbol = "[❯](bold #f2a477)"
+error_symbol = "[❯](bold #c2452d)"
+
+[directory]
+style = "bold #e0b56e"
+truncation_length = 3
+truncate_to_repo = true
+
+[git_branch]
+symbol = "\uf418 "
+style = "#d9884f"
+format = "[$symbol$branch]($style) "
+
+[git_status]
+style = "#c2452d"
+format = "([$all_status$ahead_behind]($style) )"
+
+[python]
+style = "#a89080"
+format = "[$virtualenv]($style) "
+
+[cmd_duration]
+min_time = 2000
+format = "[took $duration](#a89080) "
+
+[time]
+disabled = false
+time_format = "%H:%M:%S"
+style = "#a89080"
+format = "[$time]($style)"

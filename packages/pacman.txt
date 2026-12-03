@@ -1,0 +1,89 @@
+# Official repo packages (non-Hyprland). One per line, # for comments.
+
+# --- CLI essentials ---
+zsh
+zsh-autosuggestions
+zsh-syntax-highlighting
+starship
+neovim
+git
+github-cli
+openssh
+wget
+curl
+unzip
+zip
+p7zip
+htop
+btop
+fastfetch
+ripgrep
+fd
+fzf
+bat
+eza
+zoxide
+jq
+tmux
+man-db
+man-pages
+tldr
+rsync
+bind
+usbutils
+pciutils
+lm_sensors
+
+# --- System ---
+networkmanager
+network-manager-applet
+power-profiles-daemon
+ufw
+zram-generator
+pacman-contrib
+reflector
+xdg-user-dirs
+xdg-utils
+polkit
+sddm
+ntfs-3g
+exfatprogs
+dosfstools
+gvfs
+udisks2
+
+# --- Apps ---
+firefox
+thunar
+thunar-archive-plugin
+thunar-volman
+thunar-media-tags-plugin
+tumbler
+ffmpegthumbnailer
+poppler-glib
+gvfs-mtp
+gvfs-smb
+gvfs-afc
+file-roller
+
+# --- Open-on-click defaults (see scripts/default-apps.sh) ---
+loupe               # images (browse folder with arrow keys)
+mpv                 # video
+audacious           # music
+zathura             # PDF / EPUB
+zathura-pdf-mupdf
+libreoffice-fresh   # Word / Excel / PowerPoint / ODF
+mousepad            # plain text, configs, logs
+obsidian
+
+# --- Dev ---
+base-devel
+cmake
+python
+python-pip
+nodejs
+npm
+rustup
+go
+docker
+docker-compose

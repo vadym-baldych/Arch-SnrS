@@ -1,0 +1,47 @@
+# Hyprland ecosystem
+hyprland
+hyprlock
+hypridle
+swaybg              # wallpaper (set via waypaper in Settings)
+hyprpicker
+hyprsunset          # night light
+hyprpolkitagent
+xdg-desktop-portal-hyprland
+xdg-desktop-portal-gtk
+uwsm
+
+# Bar / launcher / notifications
+waybar
+wofi
+mako
+kitty
+
+# Screenshots, clipboard, utilities
+grim
+slurp
+swappy
+wl-clipboard
+cliphist
+brightnessctl
+wlogout
+nwg-look
+
+# Wayland toolkit support
+qt5-wayland
+qt6-wayland
+gtk3
+gtk4
+qt5ct
+qt6ct
+adwaita-icon-theme
+
+# Ember theme (scripts/theme.sh)
+adw-gtk-theme       # libadwaita look for GTK3 apps
+papirus-icon-theme
+cava                # audio visualizer
+qt6-imageformats    # login screen can show .webp/.tiff wallpapers
+
+# Settings app (settings/hypr-settings.py)
+python-gobject
+python-cairo
+libadwaita

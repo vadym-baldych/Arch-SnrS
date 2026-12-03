@@ -1,0 +1,8 @@
+# Packages this repo used to install and no longer does.
+# Every run uninstalls the ones still on the PC (pacman asks to confirm),
+# unless another package needs them or they're back in another list.
+#
+# When you drop a package from a list, move it here instead of just deleting it.
+
+hyprpaper   # replaced by swaybg + waypaper (Settings > Wallpaper)
+imv         # replaced by loupe for images

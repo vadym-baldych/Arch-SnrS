@@ -1,0 +1,24 @@
+# Ember audio visualizer: run `cava` in a terminal.
+[general]
+framerate = 60
+bar_width = 2
+bar_spacing = 1
+sensitivity = 100
+
+[input]
+method = pipewire
+source = auto
+
+[output]
+method = noncurses
+
+[color]
+gradient = 1
+gradient_count = 4
+gradient_color_1 = '#3a2c25'
+gradient_color_2 = '#8a5a40'
+gradient_color_3 = '#d9884f'
+gradient_color_4 = '#f2a477'
+
+[smoothing]
+noise_reduction = 77

@@ -1,1 +1,343 @@
 # Arch-SnrS
+
+Turns a fresh Arch Linux install into a complete, themed **Hyprland** desktop with one command, and keeps it in sync with this repo afterwards.
+
+- **Desktop:** Hyprland (Lua config), one floating top bar, launcher, notifications, lock screen, power menu, login screen
+- **Look:** "Ember": warm, dark, minimal; the same palette and font everywhere
+- **Hardware:** NVIDIA / AMD / Intel GPU drivers auto-detected, PipeWire audio, Bluetooth
+- **Apps:** file manager, image/video/music/PDF/office apps that open on click, browser, dev tools
+- **Gaming:** Steam, Proton, Lutris, Heroic, GameMode, MangoHud, Gamescope
+- **Settings app:** wallpaper, displays (drag-and-drop), Wi-Fi, Bluetooth, sound, users, power
+- **Updatable:** `./update.sh` pulls this repo and re-applies it
+
+Tuned for an RTX 5080 + Ryzen 9 9900X3D, but it detects the hardware and works on other machines too.
+
+## Contents
+
+- [Installing](#installing)
+- [Updating](#updating)
+- [Keyboard shortcuts](#keyboard-shortcuts)
+- [Mouse, bar and other controls](#mouse-bar-and-other-controls)
+- [Using the desktop](#using-the-desktop)
+- [Settings app](#settings-app)
+- [Theme: Ember](#theme-ember)
+- [Gaming](#gaming)
+- [What gets installed](#what-gets-installed)
+- [Install steps](#install-steps)
+- [Repository layout](#repository-layout)
+- [Customizing](#customizing)
+- [Troubleshooting](#troubleshooting)
+
+## Installing
+
+Requirements: a base Arch install (`archinstall` or manual), a normal user with `sudo`, and a network connection.
+
+Log in on the text console as your user, then:
+
+```bash
+sudo pacman -S --needed git
+git clone https://github.com/vadym-baldych/Arch-SnrS.git ~/Arch-SnrS
+cd ~/Arch-SnrS
+./install.sh
+```
+
+Reboot when it finishes. The login screen appears; pick the **Hyprland (uwsm-managed)** session, which is the default on first boot.
+
+Keep the cloned folder where it is: your configs are symlinks into it.
+
+Run only some steps (everything is safe to rerun):
+
+```bash
+./install.sh drivers theme
+./install.sh --list
+```
+
+## Updating
+
+When this repo changes, apply it to the PC with:
+
+```bash
+./update.sh
+```
+
+`./install.sh update` and **Settings → System → Update desktop config** do the same thing.
+
+An update:
+
+1. Pulls the latest repo (`git fetch` + reset to `origin/main`).
+2. Reruns every step with the new scripts: installs new packages, removes dropped ones, and reapplies configs, the theme and the login screen.
+3. Reloads the running desktop (Hyprland, Waybar, notifications, kitty), so there's no need to log out.
+
+| Reset to the repo version | Kept as you set it |
+|---|---|
+| Hyprland config and keybinds, Waybar, wofi, kitty, mako, hyprlock, wlogout, starship, fastfetch, cava | Wallpaper (desktop and login screen) |
+| GTK colors, icons, fonts, login screen theme | Display layout, primary display, bar placement (Settings → Displays) |
+| Default apps (what opens on click) | Volume, audio devices, Bluetooth pairings, Wi-Fi networks |
+| System tweaks (pacman.conf, zram, firewall, services) | Users, power mode, dark/light choice, btop options |
+
+> **Local edits to repo files are discarded without a backup.** Files in `~/.config/...` that this repo manages are symlinks into it, so editing them (including through Settings → Keyboard & mouse / Keyboard shortcuts) edits the repo. Commit and push a change to keep it.
+
+**Removing a package:** move it from its list to `packages/removed.txt`. Every run uninstalls listed packages that are still installed. It skips any that are back in another list or that something else depends on, and pacman asks before removing.
+
+## Keyboard shortcuts
+
+`SUPER` is the Windows key. Everything is defined in `dotfiles/config/hypr/conf/binds.lua`.
+
+### Apps
+
+| Shortcut | Action |
+|---|---|
+| `SUPER + Enter` | Terminal (kitty) |
+| `SUPER + D` | App launcher (wofi) |
+| `SUPER + E` | File manager (Thunar) |
+| `SUPER + I` | Settings |
+| `SUPER + SHIFT + V` | Clipboard history: pick an entry to copy it again |
+| `SUPER + L` | Lock the screen |
+| `SUPER + SHIFT + E` | Power menu (lock, log out, suspend, hibernate, reboot, shut down) |
+
+### Windows
+
+| Shortcut | Action |
+|---|---|
+| `SUPER + Q` | Close the window |
+| `SUPER + F` | Fullscreen on/off |
+| `SUPER + V` | Floating on/off |
+| `SUPER + P` | Pseudo-tile: keep the window's own size inside its tile |
+| `SUPER + J` | Switch the split direction (side by side ↔ stacked) |
+| `SUPER + ← → ↑ ↓` | Focus the window in that direction |
+| `SUPER + SHIFT + ← → ↑ ↓` | Move the window in that direction |
+| `SUPER + left-drag` | Move a window with the mouse |
+| `SUPER + right-drag` | Resize a window with the mouse |
+| Drag a window border | Resize (borders and gaps are grab handles) |
+
+### Workspaces
+
+| Shortcut | Action |
+|---|---|
+| `SUPER + 1 … 9, 0` | Go to workspace 1 … 10 |
+| `SUPER + SHIFT + 1 … 9, 0` | Move the window to workspace 1 … 10 |
+| `SUPER + scroll` | Next / previous workspace |
+| `SUPER + S` | Show/hide the scratchpad (a hidden workspace that floats over the others) |
+| `SUPER + SHIFT + S` | Send the window to the scratchpad |
+| 3-finger horizontal swipe | Switch workspace (touchpads) |
+
+### Screenshots
+
+| Shortcut | Action |
+|---|---|
+| `Print` | Select an area, then annotate/save/copy it in Swappy |
+| `SHIFT + Print` | Whole screen, saved to `~/Pictures/Screenshots/` |
+
+### Media keys
+
+These work on the lock screen too.
+
+| Key | Action |
+|---|---|
+| Volume up / down | ±5% (up to 150%); hold to repeat |
+| Mute / mic mute | Toggle speaker / microphone mute |
+| Brightness up / down | ±5% (laptop screens); hold to repeat |
+| Play/pause, next, previous | Control whatever is playing (Spotify, browser, mpv…) |
+
+### Terminal (kitty)
+
+| Shortcut | Action |
+|---|---|
+| `CTRL + SHIFT + C` / `V` | Copy / paste |
+| `CTRL + SHIFT + T` | New tab |
+| `CTRL + SHIFT + →` / `←` | Next / previous tab |
+| `CTRL + SHIFT + Enter` | Split: new window inside kitty |
+| `CTRL + SHIFT + =` / `-` | Bigger / smaller text |
+
+### Shell (zsh)
+
+| Shortcut / command | Action |
+|---|---|
+| `CTRL + R` | Search command history (fzf) |
+| `CTRL + T` | Insert a file path (fzf) |
+| `ALT + C` | Jump into a subfolder (fzf) |
+| `→` at the end of a line | Accept the grey autosuggestion |
+| `z <part of a folder name>` | Jump to a folder you've visited (zoxide) |
+| `ff` | System info (fastfetch) |
+| `ll` | Detailed file list with git status (eza) |
+| `update` | Update all packages (`paru -Syu`) |
+| `cat` / `vim` | Mapped to `bat` / `nvim` |
+
+### Launcher, power menu, lock screen, login screen
+
+| Where | Keys |
+|---|---|
+| Launcher | Type to search, `↑ ↓` to choose, `Enter` to open, `Esc` to close |
+| Clipboard history | Same as the launcher |
+| Power menu | `L` lock, `E` log out, `U` suspend, `H` hibernate, `R` reboot, `S` shut down, `Esc` cancel |
+| Lock screen | Type your password, `Enter` |
+| Login screen | Type your password, `Enter`; click the session name to switch session |
+
+## Mouse, bar and other controls
+
+The top bar (Waybar) is a row of "islands". From left to right:
+
+| Island | Click | Other |
+|---|---|---|
+| Arch logo | Open the launcher | |
+| Workspaces `1 2 3` | Go to that workspace | Scroll to switch workspaces; the active one is the peach pill |
+| Volume | Open the sound mixer (pavucontrol) | Right-click: mute. Scroll: volume |
+| Microphone | Mute/unmute | |
+| ☕ Coffee | Stay awake: no auto-lock or screen-off | Click again to turn off |
+| Clock (center) | Switch between time and date | Hover: calendar |
+| Now playing | Play/pause | Scroll: previous/next track. Hidden when nothing plays |
+| Network | Network connections | Hover: network name, IP |
+| Bluetooth | Bluetooth devices | Hover: connected devices |
+| CPU / RAM / temperature | Open btop | |
+| Tray | App tray icons | |
+| ⚙ | Settings | |
+| ⏻ | Power menu | |
+
+**Idle behavior:** the screen locks after 5 minutes and turns off after 10 minutes. The ☕ island pauses both.
+
+## Using the desktop
+
+- **Opening files:** double-click in Thunar opens the right app. Images open in Loupe (arrow keys flip through the folder), video in mpv, music in Audacious, PDF/EPUB in Zathura, Office files in LibreOffice, text in Mousepad, archives in File Roller.
+- **Phones and drives:** Android phones, iPhones, USB drives and Windows shares appear in Thunar's sidebar.
+- **Clipboard:** everything you copy is remembered; `SUPER + SHIFT + V` brings it back.
+- **Notifications** appear top-right and disappear after 5 seconds; critical ones stay until clicked.
+- **Night light / dark style / Wi-Fi / Bluetooth** are switches in Settings.
+- **Wallpaper:** put images in `~/Pictures/Wallpapers`, then pick one in Settings → Wallpaper. The login screen follows automatically.
+
+## Settings app
+
+Open with `SUPER + I`, the ⚙ in the bar, or "Settings" in the launcher. It's a GTK4/libadwaita app in `settings/hypr-settings.py`.
+
+| Section | What's inside |
+|---|---|
+| Personalization | Wallpaper picker, GTK theme/icons/cursor/fonts, Qt theme, **Dark style** switch, **Night light** switch |
+| Connectivity | **Wi-Fi** and **Bluetooth** switches, network connections (Wi-Fi, Ethernet, VPN), Bluetooth pairing |
+| Devices | **Displays**, volume slider, sound devices, keyboard & mouse settings, keyboard shortcuts |
+| System | **Users**, power mode (performance / balanced / power saver), package updates, **Update desktop config**, About this PC |
+
+**Displays:**
+- **Arrange:** drag monitors on the map; they snap edge-to-edge and can't overlap. You can also type exact X/Y positions.
+- **Per monitor:** resolution and refresh rate, scale, rotation (including portrait and flipped), adaptive sync (VRR), mirroring, on/off.
+- **Primary display:** workspace 1 opens there. The bar can show on all displays or the primary only.
+- **Apply:** changes take effect immediately and revert after 15 seconds unless you click **Keep changes**, so a bad mode can't leave you with a black screen.
+
+**Users:** add a user (standard or administrator), delete a user (removes their home folder), change passwords. Actions that need admin rights ask for your password.
+
+## Theme: Ember
+
+Warm, dark and minimal: one floating top bar of rounded islands and no bottom bar. Every part uses the same palette and **JetBrainsMono Nerd Font**.
+
+| Role | Color |
+|---|---|
+| Background | `#140f0d` |
+| Surface | `#2a201b` / `#3a2c25` |
+| Text / dimmed text | `#e8d5c4` / `#a89080` |
+| Accent (peach) | `#f2a477` |
+| Rust / red / gold | `#d9653b` / `#c2452d` / `#e0b56e` |
+
+| Part | File |
+|---|---|
+| Borders, gaps, blur, shadows, animations | `dotfiles/config/hypr/conf/theme.lua` |
+| Top bar | `dotfiles/config/waybar/` |
+| Launcher | `dotfiles/config/wofi/` |
+| Terminal (16-color palette) | `dotfiles/config/kitty/kitty.conf` |
+| Notifications / lock screen / power menu | `dotfiles/config/mako/config`, `hypr/hyprlock.conf`, `wlogout/style.css` |
+| GTK3 / GTK4 apps | `dotfiles/theme/gtk3.css`, `gtk4.css` (with adw-gtk3, Papirus icons, orange folders) |
+| Login screen (SDDM) | `sddm/ember/` |
+| Prompt, fastfetch, cava, btop | `dotfiles/config/starship/`, `fastfetch/`, `cava/`, `btop/themes/` |
+
+No wallpaper is included; warm pixel art fits the theme best.
+
+**Login screen:** shows your desktop wallpaper with a single frosted-glass panel holding the clock, password, session and power buttons. When you change the wallpaper, `ember-login-wallpaper` (run by a systemd user path unit) copies it to the login screen, since SDDM can't read your home folder. Preview it without logging out:
+
+```bash
+sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/ember
+```
+
+## Gaming
+
+- **Steam:** set each game's launch options to `gamemoderun mangohud %command%` for the performance mode and FPS overlay.
+- **Proton:** install GE-Proton through **ProtonUp-Qt** for games that need it.
+- **Other stores:** **Heroic** (Epic, GOG, Amazon) and **Lutris**.
+- **Adaptive sync** (G-Sync/FreeSync) is on for fullscreen apps only. Change it per monitor in Settings → Displays, and enable it in your monitor's own menu too.
+- **NVIDIA:** RTX 50-series cards need the open kernel modules (`nvidia-open-dkms`), which the `drivers` step installs.
+
+## What gets installed
+
+The package lists are plain text, one package per line:
+
+| File | Contents |
+|---|---|
+| `packages/pacman.txt` | CLI tools, system services, file manager, apps, dev tools |
+| `packages/hyprland.txt` | Hyprland ecosystem, bar, launcher, screenshots, clipboard, theme, Settings app libraries |
+| `packages/fonts.txt` | JetBrainsMono Nerd Font, Noto (incl. CJK and emoji), Liberation |
+| `packages/gaming.txt` | Steam, Wine, GameMode, MangoHud, Gamescope, Lutris, 32-bit libraries |
+| `packages/aur.txt`, `gaming-aur.txt` | VS Code, waypaper, papirus-folders, ProtonUp-Qt, Heroic |
+| `packages/removed.txt` | Packages to uninstall (dropped from the lists) |
+
+Drivers and audio/Bluetooth packages are chosen in `scripts/drivers.sh` and `scripts/audio-bluetooth.sh`: microcode, NVIDIA/AMD/Intel GPU drivers, PipeWire, BlueZ.
+
+## Install steps
+
+`./install.sh` runs these in order. Pass step names to run only those.
+
+| Step | What it does |
+|---|---|
+| `base` | pacman.conf tweaks (color, parallel downloads), multilib, fastest mirrors, full upgrade |
+| `aur` | Installs `paru` (AUR helper) |
+| `packages` | `packages/pacman.txt` + `packages/aur.txt` |
+| `drivers` | CPU microcode, GPU drivers by vendor; NVIDIA early KMS |
+| `audio-bluetooth` | PipeWire + WirePlumber, BlueZ + Blueman |
+| `hyprland` | Hyprland ecosystem + fonts |
+| `gaming` | Gaming packages, GameMode group |
+| `dotfiles` | Symlinks `dotfiles/config/*` into `~/.config` and `dotfiles/home/*` into `~`; zsh as login shell |
+| `settings-app` | Installs the Settings app and the wallpaper picker config |
+| `theme` | GTK theme and colors, icons, fonts, btop theme, login screen + wallpaper sync |
+| `default-apps` | Sets which app opens each file type |
+| `services` | NetworkManager, SDDM, firewall (ufw: deny incoming), zram, SSD trim, package cache cleanup, power profiles |
+| `removals` | Uninstalls packages listed in `packages/removed.txt` |
+| `reload` | Reloads Hyprland, Waybar, mako and kitty when run inside the desktop |
+
+## Repository layout
+
+```text
+install.sh, update.sh      entry points
+scripts/                   one file per step + lib.sh helpers
+packages/                  package lists
+dotfiles/config/<app>/     linked to ~/.config/<app>
+dotfiles/home/             linked to ~ (.zshrc)
+dotfiles/theme/            GTK color overrides
+dotfiles/optional/         files enabled per machine (NVIDIA env)
+settings/                  Settings app + display layout logic and tests
+sddm/                      login screen theme and wallpaper sync
+```
+
+**Hyprland config:** Hyprland 0.55+ reads `~/.config/hypr/hyprland.lua`; `.conf` files are unsupported since 0.57. `hyprland.lua` loads:
+- `conf/main.lua`: monitors fallback, autostart, environment, layout, input, window rules
+- `conf/theme.lua`: the look
+- `conf/binds.lua`: shortcuts
+- `conf/nvidia.lua`: NVIDIA machines only
+- `monitors.lua`: written by Settings → Displays
+
+hypridle and hyprlock still use their own `.conf` files.
+
+**Files written on the PC** (git-ignored, kept across updates): `hypr/monitors.lua`, `hypr/conf/nvidia.lua`, `waybar/output.jsonc`, `btop/btop.conf`.
+
+## Customizing
+
+- **Software:** add packages to `packages/*.txt`. To uninstall something later, move it to `packages/removed.txt`.
+- **Configs:** edit files in `dotfiles/`. Changes apply live (most apps reload automatically). Commit and push them, or the next update resets them.
+- **Colors:** the palette is repeated in each app's config (see [Theme](#theme-ember)); search and replace a hex value to change it everywhere.
+- **Keyboard layout:** set `kb_layout` in `dotfiles/config/hypr/conf/main.lua` (e.g. `"us,ua"` with `kb_options = "grp:alt_shift_toggle"`).
+- **Old NVIDIA cards** (before RTX 20 / GTX 16): swap `nvidia-open-dkms` in `scripts/drivers.sh` for a legacy driver from the AUR.
+- **Intel CPU temperature in the bar:** replace the `hwmon-path-abs` lines in `dotfiles/config/waybar/config.jsonc` with `"thermal-zone": 0`.
+
+## Troubleshooting
+
+- **Hyprland config errors:** run `hyprctl configerrors`. Each file in `conf/` loads separately, so a mistake in `theme.lua` only affects the look, not shortcuts or autostart.
+- **Screen doesn't turn off when idle:** run the `$dpms_off` command from `dotfiles/config/hypr/hypridle.conf` in a terminal to see Hyprland's error. It uses the Lua dispatcher syntax introduced in Hyprland 0.57.
+- **Blur missing behind the bar or launcher:** check the layer rule at the end of `conf/theme.lua` against `hyprctl configerrors`.
+- **A display setting went wrong:** wait 15 seconds and it reverts. Or delete `~/.config/hypr/monitors.lua`; Hyprland then falls back to automatic settings.
+- **Login screen shows a plain background:** pick a wallpaper in Settings, or run `ember-login-wallpaper`.
+- **Run one part again:** `./install.sh <step>`, e.g. `./install.sh theme`.
+- **Display layout logic:** `python3 settings/test_display_layout.py` runs its tests on any machine.

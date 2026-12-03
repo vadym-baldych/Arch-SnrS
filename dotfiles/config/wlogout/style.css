@@ -1,0 +1,33 @@
+/* Ember power menu */
+* {
+  font-family: "JetBrainsMono Nerd Font";
+  background-image: none;
+  box-shadow: none;
+}
+
+window { background-color: rgba(20, 15, 13, 0.75); }
+
+button {
+  color: #e8d5c4;
+  font-size: 14px;
+  background-color: rgba(42, 32, 27, 0.9);
+  border: 1px solid rgba(242, 164, 119, 0.16);
+  border-radius: 16px;
+  margin: 10px;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 22%;
+}
+
+button:focus, button:hover {
+  background-color: #f2a477;
+  color: #140f0d;
+  outline-style: none;
+}
+
+#lock      { background-image: image(url("/usr/share/wlogout/icons/lock.png")); }
+#logout    { background-image: image(url("/usr/share/wlogout/icons/logout.png")); }
+#suspend   { background-image: image(url("/usr/share/wlogout/icons/suspend.png")); }
+#hibernate { background-image: image(url("/usr/share/wlogout/icons/hibernate.png")); }
+#shutdown  { background-image: image(url("/usr/share/wlogout/icons/shutdown.png")); }
+#reboot    { background-image: image(url("/usr/share/wlogout/icons/reboot.png")); }

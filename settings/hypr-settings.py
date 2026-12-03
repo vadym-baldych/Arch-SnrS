@@ -1,0 +1,703 @@
+#!/usr/bin/env python3
+"""Settings: a System Preferences-style control panel for this Hyprland setup.
+
+Quick toggles (dark style, night light, Wi-Fi, Bluetooth, volume, power mode)
+are handled here directly; everything else opens a dedicated tool.
+Edit the build_main() rows to add or change entries.
+"""
+import grp
+import json
+import os
+import pwd
+import re
+import shutil
+import socket
+import subprocess
+import sys
+
+import cairo
+import gi
+
+gi.require_version("Gtk", "4.0")
+gi.require_version("Adw", "1")
+from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402
+
+# display_layout.py sits next to this file (sys.path[0] follows the symlink).
+import display_layout as dl  # noqa: E402
+
+APP_ID = "dev.archsnrs.Settings"
+HYPR = os.path.expanduser("~/.config/hypr")
+# The repo this app lives in (/usr/local/bin/hypr-settings is a symlink into it).
+REPO = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
+MONITORS_FILE = os.path.join(HYPR, "monitors.lua")  # required by hyprland.lua
+WAYBAR_OUTPUT_FILE = os.path.expanduser("~/.config/waybar/output.jsonc")  # included by Waybar
+REVERT_SECONDS = 15
+SNAP_PX = 14  # snap distance on the arrangement canvas, in screen pixels
+WALLPAPERS = os.path.expanduser("~/Pictures/Wallpapers")
+NIGHT_LIGHT_TEMP = "4500"
+USERNAME_RE = re.compile(r"^[a-z_][a-z0-9_-]{0,31}$")
+
+
+def out(cmd):
+    """Run a command and return its stdout ("" on any failure)."""
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, timeout=5).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
+def spawn(cmd):
+    """Start a command detached from this app."""
+    subprocess.Popen(cmd, start_new_session=True,
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def icon(name):
+    return Gtk.Image.new_from_icon_name(name)
+
+
+def read_file(path, default=""):
+    try:
+        with open(path) as f:
+            return f.read()
+    except OSError:
+        return default
+
+
+def rounded_rect(cr, x, y, w, h, r):
+    r = max(0, min(r, w / 2, h / 2))
+    cr.new_sub_path()
+    cr.arc(x + w - r, y + r, r, -1.5708, 0)
+    cr.arc(x + w - r, y + h - r, r, 0, 1.5708)
+    cr.arc(x + r, y + h - r, r, 1.5708, 3.1416)
+    cr.arc(x + r, y + r, r, 3.1416, 4.7124)
+    cr.close_path()
+
+
+class SettingsWindow(Adw.ApplicationWindow):
+    def __init__(self, app):
+        super().__init__(application=app, title="Settings",
+                         default_width=720, default_height=780)
+        self._loading = True
+        self.profiles = []
+
+        self.toasts = Adw.ToastOverlay()
+        self.nav = Adw.NavigationView()
+        self.toasts.set_child(self.nav)
+        self.set_content(self.toasts)
+
+        self.nav.add(self.page("Settings", self.build_main()))
+        self.refresh()
+        # Re-read system state whenever the window regains focus.
+        self.connect("notify::is-active", lambda *_: self.is_active() and self.refresh())
+
+    # ---------- helpers ----------
+
+    def page(self, title, content):
+        view = Adw.ToolbarView()
+        view.add_top_bar(Adw.HeaderBar())
+        view.set_content(content)
+        return Adw.NavigationPage(title=title, child=view)
+
+    def toast(self, text):
+        self.toasts.add_toast(Adw.Toast(title=text))
+
+    def run(self, cmd):
+        if not shutil.which(cmd[0]):
+            self.toast(f"{cmd[0]} is not installed")
+            return
+        spawn(cmd)
+
+    def privileged(self, argv, on_ok):
+        """Run argv (starting with pkexec) without blocking the UI."""
+        try:
+            proc = Gio.Subprocess.new(argv, Gio.SubprocessFlags.NONE)
+        except GLib.Error as e:
+            self.toast(e.message)
+            return
+
+        def done(p, res):
+            try:
+                p.wait_check_finish(res)
+                on_ok()
+            except GLib.Error:
+                self.toast("Cancelled or failed")
+
+        proc.wait_check_async(None, done)
+
+    def launch_row(self, group, icon_name, title, subtitle, cmd):
+        row = Adw.ActionRow(title=title, subtitle=subtitle, activatable=True)
+        row.add_prefix(icon(icon_name))
+        row.add_suffix(icon("go-next-symbolic"))
+        row.connect("activated", lambda *_: self.run(cmd))
+        group.add(row)
+
+    def sub_row(self, group, icon_name, title, subtitle, opener):
+        row = Adw.ActionRow(title=title, subtitle=subtitle, activatable=True)
+        row.add_prefix(icon(icon_name))
+        row.add_suffix(icon("go-next-symbolic"))
+        row.connect("activated", lambda *_: opener())
+        group.add(row)
+
+    def switch_row(self, group, icon_name, title, subtitle, handler):
+        row = Adw.SwitchRow(title=title)
+        if subtitle:
+            row.set_subtitle(subtitle)
+        row.add_prefix(icon(icon_name))
+        row.connect("notify::active",
+                    lambda r, _p: None if self._loading else handler(r.get_active()))
+        group.add(row)
+        return row
+
+    # ---------- main page ----------
+
+    def build_main(self):
+        page = Adw.PreferencesPage()
+
+        g = Adw.PreferencesGroup(title="Personalization")
+        page.add(g)
+        self.launch_row(g, "preferences-desktop-wallpaper-symbolic", "Wallpaper",
+                        "Pick from ~/Pictures/Wallpapers", ["waypaper", "--folder", WALLPAPERS])
+        self.launch_row(g, "preferences-desktop-appearance-symbolic", "Appearance",
+                        "GTK theme, icons, cursor, fonts", ["nwg-look"])
+        self.launch_row(g, "preferences-desktop-appearance-symbolic", "Qt appearance",
+                        "Theme and fonts for Qt apps", ["qt6ct"])
+        self.dark = self.switch_row(g, "weather-clear-night-symbolic", "Dark style",
+                                    "Prefer dark theme in apps", self.set_dark)
+        self.night = self.switch_row(g, "night-light-symbolic", "Night light",
+                                     "Warmer screen colors", self.set_night)
+
+        g = Adw.PreferencesGroup(title="Connectivity")
+        page.add(g)
+        self.wifi = self.switch_row(g, "network-wireless-symbolic", "Wi-Fi", None, self.set_wifi)
+        self.launch_row(g, "network-wired-symbolic", "Network connections",
+                        "Wi-Fi, Ethernet, VPN", ["nm-connection-editor"])
+        self.bt = self.switch_row(g, "bluetooth-active-symbolic", "Bluetooth", None, self.set_bt)
+        self.launch_row(g, "bluetooth-active-symbolic", "Bluetooth devices",
+                        "Pair headphones, controllers, mice", ["blueman-manager"])
+
+        g = Adw.PreferencesGroup(title="Devices")
+        page.add(g)
+        self.sub_row(g, "video-display-symbolic", "Displays",
+                     "Resolution, refresh rate, scaling, adaptive sync", self.open_displays)
+        self.vol = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0, 100, 1)
+        self.vol.set_draw_value(False)
+        self.vol.set_size_request(240, -1)
+        self.vol.set_valign(Gtk.Align.CENTER)
+        self.vol.connect("value-changed", self.set_volume)
+        row = Adw.ActionRow(title="Volume")
+        row.add_prefix(icon("audio-volume-high-symbolic"))
+        row.add_suffix(self.vol)
+        g.add(row)
+        self.launch_row(g, "audio-card-symbolic", "Sound devices",
+                        "Outputs, inputs, per-app volume", ["pavucontrol"])
+        self.launch_row(g, "input-keyboard-symbolic", "Keyboard & mouse",
+                        "Layout, sensitivity, touchpad (Hyprland config)",
+                        ["mousepad", os.path.join(HYPR, "conf/main.lua")])
+        self.launch_row(g, "input-keyboard-symbolic", "Keyboard shortcuts",
+                        "Edit Hyprland key bindings",
+                        ["mousepad", os.path.join(HYPR, "conf/binds.lua")])
+
+        g = Adw.PreferencesGroup(title="System")
+        page.add(g)
+        self.sub_row(g, "system-users-symbolic", "Users", "Accounts and passwords", self.open_users)
+        self.power = Adw.ComboRow(title="Power mode")
+        self.power.add_prefix(icon("system-shutdown-symbolic"))
+        self.power.connect("notify::selected", self.set_power)
+        g.add(self.power)
+        self.load_profiles()
+        self.launch_row(g, "software-update-available-symbolic", "Updates",
+                        "Update all packages (paru -Syu)", ["kitty", "--hold", "-e", "paru", "-Syu"])
+        self.launch_row(g, "view-refresh-symbolic", "Update desktop config",
+                        "Pull the latest repo and re-apply it (keeps wallpaper, displays, audio)",
+                        ["kitty", "--hold", "-e", os.path.join(REPO, "update.sh")])
+        self.sub_row(g, "help-about-symbolic", "About this PC",
+                     "Hardware and system information", self.open_about)
+        return page
+
+    def load_profiles(self):
+        listing = out(["powerprofilesctl", "list"])
+        self.profiles = re.findall(r"^\*?\s+(\S+):$", listing, re.M)
+        if not self.profiles:
+            self.power.set_visible(False)
+            return
+        labels = [p.replace("-", " ").capitalize() for p in self.profiles]
+        self.power.set_model(Gtk.StringList.new(labels))
+
+    def refresh(self):
+        self._loading = True
+        try:
+            scheme = out(["gsettings", "get", "org.gnome.desktop.interface", "color-scheme"])
+            self.dark.set_active("dark" in scheme)
+            self.night.set_active(bool(out(["pgrep", "-x", "hyprsunset"])))
+            self.wifi.set_active(out(["nmcli", "radio", "wifi"]) == "enabled")
+            self.bt.set_active("Powered: yes" in out(["bluetoothctl", "show"]))
+            m = re.search(r"[\d.]+", out(["wpctl", "get-volume", "@DEFAULT_AUDIO_SINK@"]))
+            if m:
+                self.vol.set_value(float(m.group()) * 100)
+            current = out(["powerprofilesctl", "get"])
+            if current in self.profiles:
+                self.power.set_selected(self.profiles.index(current))
+        finally:
+            self._loading = False
+
+    # ---------- quick settings ----------
+
+    def set_dark(self, on):
+        spawn(["gsettings", "set", "org.gnome.desktop.interface", "color-scheme",
+               "prefer-dark" if on else "default"])
+        spawn(["gsettings", "set", "org.gnome.desktop.interface", "gtk-theme",
+               "adw-gtk3-dark" if on else "adw-gtk3"])
+
+    def set_night(self, on):
+        if on:
+            self.run(["hyprsunset", "-t", NIGHT_LIGHT_TEMP])
+        else:
+            spawn(["pkill", "-x", "hyprsunset"])
+
+    def set_wifi(self, on):
+        spawn(["nmcli", "radio", "wifi", "on" if on else "off"])
+
+    def set_bt(self, on):
+        spawn(["bluetoothctl", "power", "on" if on else "off"])
+
+    def set_volume(self, scale):
+        if not self._loading:
+            spawn(["wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", f"{scale.get_value() / 100:.2f}"])
+
+    def set_power(self, combo, _p):
+        if not self._loading and self.profiles:
+            spawn(["powerprofilesctl", "set", self.profiles[combo.get_selected()]])
+
+    # ---------- displays ----------
+
+    def open_displays(self):
+        try:
+            monitors = json.loads(out(["hyprctl", "monitors", "all", "-j"]) or "[]")
+        except ValueError:
+            monitors = []
+        saved_primary, saved_vrr = dl.parse_saved(read_file(MONITORS_FILE))
+        self.displays = [dl.Display(m, saved_vrr.get(m["name"])) for m in monitors]
+        self.selected = None
+        self.drag = None
+        self.view = (1.0, 0.0, 0.0)
+        self.syncing = False
+        self.pos_rows = {}
+
+        page = Adw.PreferencesPage()
+        if not self.displays:
+            page.add(Adw.PreferencesGroup(title="No displays found",
+                                          description="Is Hyprland running?"))
+            self.nav.push(self.page("Displays", page))
+            return
+
+        # Arrangement canvas
+        g = Adw.PreferencesGroup(
+            title="Arrangement",
+            description="Drag displays to arrange them. They snap to each other's edges.")
+        page.add(g)
+        self.canvas = Gtk.DrawingArea(content_height=240, hexpand=True)
+        self.canvas.set_draw_func(self.draw_layout)
+        drag = Gtk.GestureDrag()
+        drag.connect("drag-begin", self.on_drag_begin)
+        drag.connect("drag-update", self.on_drag_update)
+        drag.connect("drag-end", self.on_drag_end)
+        self.canvas.add_controller(drag)
+        frame = Gtk.Frame(child=self.canvas)
+        frame.add_css_class("view")
+        g.add(frame)
+
+        # Primary display + where the bar shows
+        names = [d.name for d in self.displays]
+        g = Adw.PreferencesGroup()
+        page.add(g)
+        self.primary_row = Adw.ComboRow(title="Primary display",
+                                        subtitle="Workspace 1 opens here",
+                                        model=Gtk.StringList.new(names))
+        primary = saved_primary if saved_primary in names else next(
+            (d.name for d in self.displays if d.shown and d.x == 0 and d.y == 0), names[0])
+        self.primary_row.set_selected(names.index(primary))
+        g.add(self.primary_row)
+        self.bar_row = Adw.ComboRow(title="Show the bar on",
+                                    model=Gtk.StringList.new(["All displays",
+                                                              "Primary display only"]))
+        self.bar_row.set_selected(1 if '"output"' in read_file(WAYBAR_OUTPUT_FILE) else 0)
+        g.add(self.bar_row)
+
+        for d in self.displays:
+            page.add(self.display_group(d))
+
+        g = Adw.PreferencesGroup()
+        apply = Gtk.Button(label="Apply", halign=Gtk.Align.END)
+        apply.add_css_class("suggested-action")
+        apply.add_css_class("pill")
+        apply.connect("clicked", lambda *_: self.apply_displays())
+        g.add(apply)
+        page.add(g)
+
+        self.nav.push(self.page("Displays", page))
+
+    def display_group(self, d):
+        g = Adw.PreferencesGroup(title=d.name, description=d.desc)
+
+        def combo(title, items, selected, on_change, subtitle=None):
+            row = Adw.ComboRow(title=title, model=Gtk.StringList.new(items))
+            if subtitle:
+                row.set_subtitle(subtitle)
+            row.set_selected(selected)
+            row.connect("notify::selected", lambda r, _p: on_change(r.get_selected()))
+            g.add(row)
+            return row
+
+        enabled = Adw.SwitchRow(title="Enabled", active=d.enabled)
+        enabled.connect("notify::active", lambda r, _p: self.update_display(d, enabled=r.get_active()))
+        g.add(enabled)
+
+        combo("Resolution & refresh rate", d.modes, d.modes.index(d.mode),
+              lambda i: self.update_display(d, mode=d.modes[i]))
+        combo("Scale", d.scales, d.scales.index(d.scale),
+              lambda i: self.update_display(d, scale=d.scales[i]))
+        combo("Rotation", dl.TRANSFORMS, d.transform,
+              lambda i: self.update_display(d, transform=i))
+        combo("Adaptive sync (VRR)", [v[0] for v in dl.VRR_MODES], d.vrr,
+              lambda i: setattr(d, "vrr", i), subtitle="G-Sync / FreeSync")
+
+        others = [o.name for o in self.displays if o is not d]
+        mirror_items = ["Off"] + [f"Mirror {n}" for n in others]
+        combo("Mirroring", mirror_items,
+              others.index(d.mirror) + 1 if d.mirror in others else 0,
+              lambda i: self.update_display(d, mirror=others[i - 1] if i else ""))
+
+        xs = Adw.SpinRow.new_with_range(-32768, 32768, 1)
+        xs.set_title("Position X")
+        ys = Adw.SpinRow.new_with_range(-32768, 32768, 1)
+        ys.set_title("Position Y")
+        for row, axis in ((xs, "x"), (ys, "y")):
+            row.set_subtitle("Logical pixels; set exactly or drag above")
+            row.connect("notify::value", lambda r, _p, a=axis: self.on_position_typed(d, a, r))
+            g.add(row)
+        self.pos_rows[d.name] = (xs, ys)
+        self.sync_positions()
+        return g
+
+    def update_display(self, d, **changes):
+        for k, v in changes.items():
+            setattr(d, k, v)
+        # Size or visibility changed: keep the layout gap- and overlap-free.
+        if d.shown:
+            dl.place(d, [o for o in self.displays if o.shown])
+        dl.normalize(self.displays)
+        self.sync_positions()
+        self.canvas.queue_draw()
+
+    def on_position_typed(self, d, axis, row):
+        if self.syncing:
+            return
+        setattr(d, axis, int(row.get_value()))
+        self.canvas.queue_draw()
+
+    def sync_positions(self):
+        self.syncing = True
+        try:
+            for d in self.displays:
+                rows = self.pos_rows.get(d.name)
+                if rows:
+                    rows[0].set_value(d.x)
+                    rows[1].set_value(d.y)
+                    for r in rows:
+                        r.set_sensitive(d.shown)
+        finally:
+            self.syncing = False
+
+    # Canvas: logical layout coordinates -> canvas pixels via view = (k, ox, oy).
+
+    def compute_view(self, width, height):
+        shown = [d for d in self.displays if d.shown]
+        if not shown:
+            return (1.0, 0.0, 0.0)
+        x0 = min(d.x for d in shown)
+        y0 = min(d.y for d in shown)
+        x1 = max(d.x + d.size[0] for d in shown)
+        y1 = max(d.y + d.size[1] for d in shown)
+        pad = 28
+        k = min((width - 2 * pad) / max(x1 - x0, 1), (height - 2 * pad) / max(y1 - y0, 1))
+        return (k, (width - (x1 - x0) * k) / 2 - x0 * k, (height - (y1 - y0) * k) / 2 - y0 * k)
+
+    def draw_layout(self, _area, cr, width, height):
+        if self.drag is None:  # freeze the view while dragging so nothing jumps
+            self.view = self.compute_view(width, height)
+        k, ox, oy = self.view
+        fg = self.canvas.get_color()
+        for d in [d for d in self.displays if d.shown]:
+            w, h = d.size
+            x, y = ox + d.x * k, oy + d.y * k
+            if d is self.selected:
+                cr.set_source_rgba(0.95, 0.64, 0.47, 0.95)  # Ember accent #f2a477
+            else:
+                cr.set_source_rgba(fg.red, fg.green, fg.blue, 0.18)
+            rounded_rect(cr, x + 2, y + 2, w * k - 4, h * k - 4, 6)
+            cr.fill()
+
+            mirrors = [m.name for m in self.displays if m.enabled and m.mirror == d.name]
+            lines = [d.name, d.resolution] + [f"+ {n} (mirror)" for n in mirrors]
+            if d is self.selected:
+                cr.set_source_rgb(0.08, 0.06, 0.05)  # dark text on the peach accent
+            else:
+                cr.set_source_rgba(fg.red, fg.green, fg.blue, 1)
+            cr.select_font_face("Sans", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+            cr.set_font_size(12)
+            line_h = 16
+            top = y + h * k / 2 - line_h * len(lines) / 2 + 12
+            for i, text in enumerate(lines):
+                ext = cr.text_extents(text)
+                cr.move_to(x + (w * k - ext.width) / 2, top + i * line_h)
+                cr.show_text(text)
+
+    def display_at(self, px, py):
+        k, ox, oy = self.view
+        for d in reversed([d for d in self.displays if d.shown]):
+            w, h = d.size
+            if ox + d.x * k <= px <= ox + (d.x + w) * k and oy + d.y * k <= py <= oy + (d.y + h) * k:
+                return d
+        return None
+
+    def on_drag_begin(self, gesture, px, py):
+        d = self.display_at(px, py)
+        self.selected = d
+        if d is None:
+            gesture.set_state(Gtk.EventSequenceState.DENIED)
+        else:
+            self.drag = (d, d.x, d.y)
+        self.canvas.queue_draw()
+
+    def on_drag_update(self, _gesture, dx, dy):
+        if self.drag:
+            d, x0, y0 = self.drag
+            k = self.view[0]
+            d.x, d.y = round(x0 + dx / k), round(y0 + dy / k)
+            self.canvas.queue_draw()
+
+    def on_drag_end(self, _gesture, _dx, _dy):
+        if not self.drag:
+            return
+        d = self.drag[0]
+        dl.place(d, [o for o in self.displays if o.shown], threshold=SNAP_PX / self.view[0])
+        dl.normalize(self.displays)
+        self.drag = None
+        self.sync_positions()
+        self.canvas.queue_draw()
+
+    def apply_displays(self):
+        primary = self.displays[self.primary_row.get_selected()].name
+        error = dl.validate(self.displays, primary)
+        if error:
+            self.toast(error)
+            return
+        bar = f'{{ "output": "{primary}" }}\n' if self.bar_row.get_selected() == 1 else "{}\n"
+        files = {MONITORS_FILE: dl.render_monitors_lua(self.displays, primary),
+                 WAYBAR_OUTPUT_FILE: bar}
+        previous = {path: read_file(path, None) for path in files}
+        self.write_display_files(files)
+        self.confirm_displays(previous)
+
+    def write_display_files(self, files):
+        """Write (or delete, for None) each file, then reload Hyprland and Waybar."""
+        for path, content in files.items():
+            if content is None:
+                try:
+                    os.remove(path)
+                except FileNotFoundError:
+                    pass
+            else:
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                with open(path, "w") as f:
+                    f.write(content)
+        spawn(["hyprctl", "reload"])
+        spawn(["pkill", "-SIGUSR2", "-x", "waybar"])
+
+    def confirm_displays(self, previous):
+        """Keep the new layout, or revert automatically if nobody confirms."""
+        dialog = Adw.AlertDialog(heading="Keep these display settings?",
+                                 body=f"Reverting in {REVERT_SECONDS} seconds.")
+        dialog.add_response("revert", "Revert")
+        dialog.add_response("keep", "Keep changes")
+        dialog.set_response_appearance("keep", Adw.ResponseAppearance.SUGGESTED)
+        state = {"left": REVERT_SECONDS, "done": False}
+
+        def finish(keep):
+            if state["done"]:
+                return
+            state["done"] = True
+            if not keep:
+                self.write_display_files(previous)
+                self.toast("Display settings reverted")
+                self.nav.pop()  # the page shows the rejected layout; reopen to reload
+
+        def tick():
+            if state["done"]:
+                return GLib.SOURCE_REMOVE
+            state["left"] -= 1
+            if state["left"] <= 0:
+                dialog.close()
+                finish(False)
+                return GLib.SOURCE_REMOVE
+            dialog.set_body(f"Reverting in {state['left']} seconds.")
+            return GLib.SOURCE_CONTINUE
+
+        dialog.connect("response", lambda _d, r: finish(r == "keep"))
+        GLib.timeout_add_seconds(1, tick)
+        dialog.present(self)
+
+    # ---------- users ----------
+
+    def open_users(self):
+        page = Adw.PreferencesPage()
+        g = Adw.PreferencesGroup(title="Users")
+        add = Gtk.Button(icon_name="list-add-symbolic", tooltip_text="Add user",
+                         valign=Gtk.Align.CENTER)
+        add.add_css_class("flat")
+        add.connect("clicked", lambda *_: self.add_user_dialog())
+        g.set_header_suffix(add)
+        page.add(g)
+
+        me = pwd.getpwuid(os.getuid()).pw_name
+        try:
+            admins = set(grp.getgrnam("wheel").gr_mem)
+        except KeyError:
+            admins = set()
+
+        for u in sorted(pwd.getpwall(), key=lambda u: u.pw_uid):
+            if not 1000 <= u.pw_uid < 60000 or u.pw_shell.endswith(("nologin", "false")):
+                continue
+            name = u.pw_name
+            row = Adw.ActionRow(
+                title=name + ("  (you)" if name == me else ""),
+                subtitle="Administrator" if name in admins else "Standard user")
+            row.add_prefix(icon("avatar-default-symbolic"))
+
+            pw_cmd = ["passwd"] if name == me else ["sudo", "passwd", name]
+            pw = Gtk.Button(label="Change password", valign=Gtk.Align.CENTER)
+            pw.connect("clicked", lambda _b, c=pw_cmd: self.run(["kitty", "-e", *c]))
+            row.add_suffix(pw)
+
+            if name != me:
+                rm = Gtk.Button(icon_name="user-trash-symbolic", tooltip_text="Delete user",
+                                valign=Gtk.Align.CENTER)
+                rm.add_css_class("flat")
+                rm.connect("clicked", lambda _b, n=name: self.delete_user_dialog(n))
+                row.add_suffix(rm)
+            g.add(row)
+
+        self.nav.push(self.page("Users", page))
+
+    def reopen_users(self):
+        self.nav.pop()
+        self.open_users()
+
+    def add_user_dialog(self):
+        dialog = Adw.AlertDialog(heading="Add user",
+                                 body="You'll set the password in a terminal next.")
+        box = Adw.PreferencesGroup()
+        entry = Adw.EntryRow(title="Username")
+        admin = Adw.SwitchRow(title="Administrator", subtitle="Can use sudo")
+        box.add(entry)
+        box.add(admin)
+        dialog.set_extra_child(box)
+        dialog.add_response("cancel", "Cancel")
+        dialog.add_response("add", "Add")
+        dialog.set_response_appearance("add", Adw.ResponseAppearance.SUGGESTED)
+
+        def on_response(_d, response):
+            if response != "add":
+                return
+            name = entry.get_text().strip()
+            if not USERNAME_RE.match(name):
+                self.toast("Use lowercase letters, digits, - or _ (max 32)")
+                return
+            shell = shutil.which("zsh") or "/bin/bash"
+            argv = ["pkexec", "useradd", "-m", "-s", shell]
+            if admin.get_active():
+                argv += ["-G", "wheel"]
+            argv.append(name)
+
+            def ok():
+                self.toast(f"User {name} created")
+                self.run(["kitty", "-e", "sudo", "passwd", name])
+                self.reopen_users()
+
+            self.privileged(argv, ok)
+
+        dialog.connect("response", on_response)
+        dialog.present(self)
+
+    def delete_user_dialog(self, name):
+        dialog = Adw.AlertDialog(
+            heading=f"Delete {name}?",
+            body="Their home folder and all their files will be permanently deleted.")
+        dialog.add_response("cancel", "Cancel")
+        dialog.add_response("delete", "Delete")
+        dialog.set_response_appearance("delete", Adw.ResponseAppearance.DESTRUCTIVE)
+
+        def on_response(_d, response):
+            if response == "delete":
+                self.privileged(["pkexec", "userdel", "-r", name],
+                                lambda: (self.toast(f"User {name} deleted"), self.reopen_users()))
+
+        dialog.connect("response", on_response)
+        dialog.present(self)
+
+    # ---------- about ----------
+
+    def open_about(self):
+        page = Adw.PreferencesPage()
+        g = Adw.PreferencesGroup()
+        page.add(g)
+        for title, value in self.system_info():
+            row = Adw.ActionRow(title=title, subtitle=value, subtitle_selectable=True)
+            row.add_css_class("property")
+            g.add(row)
+        self.nav.push(self.page("About this PC", page))
+
+    @staticmethod
+    def system_info():
+        def read(path):
+            try:
+                with open(path) as f:
+                    return f.read()
+            except OSError:
+                return ""
+
+        os_name = re.search(r'^PRETTY_NAME="?([^"\n]+)', read("/etc/os-release"), re.M)
+        cpu = re.search(r"^model name\s*:\s*(.+)$", read("/proc/cpuinfo"), re.M)
+        mem = re.search(r"^MemTotal:\s*(\d+)", read("/proc/meminfo"), re.M)
+        hypr = re.search(r"v?(\d+\.\d+\.\d+)", out(["hyprctl", "version"]))
+        up = int(float((read("/proc/uptime").split() or ["0"])[0]))
+
+        info = [
+            ("Device name", socket.gethostname()),
+            ("Operating system", os_name.group(1) if os_name else "Linux"),
+            ("Kernel", os.uname().release),
+            ("Processor", cpu.group(1) if cpu else "Unknown"),
+        ]
+        for line in out(["lspci"]).splitlines():
+            if re.search(r"VGA|3D|Display", line):
+                gpu = line.split(": ", 1)[-1]
+                info.append(("Graphics", re.sub(r"\s*\(rev \w+\)$", "", gpu)))
+        if mem:
+            info.append(("Memory", f"{int(mem.group(1)) / 1024 ** 2:.1f} GiB"))
+        info.append(("Hyprland", hypr.group(1) if hypr else "Unknown"))
+        info.append(("Uptime", f"{up // 3600} h {up % 3600 // 60} min"))
+        return info
+
+
+class SettingsApp(Adw.Application):
+    def __init__(self):
+        super().__init__(application_id=APP_ID, flags=Gio.ApplicationFlags.DEFAULT_FLAGS)
+
+    def do_activate(self):
+        win = self.props.active_window or SettingsWindow(self)
+        win.present()
+
+
+if __name__ == "__main__":
+    sys.exit(SettingsApp().run(sys.argv))

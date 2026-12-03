@@ -1,0 +1,11 @@
+show=drun
+prompt=Search...
+width=560
+height=380
+location=center
+allow_images=true
+image_size=18
+insensitive=true
+hide_scroll=true
+no_actions=true
+term=kitty

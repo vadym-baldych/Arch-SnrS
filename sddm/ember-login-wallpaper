@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Copy the current desktop wallpaper to the login screen (SDDM can't read
+# your home folder, so it gets its own copy).
+#
+#   ember-login-wallpaper            # use the wallpaper waypaper last set
+#   ember-login-wallpaper IMAGE      # use a specific image
+#
+# Runs automatically via ember-login-wallpaper.path when the wallpaper changes.
+set -euo pipefail
+
+DEST_DIR=/usr/share/sddm/themes/ember/wallpaper
+CONF="${XDG_CONFIG_HOME:-$HOME/.config}/waypaper/config.ini"
+
+img="${1:-}"
+if [[ -z "$img" && -f "$CONF" ]]; then
+  img="$(sed -n 's/^wallpaper[[:space:]]*=[[:space:]]*//p' "$CONF" | head -n1)"
+  img="${img%%,*}"   # several monitors: use the first wallpaper
+fi
+img="${img/#\~/$HOME}"
+
+[[ -n "$img" && -f "$img" ]] || exit 0
+if [[ ! -w "$DEST_DIR" ]]; then
+  echo "ember-login-wallpaper: $DEST_DIR is not writable (run install.sh theme)" >&2
+  exit 1
+fi
+
+cp -f -- "$img" "$DEST_DIR/current.tmp"
+chmod 644 "$DEST_DIR/current.tmp"
+mv -f -- "$DEST_DIR/current.tmp" "$DEST_DIR/current"

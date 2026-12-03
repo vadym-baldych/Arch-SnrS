@@ -1,0 +1,97 @@
+------------------
+---- MONITORS ----
+------------------
+-- Fallback for any monitor without its own rule. Per-monitor rules are
+-- written to ~/.config/hypr/monitors.lua by Settings > Displays.
+-- vrr = 2: adaptive sync (G-Sync/FreeSync) only for fullscreen apps, i.e. games.
+hl.monitor({
+    output   = "",
+    mode     = "preferred",
+    position = "auto",
+    scale    = "auto",
+    vrr      = 2,
+})
+
+-------------------
+---- AUTOSTART ----
+-------------------
+hl.on("hyprland.start", function()
+    hl.exec_cmd("uwsm app -- waybar")
+    hl.exec_cmd("uwsm app -- mako")
+    hl.exec_cmd("uwsm app -- hypridle")
+    hl.exec_cmd("uwsm app -- nm-applet --indicator")
+    hl.exec_cmd("uwsm app -- blueman-applet")
+    hl.exec_cmd("systemctl --user start hyprpolkitagent")
+    hl.exec_cmd("wl-paste --type text --watch cliphist store")
+    hl.exec_cmd("wl-paste --type image --watch cliphist store")
+    hl.exec_cmd("waypaper --restore") -- last wallpaper picked in Settings > Wallpaper
+end)
+
+-------------------------------
+---- ENVIRONMENT VARIABLES ----
+-------------------------------
+hl.env("XCURSOR_SIZE", "24")
+hl.env("HYPRCURSOR_SIZE", "24")
+hl.env("QT_QPA_PLATFORM", "wayland;xcb")
+hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
+hl.env("QT_WAYLAND_DISABLE_WINDOWDECORATION", "1")
+
+----------------
+---- LAYOUT ----
+----------------
+-- Colors, gaps, borders, blur and animations live in conf/theme.lua.
+hl.config({
+    general = {
+        resize_on_border = true,
+        layout = "dwindle",
+    },
+    dwindle = {
+        preserve_split = true,
+    },
+    misc = {
+        force_default_wallpaper = 0,
+        disable_hyprland_logo   = true,
+    },
+})
+
+---------------
+---- INPUT ----
+---------------
+hl.config({
+    input = {
+        kb_layout    = "us",
+        kb_options   = "",
+        follow_mouse = 1,
+        sensitivity  = 0, -- -1.0 to 1.0, 0 = unchanged
+        touchpad = {
+            natural_scroll = true,
+        },
+    },
+})
+
+-- 3-finger horizontal swipe switches workspaces (touchpads).
+hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
+
+------------------------
+---- WINDOW RULES ----
+------------------------
+-- Ignore maximize requests from apps (tiling handles sizing).
+hl.window_rule({
+    name  = "suppress-maximize-events",
+    match = { class = ".*" },
+    suppress_event = "maximize",
+})
+
+-- Fix some dragging issues with XWayland.
+hl.window_rule({
+    name  = "fix-xwayland-drags",
+    match = { class = "^$", title = "^$", xwayland = true, float = true, fullscreen = false, pin = false },
+    no_focus = true,
+})
+
+-- Settings-type tools open as floating windows.
+hl.window_rule({
+    name  = "float-settings-tools",
+    match = { class = "(archsnrs\\.Settings|pavucontrol|blueman|nm-connection-editor|waypaper|nwg-look|qt6ct)" },
+    float = true,
+})
