@@ -311,8 +311,7 @@ Set as the default for their file types by `scripts/default-apps.sh`.
 | `rustup` | Rust toolchain installer | `packages/pacman.txt` |
 | `go` | Go | `packages/pacman.txt` |
 | `docker` | Containers | `packages/pacman.txt` |
-| `docker-compose` | Multi-container setups | `packages/pacman.txt` |
-| `docker-desktop` | Docker Desktop: containers, images and volumes in a window; runs Docker in its own VM (**AUR**) | `packages/aur.txt` |
+| `docker-desktop` | Docker Desktop: containers, images and volumes in a window; runs Docker in its own VM; includes `docker compose` (replaces the `docker-compose` package) (**AUR**) | `packages/aur.txt` |
 
 ## Game development
 

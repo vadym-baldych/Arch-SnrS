@@ -99,7 +99,7 @@ npm
 rustup
 go
 docker
-docker-compose
+# docker compose comes with docker-desktop (packages/aur.txt)
 
 # --- Game development ---
 godot               # 2D/3D game engine and editor

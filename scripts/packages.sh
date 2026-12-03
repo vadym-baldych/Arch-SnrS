@@ -14,6 +14,15 @@ if pacman -Qq fuzzel &>/dev/null && ! pacman -Qq fuzzel-git &>/dev/null; then
   aur_install fuzzel-git || { warn "fuzzel-git failed to build; keeping fuzzel"; pacman_install fuzzel; }
 fi
 
+# Docker Desktop brings its own `docker compose` and conflicts with the
+# docker-compose package, so swap them here; if the build fails, the repo
+# docker-compose goes back.
+if pacman -Qq docker-compose &>/dev/null && ! pacman -Qq docker-desktop &>/dev/null; then
+  log "Replacing docker-compose with Docker Desktop (it includes compose)"
+  sudo pacman -Rdd --noconfirm docker-compose
+  aur_install docker-desktop || { warn "docker-desktop failed to build; keeping docker-compose"; pacman_install docker-compose; }
+fi
+
 log "Installing AUR packages"
 mapfile -t aur < <(read_list "$ROOT/packages/aur.txt")
 if [[ ${#aur[@]} -gt 0 ]]; then
