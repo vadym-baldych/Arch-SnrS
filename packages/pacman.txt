@@ -78,6 +78,10 @@ libreoffice-fresh   # Word / Excel / PowerPoint / ODF
 mousepad            # plain text, configs, logs
 obsidian
 
+# --- Chat ---
+discord
+telegram-desktop
+
 # --- Languages: English + Ukrainian ---
 hunspell            # spellchecker used by LibreOffice and browsers
 hunspell-en_us      # English dictionary

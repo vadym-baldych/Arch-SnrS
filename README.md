@@ -5,7 +5,7 @@ Turns a fresh Arch Linux install into a complete, themed **Hyprland** desktop wi
 - **Desktop:** Hyprland (Lua config), one floating top bar, launcher, notifications, lock screen, power menu, login screen
 - **Look:** 9 color themes (Ember by default, Catppuccin, Gruvbox, Tokyo Night, Nord, Rosé Pine, Dracula, Everforest, Kanagawa) plus a custom accent color; one palette and font across every app
 - **Hardware:** NVIDIA / AMD / Intel GPU drivers auto-detected, PipeWire audio, Bluetooth
-- **Apps:** file manager, image/video/music/PDF/office apps that open on click, browser, dev tools
+- **Apps:** file manager, image/video/music/PDF/office apps that open on click, browsers, Discord, Telegram, dev tools
 - **Gaming:** Steam, Proton, Lutris, Heroic, GameMode, MangoHud, Gamescope
 - **Settings app:** wallpaper, displays (drag-and-drop), Wi-Fi, Bluetooth, sound, users, power
 - **Updatable:** `./update.sh` pulls this repo and re-applies it

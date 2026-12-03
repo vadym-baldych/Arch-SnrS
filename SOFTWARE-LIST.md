@@ -28,6 +28,7 @@ Sources: official repos (pacman) unless marked **AUR**. Drivers marked *Intel*, 
 - [Files and storage](#files-and-storage)
 - [Open-on-click apps](#open-on-click-apps)
 - [Internet and productivity](#internet-and-productivity)
+- [Chat](#chat)
 - [Development](#development)
 - [Game development](#game-development)
 - [Power and memory](#power-and-memory)
@@ -279,6 +280,13 @@ Set as the default for their file types by `scripts/default-apps.sh`.
 | `firefox` | Web browser (default) | `packages/pacman.txt` |
 | `librewolf` | Privacy-focused Firefox fork: no telemetry, uBlock Origin built in | `packages/pacman.txt` |
 | `obsidian` | Markdown notes | `packages/pacman.txt` |
+
+## Chat
+
+| Package | What it is | Source |
+|---|---|---|
+| `discord` | Discord: voice, video and text chat | `packages/pacman.txt` |
+| `telegram-desktop` | Telegram | `packages/pacman.txt` |
 
 ## Development
 
