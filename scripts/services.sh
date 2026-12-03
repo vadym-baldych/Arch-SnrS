@@ -8,11 +8,16 @@ sudo systemctl enable --now paccache.timer
 sudo systemctl enable --now systemd-timesyncd.service
 sudo systemctl enable --now ufw.service
 sudo systemctl enable --now power-profiles-daemon.service
+sudo systemctl enable --now tailscaled.service
 sudo systemctl enable sddm.service
 
 log "Firewall (ufw): deny incoming, allow outgoing"
 sudo ufw default deny incoming
 sudo ufw default allow outgoing
+# Tailscale: trust traffic from your own tailnet; UDP 41641 lets devices
+# connect directly instead of through a relay.
+sudo ufw allow in on tailscale0 comment 'Tailscale'
+sudo ufw allow 41641/udp comment 'Tailscale direct connections'
 sudo ufw --force enable
 
 log "zram (compressed swap in RAM)"

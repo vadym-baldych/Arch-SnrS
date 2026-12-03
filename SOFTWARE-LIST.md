@@ -105,6 +105,7 @@ Sources: official repos (pacman) unless marked **AUR**. Drivers marked *Intel*, 
 | `networkmanager` | Network connections (Wi-Fi, Ethernet, VPN) | `packages/pacman.txt` |
 | `network-manager-applet` | Tray icon and connection editor | `packages/pacman.txt` |
 | `ufw` | Firewall (blocks incoming connections) | `packages/pacman.txt` |
+| `tailscale` | Private network between your devices (WireGuard VPN); `tailscaled` service enabled | `packages/pacman.txt` |
 | `openssh` | SSH client and server | `packages/pacman.txt` |
 | `wget` | Downloads from the command line | `packages/pacman.txt` |
 | `rsync` | Fast file sync and copy | `packages/pacman.txt` |

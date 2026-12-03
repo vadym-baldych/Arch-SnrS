@@ -39,6 +39,7 @@ networkmanager
 network-manager-applet
 power-profiles-daemon
 ufw
+tailscale           # private network between your devices (VPN)
 zram-generator
 pacman-contrib
 reflector

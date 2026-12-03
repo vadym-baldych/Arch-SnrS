@@ -209,6 +209,7 @@ The top bar (Waybar) is a row of "islands". From left to right:
 - **Night light / dark style / Wi-Fi / Bluetooth** are switches in Settings.
 - **Wallpaper:** put images in `~/Pictures/Wallpapers`, then pick one in Settings → Wallpaper. The login screen follows automatically.
 - **Languages:** the system is in English, and you can type in English or Ukrainian: `Alt + Shift` switches the layout, and the bar shows EN or UA. Both locales are installed, with spellchecking in LibreOffice and the browsers, and LibreOffice's Ukrainian language pack.
+- **Tailscale:** connects this PC to your other devices over a private network. The service runs from the first boot; sign in once with `sudo tailscale up --operator=$USER`, which prints a login link, then `tailscale status` lists your devices. The firewall allows traffic from your tailnet.
 
 ## Settings app
 
@@ -334,7 +335,7 @@ Drivers and audio/Bluetooth packages are chosen in `scripts/drivers.sh` and `scr
 | `settings-app` | Installs the Settings app and the wallpaper picker config |
 | `theme` | Installs `arch-theme` and applies your color theme; GTK theme, icons, fonts, login screen + wallpaper sync |
 | `default-apps` | Sets which app opens each file type |
-| `services` | NetworkManager, SDDM, firewall (ufw: deny incoming), zram, SSD trim, package cache cleanup, power profiles |
+| `services` | NetworkManager, SDDM, Tailscale, firewall (ufw: deny incoming except Tailscale), zram, SSD trim, package cache cleanup, power profiles |
 | `removals` | Uninstalls packages listed in `packages/removed.txt` |
 | `reload` | Reloads Hyprland, Waybar, mako and kitty when run inside the desktop |
 
