@@ -56,6 +56,13 @@ GITKRAKEN_THEME = "arch-snrs.jsonc"
 # GTK checks before the system copy, so the bar's tray matches the theme.
 PANEL_ICONS_SRC = "/usr/share/icons/Papirus-Dark"
 PANEL_ICONS_DIR = "~/.local/share/icons/Papirus-Dark"
+# fastfetch logo in kitty (the `ff` command): templates/fastfetch-logo.svg in
+# the palette's colors, turned into a PNG (kitty shows PNG images).
+FASTFETCH_LOGO = "~/.local/state/arch-snrs/fastfetch-logo.png"
+# Folder icons: like papirus-folders (which needs root, so the install only
+# runs it once), but in your own icon folder, so every theme switch sets the
+# palette's "folder" color: folder.svg -> .../folder-<color>.svg and so on.
+FOLDER_SIZES = ["22x22", "24x24", "32x32", "48x48", "64x64"]  # the sizes papirus-folders changes
 # Papirus color class -> palette key
 PANEL_COLORS = {"Text": "fg", "Highlight": "accent", "NeutralText": "yellow",
                 "PositiveText": "green", "NegativeText": "red"}
@@ -370,6 +377,83 @@ def render_gitkraken(p, dest=None):
             write(path, json.dumps(data, indent=2))
 
 
+def render_fastfetch_logo(p, dest=None):
+    """Render the fastfetch logo picture (SVG -> PNG with rsvg-convert)."""
+    png_path = os.path.expanduser(FASTFETCH_LOGO)
+    if dest:
+        png_path = os.path.join(dest, os.path.relpath(png_path, "/"))
+    rsvg = shutil.which("rsvg-convert")
+    if not rsvg:
+        return
+    with open(os.path.join(TEMPLATES, "fastfetch-logo.svg"), encoding="utf-8") as fh:
+        svg = render_text(fh.read(), p, "fastfetch-logo.svg")
+    svg_path = png_path[:-4] + ".svg"
+    try:
+        with open(svg_path, encoding="utf-8") as fh:
+            unchanged = fh.read() == svg and os.path.exists(png_path)
+    except OSError:
+        unchanged = False
+    if unchanged:
+        return
+    os.makedirs(os.path.dirname(png_path), exist_ok=True)
+    tmp = png_path + ".arch-theme.tmp"
+    try:
+        subprocess.run([rsvg, "-w", "600", "-h", "600", "-f", "png", "-o", tmp],
+                       input=svg.encode(), check=True, timeout=30,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        os.replace(tmp, png_path)
+        write(svg_path, svg)  # only once the picture matches it
+    except (OSError, subprocess.SubprocessError):
+        print("arch-theme: could not render the fastfetch logo", file=sys.stderr)
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
+
+
+def render_folder_icons(p, dest=None):
+    """Point Papirus' folder icons at the palette's folder color (user copy)."""
+    color = p.get("folder", "")
+    if not color or not os.path.isdir(PANEL_ICONS_SRC):
+        return
+    home = os.path.expanduser(PANEL_ICONS_DIR)
+    if dest:
+        home = os.path.join(dest, os.path.relpath(home, "/"))
+    sources = {size: os.path.realpath(os.path.join(PANEL_ICONS_SRC, size, "places"))
+               for size in FOLDER_SIZES}
+    sources = {size: src for size, src in sources.items() if os.path.isdir(src)}
+    if not os.path.exists(os.path.join(sources.get("48x48", ""), f"folder-{color}.svg")):
+        print(f"arch-theme: no Papirus folder color '{color}'", file=sys.stderr)
+        return
+    state = {"color": color, "source": {size: os.stat(src).st_mtime_ns
+                                        for size, src in sources.items()}}
+    stamp = os.path.join(home, ".arch-snrs-folders")
+    try:
+        if json.load(open(stamp)) == state:
+            return
+    except (OSError, ValueError):
+        pass
+    # folder-<color>.svg, folder-<color>-documents.svg, user-<color>-home.svg...
+    # minus the color is the name apps ask for (folder.svg, user-home.svg...).
+    colored = re.compile(r"(folder|user)-%s(-.+)?\.svg" % re.escape(color))
+    for size, src in sources.items():
+        out = os.path.join(home, size, "places")
+        new, old = out + ".new", out + ".old"
+        shutil.rmtree(new, ignore_errors=True)
+        os.makedirs(new)
+        for name in os.listdir(src):
+            m = colored.fullmatch(name)
+            path = os.path.join(src, name)
+            if m and not os.path.islink(path):
+                os.symlink(path, os.path.join(new, m.group(1) + (m.group(2) or "") + ".svg"))
+        shutil.rmtree(old, ignore_errors=True)
+        if os.path.isdir(out):
+            os.rename(out, old)
+        os.rename(new, out)
+        shutil.rmtree(old, ignore_errors=True)
+    write(stamp, json.dumps(state))  # also tells GTK the icon folder changed
+
+
 def render_panel_icons(p, dest=None):
     """Recolor the icon theme's panel (tray) icons to the palette."""
     if not os.path.isdir(PANEL_ICONS_SRC):
@@ -511,6 +595,8 @@ def main(argv):
     render_thunderbird(p, dest)
     render_godot(p, dest)
     render_gitkraken(p, dest)
+    render_fastfetch_logo(p, dest)
+    render_folder_icons(p, dest)
     render_panel_icons(p, dest)
     if not dest:
         save_state(state)

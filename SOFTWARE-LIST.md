@@ -218,7 +218,8 @@ English (system language) and Ukrainian. Keyboard: `SUPER + Space` or the EN/UA 
 | `zsh-syntax-highlighting` | Colors commands as you type | `packages/pacman.txt` |
 | `starship` | Prompt | `packages/pacman.txt` |
 | `tmux` | Terminal multiplexer | `packages/pacman.txt` |
-| `fastfetch` | System info (`ff`) | `packages/pacman.txt` |
+| `fastfetch` | System info (`ff`; in kitty with the Arch logo as a picture in the theme colors) | `packages/pacman.txt` |
+| `librsvg` | `rsvg-convert`: draws the fastfetch logo picture when the theme changes | `packages/pacman.txt` |
 
 ## Command-line tools
 

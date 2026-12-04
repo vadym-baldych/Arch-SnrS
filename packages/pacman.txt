@@ -17,6 +17,7 @@ zip
 htop
 btop
 fastfetch
+librsvg             # rsvg-convert: draws the fastfetch logo picture in the theme colors
 ripgrep
 fd
 fzf

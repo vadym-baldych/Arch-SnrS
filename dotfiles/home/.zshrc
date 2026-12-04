@@ -10,7 +10,17 @@ alias ll='eza -l --icons=auto --git'
 alias cat='bat --paging=never'
 alias update='paru -Syu'
 
-alias ff='fastfetch'
+# System info. In kitty the logo is a picture in the theme colors (drawn by
+# arch-theme); other terminals and the TTY get the text logo from the config.
+ff() {
+  local logo=~/.local/state/arch-snrs/fastfetch-logo.png
+  if [[ -n $KITTY_WINDOW_ID && -f $logo ]]; then
+    fastfetch --logo-type kitty-direct --logo "$logo" --logo-width 34 --logo-height 17 \
+      --logo-padding-left 2 --logo-padding-right 3 "$@"
+  else
+    fastfetch "$@"
+  fi
+}
 
 export EDITOR=nano
 export STARSHIP_CONFIG=~/.config/starship/starship.toml
