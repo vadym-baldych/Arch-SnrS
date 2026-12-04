@@ -200,7 +200,7 @@ The top bar (Waybar) is a row of "islands". From left to right:
 | Network | Network connections | Hover: network name, IP |
 | Bluetooth | Bluetooth devices | Hover: connected devices |
 | CPU load + temp │ GPU load + temp │ RAM used/total | CPU, RAM: open btop. GPU: open nvtop | Hover: details (GPU model, VRAM, swap). Turns red at 85°C |
-| Tray | App tray icons, one color matching the theme (Discord, Docker Desktop, Notion, Steam and Telegram; network and Bluetooth use the icon theme's monochrome icons) | |
+| Tray | App tray icons, all in the theme's text color like the rest of the bar (network, Bluetooth, Steam, Telegram, Discord, Docker Desktop, Notion; red/yellow/accent for warnings and alerts) | |
 | ⚙ | Settings | |
 | ⏻ | Power menu | |
 
@@ -250,7 +250,7 @@ Open with `SUPER + ,`, the ⚙ in the bar, or "Settings" in the launcher. It's a
 
 ## Themes and accent color
 
-One floating top bar of rounded islands, no bottom bar, **JetBrainsMono Nerd Font** everywhere. The colors come from a theme, and every part of the desktop switches together: window borders, bar, launcher, terminal, notifications, lock screen, power menu, login screen, GTK apps, Papirus folder color, prompt, btop, cava, Thunderbird, GitKraken and the Godot editor.
+One floating top bar of rounded islands, no bottom bar, **JetBrainsMono Nerd Font** everywhere. The colors come from a theme, and every part of the desktop switches together: window borders, bar, launcher, terminal, notifications, lock screen, power menu, login screen, GTK apps, Papirus folder color, tray icons, prompt, btop, cava, Thunderbird, GitKraken and the Godot editor.
 
 | Theme | Slug | Accent |
 |---|---|---|
@@ -299,6 +299,7 @@ Running apps reload right away. GTK apps that are already open pick up new color
 | Login screen | `sddm-theme.conf.user` → `/usr/share/sddm/themes/ember/theme.conf.user` |
 | Thunderbird | a color theme add-on → `~/.local/state/arch-snrs/thunderbird/`, installed through `/etc/thunderbird/policies/policies.json` |
 | GitKraken | `gitkraken.jsonc` → `~/.gitkraken/themes/arch-snrs.jsonc`, selected in each GitKraken profile |
+| Tray icons | Papirus's panel icons recolored into `~/.local/share/icons/Papirus-Dark/*/panel` (GTK uses them before the system copy) |
 | Godot editor | "Custom" color preset (base and accent) in `~/.config/godot/editor_settings-*.tres` |
 
 The terminal, file manager, launcher and Settings app are 85% opaque, and Hyprland blurs what's behind them (frosted glass). The bar, notifications and power menu are blurred too.
