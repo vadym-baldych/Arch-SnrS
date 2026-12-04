@@ -149,7 +149,7 @@
       "heroic_status_icon_*": "arch-snrs-heroic-symbolic",
       "chrome_status_icon_*": "arch-snrs-chrome-symbolic",
       "steam": "arch-snrs-steam-symbolic",
-      "lutris": "arch-snrs-lutris-symbolic"
+      "net.lutris.Lutris": "arch-snrs-lutris-symbolic"
     }
   },
   "custom/settings": {
