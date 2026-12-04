@@ -60,6 +60,8 @@ hl.curve("glide",        { type = "spring", mass = 1, stiffness = 300, damping =
 
 hl.animation({ leaf = "global",       enabled = true, speed = 10,  bezier = "default" })
 hl.animation({ leaf = "border",       enabled = true, speed = 5,   bezier = "easeOutQuint" })
+-- every fade not set below (screen fading off/on, window glow)
+hl.animation({ leaf = "fade",         enabled = true, speed = 3,   bezier = "easeOutQuint" })
 -- windows
 hl.animation({ leaf = "windowsIn",    enabled = true, speed = 3.5, bezier = "easeOutQuint", style = "popin 94%" })
 hl.animation({ leaf = "fadeIn",       enabled = true, speed = 2.5, bezier = "easeOutQuint" })
