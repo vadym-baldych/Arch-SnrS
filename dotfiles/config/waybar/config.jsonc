@@ -135,14 +135,21 @@
   // Apps that send a full-color logo get a one-color one instead, drawn in
   // the bar's text color so it follows the theme (icons from
   // dotfiles/local/share/icons). Electron apps add a number to their ID.
+  // Network, Bluetooth, OBS and Telegram use icon-theme icons that
+  // arch-theme recolors, so they need no entry here.
   "tray": {
     "icon-size": 15,
     "spacing": 8,
     "icons": {
       "discord_status_icon_*": "arch-snrs-discord-symbolic",
+      "Discord_status_icon_*": "arch-snrs-discord-symbolic",
       "Docker Desktop_status_icon_*": "arch-snrs-docker-symbolic",
       "Notion_status_icon_*": "arch-snrs-notion-symbolic",
-      "steam": "arch-snrs-steam-symbolic"
+      "Heroic_status_icon_*": "arch-snrs-heroic-symbolic",
+      "heroic_status_icon_*": "arch-snrs-heroic-symbolic",
+      "chrome_status_icon_*": "arch-snrs-chrome-symbolic",
+      "steam": "arch-snrs-steam-symbolic",
+      "lutris": "arch-snrs-lutris-symbolic"
     }
   },
   "custom/settings": {

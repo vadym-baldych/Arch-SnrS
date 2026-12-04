@@ -57,6 +57,29 @@ printf '[Settings]\ngtk-theme-name=%s\ngtk-application-prefer-dark-theme=%s\ngtk
   | sudo tee /root/.config/gtk-3.0/settings.ini >/dev/null
 sudo ln -sfn "$HOME/.config/gtk-3.0/gtk.css" /root/.config/gtk-3.0/gtk.css
 
+# Qt apps (OBS...) get their icon theme from qt5ct/qt6ct: use Papirus-Dark
+# there too, so they find the same icons (OBS's tray icon is then one that
+# arch-theme recolors). Only this one setting is changed.
+for qt in qt5ct qt6ct; do
+  python3 - "$CONFIG/$qt/$qt.conf" <<'PY'
+import os, sys
+path = sys.argv[1]
+lines = open(path).read().splitlines() if os.path.exists(path) else []
+if "[Appearance]" not in lines:
+    lines = ["[Appearance]"] + ([""] if lines else []) + lines
+start = lines.index("[Appearance]") + 1
+end = next((i for i in range(start, len(lines)) if lines[i].startswith("[")), len(lines))
+keys = [i for i in range(start, end) if lines[i].startswith("icon_theme=")]
+if keys:
+    lines[keys[0]] = "icon_theme=Papirus-Dark"
+else:
+    lines.insert(start, "icon_theme=Papirus-Dark")
+os.makedirs(os.path.dirname(path), exist_ok=True)
+with open(path, "w") as f:
+    f.write("\n".join(lines) + "\n")
+PY
+done
+
 
 # Login screen (SDDM): desktop wallpaper behind a frosted-glass panel.
 log "Installing Ember login screen"
