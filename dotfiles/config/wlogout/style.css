@@ -16,9 +16,12 @@ button {
   border: 1px solid @line;
   border-radius: 14px;
   margin: 0;
-  min-width: 120px;   /* = TILE in power-menu */
-  min-height: 120px;
-  padding-bottom: 10px;
+  /* Tiles are exactly TILE (power-menu) square, so the row is centred:
+     min size + padding + 1px border on each side = 120px. */
+  min-width: 118px;
+  min-height: 108px;
+  padding: 0 0 10px 0;
+  transition: none;    /* tile, label and icon change color together */
   background-repeat: no-repeat;
   background-position: center 38%;
   background-size: 34%;
@@ -30,8 +33,15 @@ button:focus, button:hover {
   outline-style: none;
 }
 
-#lock      { background-image: image(url("/usr/share/wlogout/icons/lock.png")); }
-#logout    { background-image: image(url("/usr/share/wlogout/icons/logout.png")); }
-#suspend   { background-image: image(url("/usr/share/wlogout/icons/suspend.png")); }
-#shutdown  { background-image: image(url("/usr/share/wlogout/icons/shutdown.png")); }
-#reboot    { background-image: image(url("/usr/share/wlogout/icons/reboot.png")); }
+/* Icons in the theme's colors, written by arch-theme next to this file:
+   <name>.svg in the accent color, <name>-focus.svg for the highlighted tile. */
+#lock      { background-image: image(url("icons/lock.svg")); }
+#logout    { background-image: image(url("icons/logout.svg")); }
+#suspend   { background-image: image(url("icons/suspend.svg")); }
+#shutdown  { background-image: image(url("icons/shutdown.svg")); }
+#reboot    { background-image: image(url("icons/reboot.svg")); }
+#lock:focus, #lock:hover { background-image: image(url("icons/lock-focus.svg")); }
+#logout:focus, #logout:hover { background-image: image(url("icons/logout-focus.svg")); }
+#suspend:focus, #suspend:hover { background-image: image(url("icons/suspend-focus.svg")); }
+#shutdown:focus, #shutdown:hover { background-image: image(url("icons/shutdown-focus.svg")); }
+#reboot:focus, #reboot:hover { background-image: image(url("icons/reboot-focus.svg")); }

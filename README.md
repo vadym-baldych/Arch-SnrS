@@ -292,7 +292,7 @@ Running apps reload right away. GTK apps that are already open pick up new color
 | Lock screen | `hyprlock-colors.conf` → `~/.config/hypr/colors.conf` |
 | Top bar | `waybar-colors.css`, `waybar-theme.jsonc` (clock calendar) → `~/.config/waybar/` |
 | Launcher | `fuzzel.ini` → `~/.config/fuzzel/fuzzel.ini` |
-| Power menu | `wlogout-colors.css` → `~/.config/wlogout/colors.css` |
+| Power menu | `wlogout-colors.css` → `~/.config/wlogout/colors.css`; icons from `wlogout/*.svg` → `~/.config/wlogout/icons` (accent color, dark on the highlighted tile) |
 | Terminal | `kitty-theme.conf` → `~/.config/kitty/current-theme.conf` |
 | Notifications, cava, prompt, btop | `mako.conf`, `cava.conf`, `starship.toml`, `btop.theme` → their config files |
 | GTK3 / GTK4 apps | `gtk3.css`, `gtk4.css` → `~/.config/gtk-*/gtk.css` |
@@ -300,7 +300,7 @@ Running apps reload right away. GTK apps that are already open pick up new color
 | Thunderbird | a color theme add-on → `~/.local/state/arch-snrs/thunderbird/`, installed through `/etc/thunderbird/policies/policies.json` |
 | GitKraken | `gitkraken.jsonc` → `~/.gitkraken/themes/arch-snrs.jsonc`, selected in each GitKraken profile |
 | Tray icons | Papirus's panel icons recolored into `~/.local/share/icons/Papirus-Dark/*/panel` (GTK uses them before the system copy) |
-| Folder icons | the palette's `folder` color: links in `~/.local/share/icons/Papirus-Dark/*/places` to Papirus's colored folders, like `papirus-folders` does system-wide (no password needed). Reopen file manager windows to see the new color |
+| Folder icons | the palette's `folder` color: links in `~/.local/share/icons/Papirus-Dark/*/places` to Papirus's colored folders (and their aliases, e.g. Public and Videos), like `papirus-folders` does system-wide (no password needed). Reopen file manager windows to see the new color |
 | `ff` logo | `fastfetch-logo.svg` → `~/.local/state/arch-snrs/fastfetch-logo.png` (shown in kitty) |
 | Godot editor | "Custom" color preset (base and accent) in `~/.config/godot/editor_settings-*.tres` |
 

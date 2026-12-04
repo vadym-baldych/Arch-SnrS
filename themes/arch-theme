@@ -59,6 +59,10 @@ PANEL_ICONS_DIR = "~/.local/share/icons/Papirus-Dark"
 # fastfetch logo in kitty (the `ff` command): templates/fastfetch-logo.svg in
 # the palette's colors, turned into a PNG (kitty shows PNG images).
 FASTFETCH_LOGO = "~/.local/state/arch-snrs/fastfetch-logo.png"
+# Power menu icons: templates/wlogout/*.svg, drawn twice: in the accent color,
+# and in the background color for the highlighted tile (which is the accent).
+# Next to the menu's style.css, which loads them by relative path.
+WLOGOUT_ICONS = "~/.config/wlogout/icons"
 # Folder icons: like papirus-folders (which needs root, so the install only
 # runs it once), but in your own icon folder, so every theme switch sets the
 # palette's "folder" color: folder.svg -> .../folder-<color>.svg and so on.
@@ -411,6 +415,24 @@ def render_fastfetch_logo(p, dest=None):
             pass
 
 
+def render_wlogout_icons(p, dest=None):
+    """Write the power menu icons in the palette's colors."""
+    out = os.path.expanduser(WLOGOUT_ICONS)
+    if dest:
+        out = os.path.join(dest, os.path.relpath(out, "/"))
+    src = os.path.join(TEMPLATES, "wlogout")
+    if not os.path.isdir(src):
+        return
+    for name in sorted(os.listdir(src)):
+        if not name.endswith(".svg"):
+            continue
+        with open(os.path.join(src, name), encoding="utf-8") as fh:
+            text = fh.read()
+        for suffix, color in (("", p["accent"]), ("-focus", p["bg"])):
+            write(os.path.join(out, name[:-4] + suffix + ".svg"),
+                  render_text(text, dict(p, icon=color), name))
+
+
 def render_folder_icons(p, dest=None):
     """Point Papirus' folder icons at the palette's folder color (user copy)."""
     color = p.get("folder", "")
@@ -425,7 +447,7 @@ def render_folder_icons(p, dest=None):
     if not os.path.exists(os.path.join(sources.get("48x48", ""), f"folder-{color}.svg")):
         print(f"arch-theme: no Papirus folder color '{color}'", file=sys.stderr)
         return
-    state = {"color": color, "source": {size: os.stat(src).st_mtime_ns
+    state = {"version": 2, "color": color, "source": {size: os.stat(src).st_mtime_ns
                                         for size, src in sources.items()}}
     stamp = os.path.join(home, ".arch-snrs-folders")
     try:
@@ -441,11 +463,28 @@ def render_folder_icons(p, dest=None):
         new, old = out + ".new", out + ".old"
         shutil.rmtree(new, ignore_errors=True)
         os.makedirs(new)
+        made = set()
         for name in os.listdir(src):
             m = colored.fullmatch(name)
             path = os.path.join(src, name)
             if m and not os.path.islink(path):
-                os.symlink(path, os.path.join(new, m.group(1) + (m.group(2) or "") + ".svg"))
+                plain = m.group(1) + (m.group(2) or "") + ".svg"
+                os.symlink(path, os.path.join(new, plain))
+                made.add(plain)
+        # Aliases (folder-videos.svg -> folder-video.svg, folder-public.svg ->
+        # folder-publicshare.svg -> folder-image-people.svg...): copy them too,
+        # or apps asking for those names get the system copy, in the color the
+        # install set. Repeated so chains of aliases resolve.
+        aliases = {n: os.readlink(os.path.join(src, n)) for n in os.listdir(src)
+                   if os.path.islink(os.path.join(src, n))}
+        added = True
+        while added:
+            added = False
+            for name, target in aliases.items():
+                if name not in made and "/" not in target and target in made:
+                    os.symlink(target, os.path.join(new, name))
+                    made.add(name)
+                    added = True
         shutil.rmtree(old, ignore_errors=True)
         if os.path.isdir(out):
             os.rename(out, old)
@@ -596,6 +635,7 @@ def main(argv):
     render_godot(p, dest)
     render_gitkraken(p, dest)
     render_fastfetch_logo(p, dest)
+    render_wlogout_icons(p, dest)
     render_folder_icons(p, dest)
     render_panel_icons(p, dest)
     if not dest:
