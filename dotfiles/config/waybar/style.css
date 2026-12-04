@@ -118,6 +118,13 @@ tooltip label { color: @fg; }
   background: @surface;
 }
 
+/* Tray icons that come in one color (see "icons" in config.jsonc) are drawn
+   in this color. Waybar loads an item's first icon before the item is in the
+   bar, so match on its status class rather than #tray. */
+widget.active,
+widget.passive { color: @fg; }
+widget.needs-attention { color: @accent; }
+
 #tray menu {
   background: @bg;
   border: 1px solid @line;

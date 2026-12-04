@@ -200,7 +200,7 @@ The top bar (Waybar) is a row of "islands". From left to right:
 | Network | Network connections | Hover: network name, IP |
 | Bluetooth | Bluetooth devices | Hover: connected devices |
 | CPU load + temp │ GPU load + temp │ RAM used/total | CPU, RAM: open btop. GPU: open nvtop | Hover: details (GPU model, VRAM, swap). Turns red at 85°C |
-| Tray | App tray icons | |
+| Tray | App tray icons, one color matching the theme (Discord, Docker Desktop, Notion, Steam and Telegram; network and Bluetooth use the icon theme's monochrome icons) | |
 | ⚙ | Settings | |
 | ⏻ | Power menu | |
 
@@ -356,7 +356,7 @@ Drivers and audio/Bluetooth packages are chosen in `scripts/drivers.sh` and `scr
 | `packages` | `packages/pacman.txt` + `packages/aur.txt` |
 | `hyprland` | Hyprland ecosystem + fonts |
 | `gaming` | Gaming packages, GameMode group |
-| `dotfiles` | Symlinks `dotfiles/config/*` into `~/.config` and `dotfiles/home/*` into `~`; zsh as login shell |
+| `dotfiles` | Symlinks `dotfiles/config/*` into `~/.config`, `dotfiles/home/*` into `~` and the files in `dotfiles/local/share` into `~/.local/share`; zsh as login shell |
 | `settings-app` | Installs the Settings app and the wallpaper picker config |
 | `theme` | Installs `arch-theme` and applies your color theme; GTK theme, icons, fonts, login screen + wallpaper sync |
 | `default-apps` | Sets which app opens each file type |
@@ -372,6 +372,7 @@ scripts/                   one file per step + lib.sh helpers
 packages/                  package lists
 dotfiles/config/<app>/     linked to ~/.config/<app>
 dotfiles/home/             linked to ~ (.zshrc)
+dotfiles/local/share/      files linked one by one into ~/.local/share (tray icons)
 themes/                    color themes: palettes, templates, arch-theme
 dotfiles/optional/         files enabled per machine (NVIDIA env)
 settings/                  Settings app + display layout logic and tests
@@ -399,6 +400,7 @@ hypridle and hyprlock still use their own `.conf` files.
 - **Colors:** switch themes or set an accent (see [Themes](#themes-and-accent-color)). To change how an app uses the colors, edit its template in `themes/templates/` and run `arch-theme apply`.
 - **Keyboard layouts:** English and Ukrainian by default; `SUPER + Space` or the bar's EN / UA button switches. Change `kb_layout` in `dotfiles/config/hypr/conf/main.lua` (e.g. `"us,ua,de"`), and add the short name the bar shows to `SHORT` in `dotfiles/config/waybar/scripts/language` (e.g. `"German": "DE"`).
 - **Old NVIDIA cards** (before RTX 20 / GTX 16): swap `nvidia-open-dkms` in `scripts/drivers.sh` for a legacy driver from the AUR.
+- **Another app's tray icon in full color:** map its tray ID to a one-color (`-symbolic`) icon under `"icons"` in the tray section of `dotfiles/config/waybar/config.jsonc` (Electron apps use IDs like `Name_status_icon_1`; put new icons in `dotfiles/local/share/icons/hicolor/scalable/apps/`).
 - **Intel CPU temperature in the bar:** replace the `hwmon-path-abs` lines in `dotfiles/config/waybar/config.jsonc` with `"thermal-zone": 0`.
 
 ## Troubleshooting

@@ -24,6 +24,12 @@ for f in "$ROOT"/dotfiles/home/.[!.]*; do
   link "$f" "$HOME/$(basename "$f")"
 done
 
+# Files for ~/.local/share (e.g. tray icons in the bar's color): linked one by
+# one, since those folders also hold other apps' files.
+while IFS= read -r -d '' f; do
+  link "$f" "$HOME/.local/share/${f#"$ROOT/dotfiles/local/share/"}"
+done < <(find "$ROOT/dotfiles/local/share" -type f -print0)
+
 # NVIDIA-specific Hyprland env (only if drivers step detected NVIDIA).
 if [[ -f "$ROOT/.nvidia-detected" ]]; then
   log "Enabling NVIDIA Hyprland env"

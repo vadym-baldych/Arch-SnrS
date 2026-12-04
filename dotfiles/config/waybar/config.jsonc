@@ -132,7 +132,19 @@
     "interval": 5,
     "on-click": "kitty -e btop"
   },
-  "tray": { "icon-size": 15, "spacing": 8 },
+  // Apps that send a full-color logo get a one-color one instead, drawn in
+  // the bar's text color so it follows the theme (icons from
+  // dotfiles/local/share/icons). Electron apps add a number to their ID.
+  "tray": {
+    "icon-size": 15,
+    "spacing": 8,
+    "icons": {
+      "discord_status_icon_*": "arch-snrs-discord-symbolic",
+      "Docker Desktop_status_icon_*": "arch-snrs-docker-symbolic",
+      "Notion_status_icon_*": "arch-snrs-notion-symbolic",
+      "steam": "arch-snrs-steam-symbolic"
+    }
+  },
   "custom/settings": {
     "format": "\uf013",
     "tooltip-format": "Settings (SUPER+,)",
