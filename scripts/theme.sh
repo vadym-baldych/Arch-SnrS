@@ -43,6 +43,20 @@ else
   dbus-run-session -- sh -c "$GSETTINGS"
 fi || warn "Could not apply gsettings; run ./install.sh theme from inside Hyprland"
 
+# Apps run as root (GParted) don't see your gsettings, so they'd open in the
+# light default theme. Give root the same GTK theme and icons, and link your
+# generated gtk.css so they follow theme changes too.
+GTK_THEME_NAME=adw-gtk3-dark
+if [[ -n "${DBUS_SESSION_BUS_ADDRESS:-}" ]]; then
+  t="$(gsettings get org.gnome.desktop.interface gtk-theme 2>/dev/null | tr -d "'")"
+  [[ -n "$t" ]] && GTK_THEME_NAME="$t"
+fi
+sudo install -d /root/.config/gtk-3.0
+printf '[Settings]\ngtk-theme-name=%s\ngtk-application-prefer-dark-theme=%s\ngtk-icon-theme-name=Papirus-Dark\ngtk-font-name=Noto Sans 11\n' \
+  "$GTK_THEME_NAME" "$([[ "$GTK_THEME_NAME" == *dark* ]] && echo 1 || echo 0)" \
+  | sudo tee /root/.config/gtk-3.0/settings.ini >/dev/null
+sudo ln -sfn "$HOME/.config/gtk-3.0/gtk.css" /root/.config/gtk-3.0/gtk.css
+
 
 # Login screen (SDDM): desktop wallpaper behind a frosted-glass panel.
 log "Installing Ember login screen"
