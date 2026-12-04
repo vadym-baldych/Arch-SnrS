@@ -29,6 +29,12 @@ done
 while IFS= read -r -d '' f; do
   link "$f" "$HOME/.local/share/${f#"$ROOT/dotfiles/local/share/"}"
 done < <(find "$ROOT/dotfiles/local/share" -type f -print0)
+# GTK trusts an icon cache over the folder (some apps leave one there), so
+# refresh it, or the icons above aren't found.
+ICONS="$HOME/.local/share/icons/hicolor"
+if [[ -f "$ICONS/icon-theme.cache" ]] && command -v gtk-update-icon-cache >/dev/null; then
+  gtk-update-icon-cache -f -t -q "$ICONS" || warn "Could not refresh the icon cache in $ICONS"
+fi
 
 # NVIDIA-specific Hyprland env (only if drivers step detected NVIDIA).
 if [[ -f "$ROOT/.nvidia-detected" ]]; then

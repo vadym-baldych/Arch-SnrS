@@ -118,8 +118,12 @@ def main():
         lines = [CLEAR_ROW] + [line for _, line in rows]
         r = run(FUZZEL, input="\n".join(lines) + "\n", text=True)
         chosen = r.stdout.strip().split("\t")[0]
-        if r.returncode == DELETE and chosen and chosen != CLEAR_ID:
-            run(["cliphist", "delete"], input=chosen + "\n", text=True)
+        # Enter on a search with no match prints the typed text: ignore it
+        if chosen not in {i for i, _ in rows} | {CLEAR_ID}:
+            chosen = ""
+        if r.returncode == DELETE:
+            if chosen not in ("", CLEAR_ID):
+                run(["cliphist", "delete"], input=chosen + "\n", text=True)
             continue  # back to the list
         if r.returncode == CLEAR or (r.returncode == 0 and chosen == CLEAR_ID):
             if confirm("Clear the whole clipboard history?"):
@@ -129,7 +133,8 @@ def main():
             continue
         if r.returncode == 0 and chosen:
             data = run(["cliphist", "decode", chosen]).stdout
-            subprocess.run(["wl-copy"], input=data)
+            if data:  # never replace the clipboard with nothing
+                subprocess.run(["wl-copy"], input=data)
         return
 
 

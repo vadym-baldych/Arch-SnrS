@@ -22,7 +22,11 @@ SWITCH_DELAY = 1.5  # seconds on the temporary mode
 
 
 def hyprctl(*args):
-    return subprocess.run(["hyprctl", *args], capture_output=True, text=True, timeout=5).stdout
+    try:
+        return subprocess.run(["hyprctl", *args], capture_output=True, text=True,
+                              timeout=5).stdout
+    except (OSError, subprocess.SubprocessError):
+        return ""
 
 
 def saved_rules():
@@ -70,7 +74,7 @@ def main(outputs):
     time.sleep(WAKE_DELAY)
     try:
         monitors = json.loads(hyprctl("monitors", "-j"))
-    except (ValueError, subprocess.SubprocessError, OSError):
+    except ValueError:
         return 1
     saved = saved_rules()
     for mon in monitors:
