@@ -27,9 +27,16 @@ button {
   background-size: 34%;
 }
 
-button:focus, button:hover {
+/* The tile under the pointer is lit. The keyboard-focused one (Lock when
+   the menu opens; Enter and the arrow keys act on it) gets an accent ring, so
+   only one tile is ever filled. */
+button:hover {
   background-color: @accent;
   color: @dark;
+}
+button:focus {
+  border-color: @accent;
+  box-shadow: inset 0 0 0 1px @accent;
   outline-style: none;
 }
 
@@ -40,8 +47,8 @@ button:focus, button:hover {
 #suspend   { background-image: image(url("icons/suspend.svg")); }
 #shutdown  { background-image: image(url("icons/shutdown.svg")); }
 #reboot    { background-image: image(url("icons/reboot.svg")); }
-#lock:focus, #lock:hover { background-image: image(url("icons/lock-focus.svg")); }
-#logout:focus, #logout:hover { background-image: image(url("icons/logout-focus.svg")); }
-#suspend:focus, #suspend:hover { background-image: image(url("icons/suspend-focus.svg")); }
-#shutdown:focus, #shutdown:hover { background-image: image(url("icons/shutdown-focus.svg")); }
-#reboot:focus, #reboot:hover { background-image: image(url("icons/reboot-focus.svg")); }
+#lock:hover { background-image: image(url("icons/lock-focus.svg")); }
+#logout:hover { background-image: image(url("icons/logout-focus.svg")); }
+#suspend:hover { background-image: image(url("icons/suspend-focus.svg")); }
+#shutdown:hover { background-image: image(url("icons/shutdown-focus.svg")); }
+#reboot:hover { background-image: image(url("icons/reboot-focus.svg")); }
