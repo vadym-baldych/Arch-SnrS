@@ -31,7 +31,7 @@ tooltip label { color: @fg; }
 #custom-clock,
 #mpris,
 #custom-language,
-#net,
+#battery,
 #hw,
 #tray,
 #custom-settings,
@@ -44,7 +44,6 @@ tooltip label { color: @fg; }
 
 /* modules inside a grouped island */
 #pulseaudio, #pulseaudio.mic,
-#network, #bluetooth, #battery,
 #cpu, #memory, #temperature, #custom-gpu {
   padding: 0 6px;
   background: transparent;
@@ -93,9 +92,7 @@ tooltip label { color: @fg; }
 #mpris.playing { color: @fg; }
 
 #pulseaudio.muted,
-#pulseaudio.mic.source-muted,
-#network.disconnected,
-#bluetooth.off { color: @dim; }
+#pulseaudio.mic.source-muted { color: @dim; }
 
 #idle_inhibitor.activated { color: @accent; }
 

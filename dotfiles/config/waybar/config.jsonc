@@ -14,7 +14,7 @@
 
   "modules-left": ["custom/logo", "hyprland/workspaces", "group/audio", "idle_inhibitor"],
   "modules-center": ["custom/clock"],
-  "modules-right": ["mpris", "custom/language", "group/net", "group/hw", "tray", "custom/settings", "custom/power"],
+  "modules-right": ["mpris", "custom/language", "battery", "group/hw", "tray", "custom/settings", "custom/power"],
 
   // ---------- left ----------
   "custom/logo": {
@@ -73,30 +73,13 @@
     "return-type": "json",
     "on-click": "hyprctl switchxkblayout all next"
   },
-  "group/net": {
-    "orientation": "horizontal",
-    "modules": ["network", "bluetooth", "battery"]
-  },
-  "network": {
-    "format-wifi": "\uf1eb",
-    "format-ethernet": "󰈀",
-    "format-disconnected": "󰖪",
-    "tooltip-format-wifi": "{essid} ({signalStrength}%)",
-    "tooltip-format-ethernet": "{ifname} {ipaddr}",
-    "on-click": "nm-connection-editor"
-  },
-  "bluetooth": {
-    "format": "\uf293",
-    "format-off": "󰂲",
-    "format-connected": "\uf293 {num_connections}",
-    "tooltip-format-connected": "{device_enumerate}",
-    "tooltip-format-enumerate-connected": "{device_alias}",
-    "on-click": "blueman-manager"
-  },
+  // Network and Bluetooth: their tray icons (nm-applet, Blueman) on the right.
+  // Battery: laptops only; hidden when there is none.
   "battery": {
     "format": "{icon} {capacity}%",
     "format-charging": "󰂄 {capacity}%",
-    "format-icons": ["\uf244", "\uf243", "\uf242", "\uf241", "\uf240"]
+    "format-icons": ["\uf244", "\uf243", "\uf242", "\uf241", "\uf240"],
+    "states": { "warning": 30, "critical": 15 }
   },
   "group/hw": {
     "orientation": "horizontal",
