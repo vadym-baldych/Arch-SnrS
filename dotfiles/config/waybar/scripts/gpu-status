@@ -5,6 +5,15 @@
 INTERVAL=3
 CRITICAL=85
 
+# Whole number from a reading: newer drivers print some with decimals
+# ("45.6"), and some can be "[N/A]". Rounds to nearest; anything else is 0.
+int() {
+  local v="${1//[[:space:]]/}" r
+  [[ $v =~ ^[0-9]+(\.[0-9]+)?$ ]] || { echo 0; return; }
+  LC_ALL=C printf -v r '%.0f' "$v"  # C: "45.6" is a number in any system language
+  echo "$r"
+}
+
 emit() { # load temp name vram_used_mib vram_total_mib
   local class="" used10=$(( $4 * 10 / 1024 )) total=$(( ($5 + 512) / 1024 ))
   (( $2 >= CRITICAL )) && class="critical"
@@ -16,7 +25,7 @@ if command -v nvidia-smi >/dev/null && nvidia-smi -L >/dev/null 2>&1; then
   nvidia-smi --query-gpu=utilization.gpu,temperature.gpu,name,memory.used,memory.total \
     --format=csv,noheader,nounits -i 0 -l "$INTERVAL" |
     while IFS=',' read -r load temp name used total; do
-      emit "${load// /}" "${temp// /}" "${name# }" "${used// /}" "${total// /}"
+      emit "$(int "$load")" "$(int "$temp")" "${name# }" "$(int "$used")" "$(int "$total")"
     done
   exit 0
 fi
