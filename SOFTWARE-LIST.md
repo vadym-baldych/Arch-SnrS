@@ -29,6 +29,8 @@ Sources: official repos (pacman) unless marked **AUR**. Drivers marked *Intel*, 
 - [Open-on-click apps](#open-on-click-apps)
 - [Internet and productivity](#internet-and-productivity)
 - [Chat](#chat)
+- [Email](#email)
+- [Recording and streaming](#recording-and-streaming)
 - [Development](#development)
 - [Game development](#game-development)
 - [Power and memory](#power-and-memory)
@@ -296,6 +298,12 @@ Set as the default for their file types by `scripts/default-apps.sh`.
 | Package | What it is | Source |
 |---|---|---|
 | `thunderbird` | Email, calendar and contacts; opens email links (`mailto:`) | `packages/pacman.txt` |
+
+## Recording and streaming
+
+| Package | What it is | Source |
+|---|---|---|
+| `obs-studio` | OBS Studio: screen recording and live streaming; captures the screen through the Hyprland portal, encodes on the GPU (NVENC) | `packages/pacman.txt` |
 
 ## Development
 

@@ -84,6 +84,9 @@ telegram-desktop
 # --- Email ---
 thunderbird         # email, calendar and contacts
 
+# --- Recording and streaming ---
+obs-studio          # screen recording and streaming (NVENC on NVIDIA)
+
 # --- Languages: English + Ukrainian ---
 hunspell            # spellchecker used by LibreOffice and browsers
 hunspell-en_us      # English dictionary
