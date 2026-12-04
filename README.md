@@ -95,7 +95,7 @@ An update:
 | `SUPER + E` | File manager (Thunar) |
 | `SUPER + I` | Shortcut cheat sheet; press again or Esc to close |
 | `SUPER + ,` | Settings |
-| `SUPER + SHIFT + V` | Clipboard history: pick an entry to copy it again |
+| `SUPER + SHIFT + V` | Clipboard history with image previews: pick an entry to copy it again |
 | `SUPER + SHIFT + T` | Switch color theme (pick from a list) |
 | `SUPER + SHIFT + C` | Color picker: click any pixel to copy its hex code |
 | `SUPER + Space` | Switch keyboard layout: English / Ukrainian (or click EN/UA in the bar) |
@@ -178,7 +178,7 @@ These work on the lock screen too.
 | Where | Keys |
 |---|---|
 | Launcher | Type to search, `↑ ↓` to choose, `Enter` to open, `Esc` to close |
-| Clipboard history | Same as the launcher |
+| Clipboard history | Same as the launcher; `Shift + Delete` removes an entry; **Clear history** at the top (or `Ctrl + Shift + Delete`) empties it |
 | Power menu | `L` lock, `S` sleep, `E` log out, `R` restart, `P` shut down, `Esc` cancel |
 | Lock screen | Type your password, `Enter` |
 | Login screen | Type your password, `Enter`; click the session name to switch session |
@@ -211,7 +211,7 @@ The top bar (Waybar) is a row of "islands". From left to right:
 - **Opening files:** double-click in Thunar opens the right app. Images open in Loupe (arrow keys flip through the folder), video in mpv, music in Audacious, PDF/EPUB in Zathura, Office files in LibreOffice, text in Mousepad, archives in File Roller.
 - **Phones and drives:** Android phones, iPhones, USB drives and Windows shares appear in Thunar's sidebar.
 - **Disks and partitions:** **Disks** (GNOME Disks) formats drives, checks their health and makes or restores disk images. **GParted** creates, deletes, resizes and moves partitions, like Disk Management on Windows; it asks for your password. Both are in the app launcher.
-- **Clipboard:** everything you copy is remembered; `SUPER + SHIFT + V` brings it back.
+- **Clipboard:** everything you copy, text and images, is remembered; `SUPER + SHIFT + V` brings it back. Images show a thumbnail; search until only a few entries are left to see one large.
 - **Notifications** appear top-right and disappear after 5 seconds; critical ones stay until clicked.
 - **Night light / dark style / Wi-Fi / Bluetooth** are switches in Settings.
 - **Wallpaper:** put images in `~/Pictures/Wallpapers`, then pick one in Settings → Wallpaper. The login screen follows automatically.

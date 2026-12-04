@@ -156,7 +156,8 @@ Sources: official repos (pacman) unless marked **AUR**. Drivers marked *Intel*, 
 | `swappy` | Annotates screenshots | `packages/hyprland.txt` |
 | `wl-clipboard` | Copy/paste from the command line | `packages/hyprland.txt` |
 | `libnotify` | `notify-send`: the "Screenshot copied / saved" messages | `packages/hyprland.txt` |
-| `cliphist` | Clipboard history (`SUPER + SHIFT + V`) | `packages/hyprland.txt` |
+| `cliphist` | Clipboard history (`SUPER + SHIFT + V`), shown with image previews | `packages/hyprland.txt` |
+| `ffmpeg` | Makes the image thumbnails in the clipboard history | `packages/hyprland.txt` |
 | `hyprpicker` | Color picker (`SUPER + SHIFT + C`, accent from screen) | `packages/hyprland.txt` |
 
 ## Look and theming

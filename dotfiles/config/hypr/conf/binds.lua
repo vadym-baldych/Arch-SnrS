@@ -61,7 +61,7 @@ bind("settings",    "Apps", "Settings",            mainMod .. " + comma",     ex
 bind("lock",        "Apps", "Lock screen",         mainMod .. " + L",         exec("hyprlock"))
 bind("power",       "Apps", "Power menu",          mainMod .. " + SHIFT + E", exec("~/.config/wlogout/power-menu"))
 bind("clipboard",   "Apps", "Clipboard history",   mainMod .. " + SHIFT + V",
-     exec("cliphist list | fuzzel --dmenu --prompt 'Clipboard ❯ ' --placeholder 'Search history…' | cliphist decode | wl-copy"))
+     exec("~/.config/hypr/scripts/clipboard"))
 bind("theme",       "Apps", "Pick a theme",        mainMod .. " + SHIFT + T", exec("arch-theme pick"))
 bind("colorpicker", "Apps", "Color picker (copies hex)", mainMod .. " + SHIFT + C", exec("hyprpicker --autocopy"))
 bind("layout",      "Apps", "Switch keyboard layout (EN / UA)", mainMod .. " + Space",
