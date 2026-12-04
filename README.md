@@ -211,6 +211,7 @@ The top bar (Waybar) is a row of "islands". From left to right:
 - **Opening files:** double-click in Thunar opens the right app. Images open in Loupe (arrow keys flip through the folder), video in mpv, music in Audacious, PDF/EPUB in Zathura, Office files in LibreOffice, text in Mousepad, archives in File Roller.
 - **Phones and drives:** Android phones, iPhones, USB drives and Windows shares appear in Thunar's sidebar.
 - **Disks and partitions:** **Disks** (GNOME Disks) formats drives, checks their health and makes or restores disk images. **GParted** creates, deletes, resizes and moves partitions, like Disk Management on Windows; it asks for your password. Both are in the app launcher.
+- **Windows (NTFS) drives:** click one in the file manager's sidebar (or in Disks) to mount it at `/run/media/<you>/<label>`, readable and writable by you. It uses the fast `ntfs3` kernel driver with UTF-8 file names, so Ukrainian names show correctly (`/etc/udisks2/mount_options.conf`); internal drives ask for your password. To mount one at boot on a fixed path, see *Games on an NTFS drive* under Gaming.
 - **Clipboard:** everything you copy, text and images, is remembered; `SUPER + SHIFT + V` brings it back. Images show a thumbnail; search until only a few entries are left to see one large.
 - **Notifications** appear top-right and disappear after 5 seconds; critical ones stay until clicked.
 - **Night light / dark style / Wi-Fi / Bluetooth** are switches in Settings.
@@ -327,6 +328,11 @@ sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/ember
 - **Other stores:** **Heroic** (Epic, GOG, Amazon) and **Lutris**.
 - **Adaptive sync** (G-Sync/FreeSync) is on for fullscreen games only. Browsers, video players and chat apps never switch it (or HDR) on, so fullscreen YouTube doesn't blank the screen while the monitor changes mode. Change it per monitor in Settings → Displays, and enable it in your monitor's own menu too. If VRR ever gets stuck on outside a game (the screen flickers or dims), a notification tells you; logging out and back in fixes it.
 - **Memory:** swap is compressed RAM (zram). The biggest RAM users are apps left open in the background: quit Docker Desktop, Discord and Steam's background mode when you game, and keep Chrome's Memory Saver on.
+- **Games on an NTFS drive:** Steam and Heroic can install games there, but mount it at boot on a fixed path so the library is always found. Get its UUID with `lsblk -f`, then add a line to `/etc/fstab` (`nofail` lets the PC boot without it):
+  ```
+  UUID=<uuid>  /mnt/games  ntfs3  uid=1000,gid=1000,iocharset=utf8,prealloc,nofail,x-gvfs-show  0 0
+  ```
+  (`uid`/`gid`: your `id -u` and `id -g`), then `sudo mkdir -p /mnt/games && sudo systemctl daemon-reload && sudo mount /mnt/games` and add `/mnt/games/SteamLibrary` in Steam → Settings → Storage. Proton's per-game Windows folders (`steamapps/compatdata`) don't work well on NTFS: move that folder to your Linux drive and leave a link in its place, e.g. `mv /mnt/games/SteamLibrary/steamapps/compatdata ~/.local/share/Steam/compatdata-ntfs && ln -s ~/.local/share/Steam/compatdata-ntfs /mnt/games/SteamLibrary/steamapps/compatdata` (with Steam closed).
 - **NVIDIA:** RTX 50-series cards need the open kernel modules (`nvidia-open-dkms`), which the `drivers` step installs.
 
 ## What gets installed
@@ -410,6 +416,7 @@ hypridle and hyprlock still use their own `.conf` files.
 
 - **Hyprland config errors:** run `hyprctl configerrors`. Each file in `conf/` loads separately, so a mistake in `theme.lua` only affects the look, not shortcuts or autostart.
 - **Monitor stretched after sleep:** after waking, each HDMI display is briefly switched to another refresh rate and back (`dotfiles/config/hypr/scripts/resume-displays`, run by hypridle), which fixes the stretched picture; the screen blinks once. If a DisplayPort monitor does it too, change the hypridle line to `resume-displays HDMI-A-1 DP-3` (your output names are in Settings → Displays), or run that command by hand.
+- **NTFS drive won't mount, or mounts read-only:** Windows left it marked as in use (Fast Startup or hibernation). In Windows, turn off Fast Startup (Control Panel → Power Options → Choose what the power buttons do) and shut down normally. If Windows isn't available, `sudo ntfsfix -d /dev/<partition>` clears the mark; run `chkdsk` from Windows later if you can.
 - **Screen doesn't turn off when idle:** run the `$dpms_off` command from `dotfiles/config/hypr/hypridle.conf` in a terminal to see Hyprland's error. It uses the Lua dispatcher syntax introduced in Hyprland 0.57.
 - **Blur missing behind the bar or launcher:** check the layer rule at the end of `conf/theme.lua` against `hyprctl configerrors`.
 - **A display setting went wrong:** wait 15 seconds and it reverts. Or delete `~/.config/hypr/monitors.lua`; Hyprland then falls back to automatic settings.

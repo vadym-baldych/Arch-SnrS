@@ -33,6 +33,15 @@ if [[ -f /etc/sysctl.d/99-zram.conf ]]; then
     vm.watermark_scale_factor=10 vm.page-cluster=3 || true
 fi
 
+# Windows (NTFS) drives mounted from the file manager or Disks: use the fast
+# ntfs3 kernel driver (ntfs-3g only as a fallback), owned by you, UTF-8 file
+# names (Cyrillic etc.), with space preallocated as files grow (less
+# fragmentation for big game files).
+log "NTFS mount options"
+sudo install -d /etc/udisks2
+sudo_write_if_changed /etc/udisks2/mount_options.conf \
+  $'# Written by Arch-SnrS (scripts/services.sh).\n[defaults]\nntfs_drivers=ntfs3,ntfs\nntfs:ntfs3_defaults=uid=$UID,gid=$GID,iocharset=utf8,prealloc' || true
+
 # Docker Desktop doesn't start at login (it holds a few GB of RAM for its VM):
 # open it from the launcher when you need it. Done once Docker Desktop has
 # created its settings (first start), so if you turn "Start Docker Desktop
