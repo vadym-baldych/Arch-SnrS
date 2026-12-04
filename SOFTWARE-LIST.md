@@ -260,8 +260,12 @@ English (system language) and Ukrainian. Keyboard: `SUPER + Space` or the EN/UA 
 | `gvfs-afc` | iPhones | `packages/pacman.txt` |
 | `udisks2` | Mounting drives without root | `packages/pacman.txt` |
 | `ntfs-3g` | Windows (NTFS) drives | `packages/pacman.txt` |
+| `ntfsprogs` | Format and resize NTFS partitions (used by GParted) | `packages/pacman.txt` |
 | `exfatprogs` | exFAT drives (SD cards, USB sticks) | `packages/pacman.txt` |
 | `dosfstools` | FAT drives | `packages/pacman.txt` |
+| `gnome-disk-utility` | Disks: format, mount, check health (SMART), benchmark, create and restore disk images | `packages/pacman.txt` |
+| `gparted` | Partition editor, like Windows Disk Management: create, delete, resize, move partitions | `packages/pacman.txt` |
+| `xorg-xhost` | Lets GParted (runs as root) show its window on Wayland | `packages/pacman.txt` |
 
 ## Open-on-click apps
 

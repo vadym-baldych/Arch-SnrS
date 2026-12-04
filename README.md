@@ -210,6 +210,7 @@ The top bar (Waybar) is a row of "islands". From left to right:
 
 - **Opening files:** double-click in Thunar opens the right app. Images open in Loupe (arrow keys flip through the folder), video in mpv, music in Audacious, PDF/EPUB in Zathura, Office files in LibreOffice, text in Mousepad, archives in File Roller.
 - **Phones and drives:** Android phones, iPhones, USB drives and Windows shares appear in Thunar's sidebar.
+- **Disks and partitions:** **Disks** (GNOME Disks) formats drives, checks their health and makes or restores disk images. **GParted** creates, deletes, resizes and moves partitions, like Disk Management on Windows; it asks for your password. Both are in the app launcher.
 - **Clipboard:** everything you copy is remembered; `SUPER + SHIFT + V` brings it back.
 - **Notifications** appear top-right and disappear after 5 seconds; critical ones stay until clicked.
 - **Night light / dark style / Wi-Fi / Bluetooth** are switches in Settings.
