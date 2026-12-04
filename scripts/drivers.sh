@@ -16,7 +16,8 @@ if grep -q 'intel' <<<"$gpus"; then
   pacman_install mesa lib32-mesa vulkan-intel lib32-vulkan-intel intel-media-driver
 fi
 
-if grep -Eq 'amd|ati|radeon' <<<"$gpus"; then
+# -w: whole words, or "ati" would match "corporation" (NVIDIA Corporation).
+if grep -Eqw 'amd|ati|radeon' <<<"$gpus"; then
   log "AMD GPU"
   pacman_install mesa lib32-mesa vulkan-radeon lib32-vulkan-radeon
 fi

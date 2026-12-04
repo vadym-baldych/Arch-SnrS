@@ -1293,7 +1293,7 @@ class SettingsWindow(Adw.ApplicationWindow):
 
             pw_cmd = ["passwd"] if name == me else ["sudo", "passwd", name]
             pw = Gtk.Button(label="Change password", valign=Gtk.Align.CENTER)
-            pw.connect("clicked", lambda _b, c=pw_cmd: self.run(["kitty", "-e", *c]))
+            pw.connect("clicked", lambda _b, c=pw_cmd: self.run(["kitty", "-e", *c], password=True))
             row.add_suffix(pw)
 
             if name != me:
@@ -1338,7 +1338,7 @@ class SettingsWindow(Adw.ApplicationWindow):
 
             def ok():
                 self.toast(f"User {name} created")
-                self.run(["kitty", "-e", "sudo", "passwd", name])
+                self.run(["kitty", "-e", "sudo", "passwd", name], password=True)
                 self.reopen_users()
 
             self.privileged(argv, ok)

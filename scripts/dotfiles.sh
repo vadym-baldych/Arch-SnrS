@@ -29,6 +29,14 @@ done
 while IFS= read -r -d '' f; do
   link "$f" "$HOME/.local/share/${f#"$ROOT/dotfiles/local/share/"}"
 done < <(find "$ROOT/dotfiles/local/share" -type f -print0)
+# Links to files the repo no longer ships (dangling): remove them.
+while IFS= read -r -d '' l; do
+  if [[ ! -e "$l" && "$(readlink "$l")" == "$ROOT/dotfiles/local/share/"* ]]; then
+    rm -f -- "$l"
+  fi
+done < <(for d in "$ROOT"/dotfiles/local/share/*/; do
+           find "$HOME/.local/share/$(basename "$d")" -type l -print0 2>/dev/null
+         done)
 # GTK trusts an icon cache over the folder (some apps leave one there), so
 # refresh it, or the icons above aren't found.
 ICONS="$HOME/.local/share/icons/hicolor"

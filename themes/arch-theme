@@ -378,18 +378,22 @@ def render_panel_icons(p, dest=None):
     if dest:
         home = os.path.join(dest, os.path.relpath(home, "/"))
     colors = {cls: p[key] for cls, key in PANEL_COLORS.items()}
+    sizes = [d for d in sorted(os.listdir(PANEL_ICONS_SRC))
+             if os.path.isdir(os.path.join(PANEL_ICONS_SRC, d, "panel"))]
+    # Redo when the colors change or a Papirus update changed its icons
+    state = {"colors": colors, "source": {
+        d: os.stat(os.path.realpath(os.path.join(PANEL_ICONS_SRC, d, "panel"))).st_mtime_ns
+        for d in sizes}}
     stamp = os.path.join(home, ".arch-snrs-colors")
     try:
-        if json.load(open(stamp)) == colors:
-            return  # same colors as last time
+        if json.load(open(stamp)) == state:
+            return  # nothing changed since last time
     except (OSError, ValueError):
         pass
     style = re.compile(r"(\.ColorScheme-(%s)\s*\{\s*color:\s*)#[0-9a-fA-F]{3,8}"
                        % "|".join(PANEL_COLORS))
-    for size in sorted(os.listdir(PANEL_ICONS_SRC)):
+    for size in sizes:
         src = os.path.join(PANEL_ICONS_SRC, size, "panel")
-        if not os.path.isdir(src):
-            continue
         out = os.path.join(home, size, "panel")
         new, old = out + ".new", out + ".old"
         shutil.rmtree(new, ignore_errors=True)
@@ -414,7 +418,7 @@ def render_panel_icons(p, dest=None):
             os.rename(out, old)
         os.rename(new, out)
         shutil.rmtree(old, ignore_errors=True)
-    write(stamp, json.dumps(colors))
+    write(stamp, json.dumps(state))
 
 
 def run(cmd):

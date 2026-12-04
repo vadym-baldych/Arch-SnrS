@@ -108,22 +108,24 @@ hl.window_rule({
 -- Games keep both.
 hl.window_rule({
     name  = "no-mode-switch-browsers-video",
-    match = { class = "(?i).*(google-chrome|chromium|firefox|librewolf|brave|mpv|vlc|celluloid|discord|telegram|notion|thunderbird|code).*" },
+    match = { class = "(?i)(.*(google-chrome|chromium|firefox|librewolf|brave|mpv|vlc|celluloid|discord|telegram|notion|thunderbird).*|code|code-oss|code-url-handler)" },
     no_vrr      = true,
     no_auto_hdr = true,
 })
 
 -- Settings-type tools open as floating windows.
+-- Class patterns must match the whole class (dev.archsnrs.Settings,
+-- org.pulseaudio.pavucontrol...), not just a part of it.
 hl.window_rule({
     name  = "float-settings-tools",
-    match = { class = "(archsnrs\\.Settings|pavucontrol|blueman|nm-connection-editor|waypaper|nwg-look|qt6ct)" },
+    match = { class = "(dev\\.archsnrs\\.Settings|.*pavucontrol|\\.?blueman-.*|nm-connection-editor|waypaper|nwg-look|qt[56]ct)" },
     float = true,
 })
 
 -- SUPER + I cheat sheet: a floating panel in the middle of the screen.
 hl.window_rule({
     name  = "cheatsheet",
-    match = { class = "archsnrs\\.Cheatsheet" },
+    match = { class = "dev\\.archsnrs\\.Cheatsheet" },
     float  = true,
     center = true,
     pin    = true,
