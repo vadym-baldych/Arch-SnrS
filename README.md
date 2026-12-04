@@ -304,6 +304,8 @@ Running apps reload right away. GTK apps that are already open pick up new color
 
 The terminal, file manager, launcher and Settings app are 85% opaque, and Hyprland blurs what's behind them (frosted glass). The bar, notifications and power menu are blurred too.
 
+Windows open by growing from 94% and fading in (350 ms, with most of the motion in the first ~120 ms and no bounce), and close faster (160 ms). Moving and resizing glide to their new place without overshoot. The launcher and notifications open the same way, a bit more subtly; right-click menus fade in quickly. To change the timing, edit the `hl.animation` lines in `conf/theme.lua` (speed is in tenths of a second).
+
 Layout and effects (gaps, rounding, blur, animations) are shared by all themes and live in `dotfiles/config/hypr/conf/theme.lua`, `waybar/style.css` and `wlogout/style.css` (the launcher's layout is in its template).
 
 **Adding a theme:** copy a file in `themes/palettes/`, rename it and change the colors. `folder` is a [Papirus folder color](https://github.com/PapirusDevelopmentTeam/papirus-folders) and `gtk_accent` a GNOME accent name (blue, teal, green, yellow, orange, red, pink, purple, slate). It shows up in Settings and `arch-theme list` immediately.

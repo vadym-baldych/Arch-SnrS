@@ -46,19 +46,39 @@ hl.config({
     },
 })
 
--- Smooth, calm animations
+-- Smooth, calm animations. Speed is in tenths of a second (3.5 = 350 ms).
+-- Opening: the window grows from 94% and fades in on an ease-out curve, so
+-- most of the motion happens in the first ~120 ms and the rest settles
+-- softly, with no bounce. Closing is quicker than opening and eases in.
+-- Moving/resizing uses a spring that stops without overshoot and picks up
+-- smoothly when interrupted (e.g. tiling while windows still move).
 hl.curve("easeOutQuint", { type = "bezier", points = { {0.23, 1}, {0.32, 1} } })
+hl.curve("easeInQuad",   { type = "bezier", points = { {0.11, 0}, {0.5, 0} } })
 hl.curve("almostLinear", { type = "bezier", points = { {0.5, 0.5}, {0.75, 1} } })
-hl.curve("easy",         { type = "spring", mass = 1, stiffness = 238.1191, damping = 24.21279333 })
+-- damping a bit under 2 * sqrt(stiffness * mass): settles in ~300 ms, no visible overshoot
+hl.curve("glide",        { type = "spring", mass = 1, stiffness = 300, damping = 32 })
 
-hl.animation({ leaf = "global",     enabled = true, speed = 10,  bezier = "default" })
-hl.animation({ leaf = "border",     enabled = true, speed = 5,   bezier = "easeOutQuint" })
-hl.animation({ leaf = "windows",    enabled = true, speed = 4.5, spring = "easy" })
-hl.animation({ leaf = "windowsIn",  enabled = true, speed = 4,   spring = "easy", style = "popin 90%" })
-hl.animation({ leaf = "windowsOut", enabled = true, speed = 1.5, bezier = "almostLinear", style = "popin 90%" })
-hl.animation({ leaf = "fade",       enabled = true, speed = 3,   bezier = "almostLinear" })
-hl.animation({ leaf = "layers",     enabled = true, speed = 3.5, bezier = "easeOutQuint", style = "fade" })
-hl.animation({ leaf = "workspaces", enabled = true, speed = 2,   bezier = "almostLinear", style = "fade" })
+hl.animation({ leaf = "global",       enabled = true, speed = 10,  bezier = "default" })
+hl.animation({ leaf = "border",       enabled = true, speed = 5,   bezier = "easeOutQuint" })
+-- windows
+hl.animation({ leaf = "windowsIn",    enabled = true, speed = 3.5, bezier = "easeOutQuint", style = "popin 94%" })
+hl.animation({ leaf = "fadeIn",       enabled = true, speed = 2.5, bezier = "easeOutQuint" })
+hl.animation({ leaf = "windowsOut",   enabled = true, speed = 1.6, bezier = "easeInQuad",   style = "popin 95%" })
+hl.animation({ leaf = "fadeOut",      enabled = true, speed = 1.6, bezier = "easeInQuad" })
+hl.animation({ leaf = "windowsMove",  enabled = true, speed = 4,   spring = "glide" })
+-- focus change (inactive windows are slightly see-through) and dimming
+hl.animation({ leaf = "fadeSwitch",   enabled = true, speed = 3,   bezier = "easeOutQuint" })
+hl.animation({ leaf = "fadeShadow",   enabled = true, speed = 3,   bezier = "easeOutQuint" })
+hl.animation({ leaf = "fadeDim",      enabled = true, speed = 3,   bezier = "easeOutQuint" })
+-- right-click menus and tooltips: quick, so they never feel laggy
+hl.animation({ leaf = "fadePopupsIn",  enabled = true, speed = 1.5, bezier = "easeOutQuint" })
+hl.animation({ leaf = "fadePopupsOut", enabled = true, speed = 1,   bezier = "easeInQuad" })
+-- launcher, notifications, logout menu: same feel as windows, a bit subtler
+hl.animation({ leaf = "layersIn",      enabled = true, speed = 3,   bezier = "easeOutQuint", style = "popin 96%" })
+hl.animation({ leaf = "fadeLayersIn",  enabled = true, speed = 2.5, bezier = "easeOutQuint" })
+hl.animation({ leaf = "layersOut",     enabled = true, speed = 1.5, bezier = "easeInQuad",   style = "fade" })
+hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 1.5, bezier = "easeInQuad" })
+hl.animation({ leaf = "workspaces",    enabled = true, speed = 2,   bezier = "almostLinear", style = "fade" })
 
 -- Frosted glass behind the bar, launcher (fuzzel's layer is "launcher"), notifications and logout menu.
 -- (Lua key names follow the hyprlang ones; verify with `hyprctl configerrors`.)
