@@ -58,8 +58,7 @@ gparted             # partition editor (resize, move, create partitions)
 xorg-xhost          # lets GParted (runs as root) open its window on Wayland
 
 # --- Apps ---
-firefox
-librewolf           # privacy-focused Firefox fork
+librewolf           # privacy-focused Firefox fork (second browser next to Chrome)
 thunar
 thunar-archive-plugin
 thunar-volman

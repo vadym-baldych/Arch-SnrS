@@ -216,7 +216,7 @@ The top bar (Waybar) is a row of "islands". From left to right:
 - **Night light / dark style / Wi-Fi / Bluetooth** are switches in Settings.
 - **Wallpaper:** put images in `~/Pictures/Wallpapers`, then pick one in Settings → Wallpaper. The login screen follows automatically.
 - **Languages:** the system is in English, and you can type in English or Ukrainian: `SUPER + Space` or a click on EN/UA in the bar switches the layout. Both locales are installed, with spellchecking in LibreOffice and the browsers, and LibreOffice's Ukrainian language pack.
-- **Default browser:** Chrome. Pick another in Settings → Default browser; updates keep your choice.
+- **Default browser:** Chrome (LibreWolf is installed too). Pick another in Settings → Default browser; updates keep your choice.
 - **Email:** Thunderbird; email links open in it. Add your account on first start (Gmail and Outlook sign in through their own login page).
 - **Recording and streaming:** OBS Studio. Add a **Screen Capture (PipeWire)** source and pick a screen or window in the dialog; for GPU encoding choose an **NVENC** encoder in Settings → Output.
 - **Docker Desktop:** in the launcher; it doesn't start at login (turn that on in its Settings → General if you want). It runs Docker in a small VM (your user is in the `kvm` group; log out and in once after installing). Signing in to Docker Hub inside it needs `pass` set up: `gpg --generate-key`, then `pass init <your key id>`. Lower its memory limit in Docker Desktop → Settings → Resources if you need RAM for games, and quit it when you're not using it.
