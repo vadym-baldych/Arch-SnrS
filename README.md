@@ -406,6 +406,7 @@ hypridle and hyprlock still use their own `.conf` files.
 ## Troubleshooting
 
 - **Hyprland config errors:** run `hyprctl configerrors`. Each file in `conf/` loads separately, so a mistake in `theme.lua` only affects the look, not shortcuts or autostart.
+- **Monitor stretched after sleep:** after waking, each HDMI display is briefly switched to another refresh rate and back (`dotfiles/config/hypr/scripts/resume-displays`, run by hypridle), which fixes the stretched picture; the screen blinks once. If a DisplayPort monitor does it too, change the hypridle line to `resume-displays HDMI-A-1 DP-3` (your output names are in Settings → Displays), or run that command by hand.
 - **Screen doesn't turn off when idle:** run the `$dpms_off` command from `dotfiles/config/hypr/hypridle.conf` in a terminal to see Hyprland's error. It uses the Lua dispatcher syntax introduced in Hyprland 0.57.
 - **Blur missing behind the bar or launcher:** check the layer rule at the end of `conf/theme.lua` against `hyprctl configerrors`.
 - **A display setting went wrong:** wait 15 seconds and it reverts. Or delete `~/.config/hypr/monitors.lua`; Hyprland then falls back to automatic settings.
