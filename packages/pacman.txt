@@ -109,6 +109,8 @@ go
 docker              # containers (starts on first use: docker.socket)
 docker-compose      # `docker compose`
 docker-buildx       # `docker buildx`, the build backend docker build uses
+bubblewrap          # sandbox for AI agents' commands (Claude Code's /sandbox, VS Code agents)
+socat               # carries a sandboxed command's allowed network traffic (with bubblewrap)
 
 # --- Game development ---
 godot               # 2D/3D game engine and editor

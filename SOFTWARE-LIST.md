@@ -329,6 +329,8 @@ Set as the default for their file types by `scripts/default-apps.sh`.
 | `docker` | Containers; the engine starts on first use (`docker.socket`), and you're in the `docker` group (no sudo needed); published ports listen on this PC only (`"ip": "127.0.0.1"` in `/etc/docker/daemon.json`) | `packages/pacman.txt` |
 | `docker-compose` | `docker compose`: multi-container apps from a compose file | `packages/pacman.txt` |
 | `docker-buildx` | `docker buildx`: the build backend `docker build` uses | `packages/pacman.txt` |
+| `bubblewrap` | Sandbox (`bwrap`) that AI coding agents run their commands in: writes only in the project, network only to allowed sites (Claude Code's `/sandbox`, VS Code's agent sandbox); unused until you turn one on | `packages/pacman.txt` |
+| `socat` | Relays a sandboxed command's allowed network traffic to the agent's filtering proxy (needed with `bubblewrap`) | `packages/pacman.txt` |
 
 ## Game development
 
