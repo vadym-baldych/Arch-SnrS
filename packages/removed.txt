@@ -3,17 +3,10 @@
 # unless another package needs them or they're back in another list.
 #
 # When you drop a package from a list, move it here instead of just deleting it.
+#
+# Kept here: packages archinstall can install (its Hyprland and Sway profiles)
+# that this repo replaces.
 
-hyprpaper   # replaced by awww + waypaper (Settings > Wallpaper)
-swaybg      # replaced by awww: swaybg restarted on every change, so the wallpaper flickered
-imv         # replaced by loupe for images
-obsidian    # replaced by Notion (notion-app-electron)
-wofi        # replaced by fuzzel (wofi launched stale entries, drew overlapping rows)
-neovim      # replaced by nano as the terminal text editor
-firefox     # LibreWolf (Firefox-based) covers it; Chrome stays the default browser
-strata-app  # replaced by Strata's official AppImage (scripts/strata.sh), which updates itself
-notion-app-electron # replaced by Notion as a Chrome app window (Notion has no Linux app)
-docker-desktop      # replaced by docker + docker-compose (official repos, no VM)
-wlogout             # replaced by a fuzzel power menu (hypr/scripts/power-menu)
-hermes-agent        # replaced by Hermes's official installer (scripts/hermes.sh)
-hermes-agent-desktop  # replaced by Hermes's official installer (scripts/hermes.sh)
+dunst       # archinstall's Hyprland profile; mako shows notifications (both would compete for them)
+swaybg      # archinstall's Sway profile; replaced by awww (swaybg flickered on every change)
+wofi        # archinstall's Hyprland profile; replaced by fuzzel

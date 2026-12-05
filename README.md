@@ -68,7 +68,7 @@ When this repo changes, apply it to the PC with:
 An update:
 
 1. Pulls the latest repo (`git fetch` + reset to `origin/main`).
-2. Reruns every step with the new scripts: installs new packages, removes dropped ones, and reapplies configs, the theme and the login screen. Leftovers of older versions go too: links to configs the repo no longer ships (an app's own settings in them are kept), and the data of removed apps once they're uninstalled: Firefox's profiles in `~/.mozilla` (bookmarks, passwords, history). Export anything you want to keep first.
+2. Reruns every step with the new scripts: installs new packages, removes dropped ones, and reapplies configs, the theme and the login screen. Links to configs the repo no longer ships go too (an app's own settings in them are kept).
 3. Reloads the running desktop (Hyprland, Waybar, notifications, kitty), so there's no need to log out.
 
 | Reset to the repo version | Kept as you set it |
@@ -79,10 +79,6 @@ An update:
 | System tweaks (pacman.conf, zram, firewall, services) | Users, power mode, dark/light choice, btop options |
 
 > **Local edits to repo files are discarded without a backup.** Files in `~/.config/...` that this repo manages are symlinks into it, so editing them (including through Settings → Keyboard and **Edit the config file** on the shortcuts page) edits the repo. Shortcuts you change in Settings → Keyboard shortcuts are saved separately and kept. Commit and push a change to keep it.
-
-### Moving from Docker Desktop
-
-Docker Desktop was replaced by plain Docker from the official repos (`docker`, `docker compose`); the update uninstalls Docker Desktop. Images and containers from Docker Desktop lived in its VM (`~/.docker/desktop`) and aren't used by plain Docker. Pull or rebuild what you need, then free the space with `rm -rf ~/.docker/desktop`.
 
 **Removing a package:** move it from its list to `packages/removed.txt`. Every run uninstalls listed packages that are still installed. It skips any that are back in another list or that something else depends on, and pacman asks before removing.
 
@@ -385,7 +381,7 @@ Drivers and audio/Bluetooth packages are chosen in `scripts/drivers.sh` and `scr
 | `theme` | Installs `arch-theme` and applies your color theme; GTK theme, icons, fonts, login screen + wallpaper sync |
 | `default-apps` | Sets which app opens each file type |
 | `services` | NetworkManager, SDDM, Tailscale, firewall (ufw: deny incoming except Tailscale), zram, SSD trim, package cache cleanup, power profiles, Docker (on first use) |
-| `removals` | Uninstalls packages listed in `packages/removed.txt`, then deletes Firefox's data and wlogout's config once they're uninstalled |
+| `removals` | Uninstalls packages listed in `packages/removed.txt` (ones archinstall can install that this setup replaces) |
 | `reload` | Reloads Hyprland, Waybar, mako and kitty when run inside the desktop |
 
 ## Repository layout

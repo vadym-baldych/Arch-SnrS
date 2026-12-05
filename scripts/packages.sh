@@ -1,14 +1,6 @@
 #!/usr/bin/env bash
 # Install package lists from packages/.
 
-# Docker Desktop (AUR, used before) conflicts with docker-compose from the
-# list below, so it goes first. Its data in ~/.docker/desktop (its VM's images
-# and containers) is left for you to delete.
-if pacman -Qq docker-desktop &>/dev/null; then
-  log "Replacing Docker Desktop with docker + docker-compose (official repos)"
-  sudo pacman -Rns --noconfirm docker-desktop
-fi
-
 log "Installing official repo packages"
 mapfile -t pkgs < <(read_list "$ROOT/packages/pacman.txt")
 pacman_install "${pkgs[@]}"
@@ -39,13 +31,6 @@ fi
 if command -v rustup >/dev/null && ! rustup default &>/dev/null; then
   log "Rust: installing the stable toolchain as the default"
   rustup default stable || warn "Could not set up Rust (rustup default stable); AUR packages built with Rust will fail"
-fi
-
-# Microsoft's VS Code (AUR) conflicts with the open-source build (`code`),
-# which this repo installed for a short while: swap it back.
-if pacman -Qq code &>/dev/null && ! pacman -Qq visual-studio-code-bin &>/dev/null; then
-  log "Replacing the open-source VS Code build (code) with Microsoft's"
-  sudo pacman -Rdd --noconfirm code
 fi
 
 log "Installing AUR packages"

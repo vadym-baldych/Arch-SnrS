@@ -110,9 +110,3 @@ else
     strata_install_terminal || warn "Strata: the terminal app couldn't be installed; run ./install.sh strata to try again"
   fi
 fi
-
-# The link to the old AUR package's terminal app (/usr/lib/Strata) goes: it
-# would shadow the one in ~/.local/bin.
-if [[ "$(readlink /usr/local/bin/strata 2>/dev/null)" == /usr/lib/Strata/control/bin/strata ]]; then
-  sudo rm -f /usr/local/bin/strata || warn "Couldn't remove the old /usr/local/bin/strata link"
-fi

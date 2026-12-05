@@ -80,8 +80,6 @@ elif [[ $docker_conf_rc -eq 0 ]]; then
     sudo systemctl restart docker.service || warn "Restart Docker to apply /etc/docker/daemon.json"
   fi
 fi
-# Left by the Docker Desktop setup this repo used before.
-rm -f "${XDG_STATE_HOME:-$HOME/.local/state}/arch-snrs/docker-autostart-off"
 
 log "Adding user to common groups"
 sudo usermod -aG video,input,audio "$USER" || true

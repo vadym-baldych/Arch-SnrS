@@ -388,22 +388,12 @@ Not packages: apps the installer gets from their makers' own installers and rele
 
 ## Removed
 
-Uninstalled on every run if still present (see `packages/removed.txt`).
+Packages archinstall can install that this setup replaces; uninstalled on every run if present (see `packages/removed.txt`).
 
 | Package | Why | Source |
 |---|---|---|
-| `hyprpaper` | Replaced by `awww` + `waypaper` | `packages/removed.txt` |
-| `swaybg` | Replaced by `awww`: swaybg restarted on every wallpaper change, so the screen flickered | `packages/removed.txt` |
-| `imv` | Replaced by `loupe` for images | `packages/removed.txt` |
-| `obsidian` | Replaced by Notion | `packages/removed.txt` |
-| `wofi` | Replaced by `fuzzel`: wofi could launch the previously highlighted app and drew overlapping rows | `packages/removed.txt` |
-| `neovim` | Replaced by `nano` as the terminal text editor | `packages/removed.txt` |
-| `firefox` | LibreWolf (Firefox-based) covers it | `packages/removed.txt` |
-| `strata-app` | Replaced by Strata's official AppImage (see [Official downloads](#official-downloads)): the AUR package was built from source and couldn't update itself | `packages/removed.txt` |
-| `notion-app-electron` | Replaced by Notion as a Chrome app window (Notion has no Linux app; this was a community repackage) | `packages/removed.txt` |
-| `docker-desktop` | Replaced by `docker` + `docker-compose` (official repos, no VM). Its data in `~/.docker/desktop` is left for you to delete | `packages/removed.txt`, `scripts/packages.sh` |
-| `wlogout` | Replaced by a power menu in the launcher (`hypr/scripts/power-menu`); wlogout was no longer updated | `packages/removed.txt` |
-| `hermes-agent` | Replaced by Nous Research's own installer (see [Official downloads](#official-downloads)) | `packages/removed.txt` |
-| `hermes-agent-desktop` | Replaced by Nous Research's own installer (see [Official downloads](#official-downloads)) | `packages/removed.txt` |
-| `pulseaudio` | Replaced by PipeWire | `scripts/audio-bluetooth.sh` |
-| `pulseaudio-bluetooth` | Replaced by PipeWire | `scripts/audio-bluetooth.sh` |
+| `dunst` | From archinstall's Hyprland profile. `mako` shows notifications here; with both installed they'd compete for them | `packages/removed.txt` |
+| `swaybg` | From archinstall's Sway profile. Replaced by `awww`: swaybg restarted on every wallpaper change, so the screen flickered | `packages/removed.txt` |
+| `wofi` | From archinstall's Hyprland profile. Replaced by `fuzzel`: wofi could launch the previously highlighted app and drew overlapping rows | `packages/removed.txt` |
+| `pulseaudio` | archinstall's PulseAudio audio choice. Replaced by PipeWire | `scripts/audio-bluetooth.sh` |
+| `pulseaudio-bluetooth` | archinstall's PulseAudio audio choice. Replaced by PipeWire | `scripts/audio-bluetooth.sh` |

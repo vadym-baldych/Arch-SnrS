@@ -29,20 +29,4 @@ swww_transition_type = fade
 swww_transition_duration = 0.8
 swww_transition_fps = 120
 EOF
-elif grep -Eq '^backend[[:space:]]*=[[:space:]]*swaybg[[:space:]]*$' "$WAYPAPER_CONF"; then
-  # Older installs used swaybg, which restarts on every change (flicker).
-  python3 - "$WAYPAPER_CONF" <<'EOF'
-import configparser, sys
-path = sys.argv[1]
-c = configparser.ConfigParser()
-c.read(path, "utf-8")
-s = c["Settings"]
-s["backend"] = "awww"
-s["swww_transition_type"] = "fade"
-s["swww_transition_duration"] = "0.8"
-s["swww_transition_fps"] = "120"
-with open(path, "w") as f:
-    c.write(f)
-EOF
-  log "Wallpaper: switched waypaper from swaybg to awww"
 fi
