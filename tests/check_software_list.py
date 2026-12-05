@@ -51,12 +51,28 @@ def script_packages(pattern):
     return names
 
 
+def package_rows(text):
+    """Names in the first column of tables headed `| Package |`. Other tables
+    (`| App |`: apps from their makers' downloads; `| Tool |`) aren't packages."""
+    names, in_packages = set(), False
+    row = re.compile(r"^\| `([^`]+)` \|")
+    for line in text.splitlines():
+        if not line.startswith("|"):
+            in_packages = False  # a table ends at the first non-table line
+        elif line.startswith("| Package |"):
+            in_packages = True
+        elif in_packages:
+            m = row.match(line)
+            if m:
+                names.add(m.group(1))
+    return names
+
+
 def documented():
     text = open(os.path.join(ROOT, "SOFTWARE-LIST.md")).read()
     installed_part, _, rest = text.partition("## Built into this repo")
     removed_part = rest.partition("## Removed")[2]
-    row = re.compile(r"^\| `([^`]+)` \|", re.M)
-    return set(row.findall(installed_part)), set(row.findall(removed_part))
+    return package_rows(installed_part), package_rows(removed_part)
 
 
 def main():

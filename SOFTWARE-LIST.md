@@ -32,11 +32,11 @@ Sources: official repos (pacman) unless marked **AUR**. Drivers marked *Intel*, 
 - [Email](#email)
 - [Recording and streaming](#recording-and-streaming)
 - [Development](#development)
+- [AI](#ai)
 - [Game development](#game-development)
 - [Power and memory](#power-and-memory)
 - [Gaming](#gaming)
 - [Built into this repo](#built-into-this-repo)
-- [Official downloads](#official-downloads)
 - [Removed](#removed)
 
 ## Base system and package management
@@ -318,7 +318,6 @@ Set as the default for their file types by `scripts/default-apps.sh`.
 |---|---|---|
 | `visual-studio-code-bin` | VS Code, Microsoft's build with its extension marketplace (**AUR**; Microsoft's official release repackaged) | `packages/aur.txt` |
 | `gitkraken` | Git GUI: history graph, branches, merges (**AUR**; free for public repos, paid plan for private ones) | `packages/aur.txt` |
-| `claude-code` | Claude Code: Anthropic's AI coding agent in the terminal (`claude`) (**AUR**; Anthropic's official build, updated with the system instead of by itself) | `packages/aur.txt` |
 | `cmake` | C/C++ build system | `packages/pacman.txt` |
 | `python` | Python | `packages/pacman.txt` |
 | `python-pip` | Python package installer | `packages/pacman.txt` |
@@ -329,8 +328,24 @@ Set as the default for their file types by `scripts/default-apps.sh`.
 | `docker` | Containers; the engine starts on first use (`docker.socket`), and you're in the `docker` group (no sudo needed); published ports listen on this PC only (`"ip": "127.0.0.1"` in `/etc/docker/daemon.json`) | `packages/pacman.txt` |
 | `docker-compose` | `docker compose`: multi-container apps from a compose file | `packages/pacman.txt` |
 | `docker-buildx` | `docker buildx`: the build backend `docker build` uses | `packages/pacman.txt` |
+
+## AI
+
+AI assistants and agents, and what they need.
+
+| Package | What it is | Source |
+|---|---|---|
+| `claude-code` | Claude Code: Anthropic's AI coding agent in the terminal (`claude`) (**AUR**; Anthropic's official build, updated with the system instead of by itself) | `packages/aur.txt` |
 | `bubblewrap` | Sandbox (`bwrap`) that AI coding agents run their commands in: writes only in the project, network only to allowed sites (Claude Code's `/sandbox`, VS Code's agent sandbox); unused until you turn one on | `packages/pacman.txt` |
 | `socat` | Relays a sandboxed command's allowed network traffic to the agent's filtering proxy (needed with `bubblewrap`) | `packages/pacman.txt` |
+
+Not packages: these come from their makers' own installers and releases, because a package couldn't update them the way the app does. Strata and Hermes Agent's first install are pinned to one release and checked against SHA-256 sums written in `scripts/strata.sh` and `scripts/hermes.sh`.
+
+| App | What it is | Source |
+|---|---|---|
+| Strata | Runs large AI models (LLMs) locally on your graphics card and RAM: chat app plus a local OpenAI/Anthropic-compatible API for coding tools; downloads the engine for your GPU on first start. The official AppImage in `~/.local/share/strata/desktop`, updated by the app itself (Settings → About) | `scripts/strata.sh` |
+| `strata` | Strata's terminal app (`strata launch`, `strata update`), from Strata's own installer into `~/.local/share/strata/terminal`, linked in `~/.local/bin` | `scripts/strata.sh` |
+| `hermes` | Hermes Agent: Nous Research's AI agent with tools, web browsing and automation, plus its desktop app (chat, voice, files, settings). Nous Research's own installer, into `~/.hermes`, linked in `~/.local/bin`; `hermes update` keeps both current, `hermes setup` adds API keys. Installed without its own browser and computer-use driver (`hermes pm install chromium` / `cua-driver` adds them) | `scripts/hermes.sh` |
 
 ## Game development
 
@@ -379,16 +394,6 @@ Not packages: tools from this repo that the installer puts on the PC.
 | GRUB theme | Boot menu in the desktop's theme colors (GRUB only); `arch-snrs-grub-sync` copies it to `/boot` | `themes/templates/grub-theme.txt`, `themes/grub/` |
 | `arch-snrs-thunderbird-sync` | Points Thunderbird's root-owned policy file at the theme `arch-theme` renders (run by a root path unit) | `themes/thunderbird/` |
 | `install.sh`, `update.sh` | Installer and updater | repo root |
-
-## Official downloads
-
-Not packages: apps the installer gets from their makers' own installers and releases, because a package couldn't update them the way the app does. Strata and Hermes Agent's first install are pinned to one release and checked against SHA-256 sums written in `scripts/strata.sh` and `scripts/hermes.sh`.
-
-| App | What it is | Where |
-|---|---|---|
-| Strata | Runs large AI models (LLMs) locally on your graphics card and RAM: chat app plus a local OpenAI/Anthropic-compatible API for coding tools; downloads the engine for your GPU on first start. The official AppImage in `~/.local/share/strata/desktop`, updated by the app itself (Settings → About) | `scripts/strata.sh` |
-| `strata` | Strata's terminal app (`strata launch`, `strata update`), from Strata's own installer into `~/.local/share/strata/terminal`, linked in `~/.local/bin` | `scripts/strata.sh` |
-| `hermes` | Hermes Agent: Nous Research's AI agent with tools, web browsing and automation, plus its desktop app (chat, voice, files, settings). Nous Research's own installer, into `~/.hermes`, linked in `~/.local/bin`; `hermes update` keeps both current, `hermes setup` adds API keys. Installed without its own browser and computer-use driver (`hermes pm install chromium` / `cua-driver` adds them) | `scripts/hermes.sh` |
 
 ## Removed
 
