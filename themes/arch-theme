@@ -17,6 +17,7 @@ Options: --dest DIR renders into DIR instead of the real locations (testing),
 Palettes live in themes/palettes/*.json, templates in themes/templates/.
 Your choice is stored in ~/.local/state/arch-snrs/theme.json and kept on updates.
 """
+import base64
 import json
 import os
 import re
@@ -59,6 +60,30 @@ PANEL_ICONS_DIR = "~/.local/share/icons/Papirus-Dark"
 # fastfetch logo in kitty (the `ff` command): templates/fastfetch-logo.svg in
 # the palette's colors, turned into a PNG (kitty shows PNG images).
 FASTFETCH_LOGO = "~/.local/state/arch-snrs/fastfetch-logo.png"
+# ...and the same picture as kitty "Unicode placeholder" text, which `ff` prints
+# as a text logo (fastfetch --logo-type file-raw). A picture placed on top of
+# the screen stays put when kitty rewraps the text (resizing the window), and
+# ends up over the prompt; placeholder characters are text, so the picture
+# moves with it. Two files: `ff` sends the picture to kitty first (.kitty-image:
+# graphics escape codes, which fastfetch would count as text width), then
+# fastfetch prints the placeholder lines (.kitty). Size in cells: keep in step
+# with --logo-width/-height in dotfiles/home/.zshrc.
+FASTFETCH_LOGO_KITTY = "~/.local/state/arch-snrs/fastfetch-logo.kitty"
+FASTFETCH_LOGO_KITTY_IMAGE = "~/.local/state/arch-snrs/fastfetch-logo.kitty-image"
+FASTFETCH_LOGO_CELLS = (34, 17)
+# Image id the placeholders point to (sent as their 24-bit text color). Fixed,
+# so every `ff` replaces the one picture rather than piling up new ones.
+FASTFETCH_LOGO_ID = 0x415352
+# The first marks of kitty's table of row/column diacritics
+# (gen/rowcolumn-diacritics.txt in kitty's source): the Nth one means row or
+# column N.
+KITTY_DIACRITICS = [
+    0x0305, 0x030D, 0x030E, 0x0310, 0x0312, 0x033D, 0x033E, 0x033F, 0x0346,
+    0x034A, 0x034B, 0x034C, 0x0350, 0x0351, 0x0352, 0x0357, 0x035B, 0x0363,
+    0x0364, 0x0365, 0x0366, 0x0367, 0x0368, 0x0369, 0x036A, 0x036B, 0x036C,
+    0x036D, 0x036E, 0x036F, 0x0483, 0x0484, 0x0485, 0x0486, 0x0487, 0x0592,
+    0x0593, 0x0594, 0x0595, 0x0597,
+]
 # Power menu icons: templates/power/*.svg in the accent color. The menu
 # (hypr/scripts/power-menu) gives fuzzel their paths.
 POWER_ICONS = "~/.local/state/arch-snrs/power-icons"
@@ -379,8 +404,43 @@ def render_gitkraken(p, dest=None):
             write(path, json.dumps(data, indent=2))
 
 
+def kitty_image(png, cols, rows, image_id):
+    """Graphics escape codes that send `png` to kitty as image `image_id`, shown
+    wherever placeholder text for it is printed (U=1: no picture of its own),
+    fit into cols x rows cells. q=2: kitty doesn't answer into the shell."""
+    data = base64.standard_b64encode(png).decode("ascii")
+    chunks = [data[i:i + 4096] for i in range(0, len(data), 4096)] or [""]
+    out = []
+    for n, chunk in enumerate(chunks):
+        more = 1 if n < len(chunks) - 1 else 0
+        if n == 0:
+            keys = f"a=T,f=100,t=d,U=1,i={image_id},c={cols},r={rows},q=2,m={more}"
+        else:
+            keys = f"q=2,m={more}"
+        out.append(f"\x1b_G{keys};{chunk}\x1b\\")
+    return "".join(out)
+
+
+def kitty_placeholders(cols, rows, image_id):
+    """cols x rows of placeholder text for image `image_id`, one line per row:
+    each cell is U+10EEEE with marks for its row and column, and the text color
+    names the image (each line sets it again: fastfetch resets colors per
+    line)."""
+    if cols > len(KITTY_DIACRITICS) or rows > len(KITTY_DIACRITICS):
+        raise ValueError("logo larger than the diacritics table")
+    color = "\x1b[38;2;{};{};{}m".format(
+        (image_id >> 16) & 0xFF, (image_id >> 8) & 0xFF, image_id & 0xFF)
+    lines = []
+    for r in range(rows):
+        cells = "".join("\U0010EEEE" + chr(KITTY_DIACRITICS[r]) + chr(KITTY_DIACRITICS[c])
+                        for c in range(cols))
+        lines.append(color + cells + "\x1b[39m")
+    return "\n".join(lines)
+
+
 def render_fastfetch_logo(p, dest=None):
-    """Render the fastfetch logo picture (SVG -> PNG with rsvg-convert)."""
+    """Render the fastfetch logo picture (SVG -> PNG with rsvg-convert), and
+    the placeholder text `ff` prints in kitty."""
     png_path = os.path.expanduser(FASTFETCH_LOGO)
     if dest:
         png_path = os.path.join(dest, os.path.relpath(png_path, "/"))
@@ -395,22 +455,37 @@ def render_fastfetch_logo(p, dest=None):
             unchanged = fh.read() == svg and os.path.exists(png_path)
     except OSError:
         unchanged = False
-    if unchanged:
-        return
-    os.makedirs(os.path.dirname(png_path), exist_ok=True)
-    tmp = png_path + ".arch-theme.tmp"
-    try:
-        subprocess.run([rsvg, "-w", "600", "-h", "600", "-f", "png", "-o", tmp],
-                       input=svg.encode(), check=True, timeout=30,
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        os.replace(tmp, png_path)
-        write(svg_path, svg)  # only once the picture matches it
-    except (OSError, subprocess.SubprocessError):
-        print("arch-theme: could not render the fastfetch logo", file=sys.stderr)
+    if not unchanged:
+        os.makedirs(os.path.dirname(png_path), exist_ok=True)
+        tmp = png_path + ".arch-theme.tmp"
         try:
-            os.remove(tmp)
-        except OSError:
-            pass
+            subprocess.run([rsvg, "-w", "600", "-h", "600", "-f", "png", "-o", tmp],
+                           input=svg.encode(), check=True, timeout=30,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            os.replace(tmp, png_path)
+            write(svg_path, svg)  # only once the picture matches it
+        except (OSError, subprocess.SubprocessError):
+            print("arch-theme: could not render the fastfetch logo", file=sys.stderr)
+            try:
+                os.remove(tmp)
+            except OSError:
+                pass
+            return
+    # For kitty: whenever the picture is newer (or the files are missing, as on
+    # installs from before they existed).
+    paths = [os.path.expanduser(FASTFETCH_LOGO_KITTY_IMAGE), os.path.expanduser(FASTFETCH_LOGO_KITTY)]
+    if dest:
+        paths = [os.path.join(dest, os.path.relpath(x, "/")) for x in paths]
+    image_path, text_path = paths
+    try:
+        if all(os.path.exists(x) and os.path.getmtime(x) >= os.path.getmtime(png_path) for x in paths):
+            return
+        with open(png_path, "rb") as fh:
+            png = fh.read()
+        write(image_path, kitty_image(png, *FASTFETCH_LOGO_CELLS, FASTFETCH_LOGO_ID))
+        write(text_path, kitty_placeholders(*FASTFETCH_LOGO_CELLS, FASTFETCH_LOGO_ID))
+    except OSError:
+        print("arch-theme: could not write the fastfetch logo for kitty", file=sys.stderr)
 
 
 def render_power_icons(p, dest=None):

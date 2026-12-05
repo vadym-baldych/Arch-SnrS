@@ -17,10 +17,15 @@ alias update='paru -Syu'
 
 # System info. In kitty the logo is a picture in the theme colors (drawn by
 # arch-theme); other terminals and the TTY get the text logo from the config.
+# The picture is sent to kitty first (.kitty-image), then printed as kitty
+# placeholder text (.kitty), not placed over the screen: that way it moves with
+# the text when kitty rewraps it (resizing the window) instead of ending up on
+# top of the prompt. 34x17 cells: FASTFETCH_LOGO_CELLS in themes/arch-theme.
 ff() {
-  local logo=~/.local/state/arch-snrs/fastfetch-logo.png
-  if [[ -n $KITTY_WINDOW_ID && -f $logo ]]; then
-    fastfetch --logo-type kitty-direct --logo "$logo" --logo-width 34 --logo-height 17 \
+  local logo=~/.local/state/arch-snrs/fastfetch-logo.kitty
+  if [[ -n $KITTY_WINDOW_ID && -f $logo && -f $logo-image ]]; then
+    print -rn -- "$(<$logo-image)"
+    fastfetch --logo-type file-raw --logo "$logo" --logo-width 34 --logo-height 17 \
       --logo-padding-left 2 --logo-padding-right 3 "$@"
   else
     fastfetch "$@"

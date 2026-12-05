@@ -304,7 +304,7 @@ Running apps reload right away. GTK apps that are already open pick up new color
 | GitKraken | `gitkraken.jsonc` → `~/.gitkraken/themes/arch-snrs.jsonc`, selected in each GitKraken profile |
 | Tray icons | Papirus's panel icons recolored into `~/.local/share/icons/Papirus-Dark/*/panel` (GTK uses them before the system copy) |
 | Folder icons | the palette's `folder` color: links in `~/.local/share/icons/Papirus-Dark/*/places` to Papirus's colored folders (and their aliases, e.g. Public and Videos), like `papirus-folders` does system-wide (no password needed). Reopen file manager windows to see the new color |
-| `ff` logo | `fastfetch-logo.svg` → `~/.local/state/arch-snrs/fastfetch-logo.png` (shown in kitty) |
+| `ff` logo | `fastfetch-logo.svg` → `~/.local/state/arch-snrs/fastfetch-logo.png`, and `fastfetch-logo.kitty` / `.kitty-image` next to it: the picture for kitty and placeholder text that shows it, which `ff` prints so the logo moves with the text when the window is resized |
 | Godot editor | "Custom" color preset (base and accent) in `~/.config/godot/editor_settings-*.tres` |
 
 The terminal, file manager, launcher and Settings app are 85% opaque, and Hyprland blurs what's behind them (frosted glass). The bar, notifications and power menu are blurred too.
@@ -392,7 +392,7 @@ dotfiles/local/share/      files linked one by one into ~/.local/share (tray ico
 themes/                    color themes: palettes, templates, arch-theme
 dotfiles/optional/         files enabled per machine (NVIDIA env)
 settings/                  Settings app + display layout logic and tests
-tests/                     repo checks (SOFTWARE-LIST.md in sync with the package lists; network/Bluetooth tray icons start once, side by side; Docker gets the GPU on NVIDIA PCs only)
+tests/                     repo checks (SOFTWARE-LIST.md in sync with the package lists; network/Bluetooth tray icons start once, side by side; Docker gets the GPU on NVIDIA PCs only; the kitty logo of `ff` moves with the text on resize)
 sddm/                      login screen theme and wallpaper sync
 boot/                      GRUB menu order and rebuild (script, helper, pacman hook)
 ```
