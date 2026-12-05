@@ -91,13 +91,29 @@ ember-login-wallpaper || warn "Login wallpaper not synced yet; it will be when y
 # Login screen colors follow the desktop theme: arch-theme writes this file.
 sudo touch "$SDDM_THEME/theme.conf.user"
 sudo chown "$USER:$(id -gn)" "$SDDM_THEME/theme.conf.user"
-# Thunderbird colors: arch-theme writes a matching theme and installs it
-# through this policy file, so the file is made yours (like the login colors).
+# Thunderbird colors: arch-theme writes a matching theme add-on into a folder
+# you own; a root path unit then points Thunderbird's policy file at it
+# (arch-snrs-thunderbird-sync sets only that one entry). The policy file stays
+# root's: if it were yours, any program running as you could change
+# Thunderbird's system-wide settings.
+TB_THEME_DIR="$HOME/.local/state/arch-snrs/thunderbird"
 if [[ -d /usr/lib/thunderbird ]]; then
+  log "Thunderbird theme"
+  mkdir -p "$TB_THEME_DIR"
   sudo install -d /etc/thunderbird/policies
+  # Earlier versions made the policy file yours: give it back to root (kept
+  # for PCs that skipped updates).
   TB_POLICIES=/etc/thunderbird/policies/policies.json
-  sudo test -s "$TB_POLICIES" || echo '{"policies": {}}' | sudo tee "$TB_POLICIES" >/dev/null
-  sudo chown "$USER:$(id -gn)" "$TB_POLICIES"
+  if sudo test -e "$TB_POLICIES"; then
+    sudo chown root:root "$TB_POLICIES" && sudo chmod 644 "$TB_POLICIES"
+  fi
+  sudo install -m755 "$ROOT/themes/thunderbird/arch-snrs-thunderbird-sync" /usr/local/bin/arch-snrs-thunderbird-sync
+  sudo_write_if_changed /etc/systemd/system/arch-snrs-thunderbird-theme.service \
+    $'[Unit]\nDescription=Point Thunderbird at the Arch-SnrS color theme\n\n[Service]\nType=oneshot\nExecStart=/usr/local/bin/arch-snrs-thunderbird-sync '"$TB_THEME_DIR" || true
+  sudo_write_if_changed /etc/systemd/system/arch-snrs-thunderbird-theme.path \
+    $'[Unit]\nDescription=Watch the Arch-SnrS Thunderbird theme\n\n[Path]\nPathChanged='"$TB_THEME_DIR"$'\n\n[Install]\nWantedBy=multi-user.target' || true
+  sudo systemctl daemon-reload
+  sudo systemctl enable --now arch-snrs-thunderbird-theme.path
 fi
 
 # GRUB boot menu in the desktop's theme colors (only if GRUB is the bootloader).
@@ -129,6 +145,10 @@ fi
 
 log "Applying color theme"
 "$ROOT/themes/arch-theme" apply --no-reload || warn "arch-theme apply failed"
+# Thunderbird: set the policy now too (later theme changes are picked up automatically).
+if systemctl is-enabled arch-snrs-thunderbird-theme.path &>/dev/null; then
+  sudo systemctl start arch-snrs-thunderbird-theme.service || warn "Could not point Thunderbird at its theme"
+fi
 # First copy into /boot right away (later theme changes are copied automatically).
 if systemctl is-enabled arch-snrs-grub-theme.path &>/dev/null; then
   sudo systemctl start arch-snrs-grub-theme.service || warn "Could not copy the GRUB theme"

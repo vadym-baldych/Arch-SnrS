@@ -12,6 +12,17 @@ die() { printf '\033[1;31m[x]\033[0m %s\n' "$*" >&2; exit 1; }
 # "install" on a first run, "update" when started via ./install.sh update.
 is_update() { [[ "${ARCH_SNRS_MODE:-install}" == update ]]; }
 
+# Print which of the named packages are installed under exactly that name.
+# (`pacman -Qq name` also answers for a package that only provides it, e.g.
+# rustup for "rust", so it can't tell a swap is needed.)
+installed_exact() {
+  local p
+  for p in "$@"; do
+    [[ "$(pacman -Qq "$p" 2>/dev/null)" == "$p" ]] && printf '%s\n' "$p"
+  done
+  return 0
+}
+
 # Read a package list: strips comments (incl. trailing ones), whitespace and blank lines.
 read_list() { sed -e 's/#.*//' -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e '/^$/d' "$1"; }
 

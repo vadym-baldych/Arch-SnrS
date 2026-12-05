@@ -56,8 +56,9 @@ Sources: official repos (pacman) unless marked **AUR**. Drivers marked *Intel*, 
 |---|---|---|
 | `amd-ucode` | CPU microcode updates (*AMD CPU*) | `scripts/drivers.sh` |
 | `intel-ucode` | CPU microcode updates (*Intel CPU*) | `scripts/drivers.sh` |
-| `linux-headers` | Kernel headers for building the NVIDIA module (*NVIDIA*) | `scripts/drivers.sh` |
-| `nvidia-open-dkms` | NVIDIA open kernel driver, required for RTX 50 (*NVIDIA*) | `scripts/drivers.sh` |
+| `nvidia-open` | NVIDIA open kernel driver, prebuilt for the `linux` kernel; required for RTX 50 (*NVIDIA*) | `scripts/drivers.sh` |
+| `nvidia-open-lts` | The same driver prebuilt for `linux-lts` (*NVIDIA, when `linux-lts` is installed*) | `scripts/drivers.sh` |
+| `nvidia-open-dkms` | The same driver compiled on your PC, with each kernel's `-headers`; used instead of the two above only when another kernel (`linux-zen`...) is installed (*NVIDIA*) | `scripts/drivers.sh` |
 | `nvidia-utils` | NVIDIA OpenGL/Vulkan userspace (*NVIDIA*) | `scripts/drivers.sh` |
 | `lib32-nvidia-utils` | 32-bit NVIDIA libraries for Steam/Wine (*NVIDIA*) | `scripts/drivers.sh` |
 | `nvidia-settings` | NVIDIA control panel (*NVIDIA*) | `scripts/drivers.sh` |
@@ -374,11 +375,12 @@ Not packages: tools from this repo that the installer puts on the PC.
 | Ember login screen | SDDM theme: wallpaper behind frosted glass | `sddm/ember/` |
 | `ember-login-wallpaper` | Copies your wallpaper to the login screen | `sddm/ember-login-wallpaper` |
 | GRUB theme | Boot menu in the desktop's theme colors (GRUB only); `arch-snrs-grub-sync` copies it to `/boot` | `themes/templates/grub-theme.txt`, `themes/grub/` |
+| `arch-snrs-thunderbird-sync` | Points Thunderbird's root-owned policy file at the theme `arch-theme` renders (run by a root path unit) | `themes/thunderbird/` |
 | `install.sh`, `update.sh` | Installer and updater | repo root |
 
 ## Official downloads
 
-Not packages: apps the installer gets from their makers' own installers and releases, because a package couldn't update them the way the app does. Strata is pinned to one release and checked against SHA-256 sums written in `scripts/strata.sh`.
+Not packages: apps the installer gets from their makers' own installers and releases, because a package couldn't update them the way the app does. Strata and Hermes Agent's first install are pinned to one release and checked against SHA-256 sums written in `scripts/strata.sh` and `scripts/hermes.sh`.
 
 | App | What it is | Where |
 |---|---|---|

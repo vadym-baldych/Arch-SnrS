@@ -40,7 +40,7 @@ GRUB_SELECT_PARTS = ["c", "n", "s", "e", "w", "ne", "nw", "se", "sw"]
 # installs it through its policy file in /etc (the install makes that file
 # yours), so it is switched on in every profile. Every render gets a new file
 # name, which is how Thunderbird notices new colors (at its next start).
-THUNDERBIRD_POLICIES = "/etc/thunderbird/policies/policies.json"
+THUNDERBIRD_LIB = "/usr/lib/thunderbird"
 THUNDERBIRD_DIR = os.path.expanduser("~/.local/state/arch-snrs/thunderbird")
 THUNDERBIRD_THEME_ID = "arch-snrs@themes.arch-snrs"
 # Godot editor: its settings file (one per Godot version, created on first
@@ -283,18 +283,16 @@ def thunderbird_manifest(p):
 
 
 def render_thunderbird(p, dest=None):
-    """Write the palette theme and point Thunderbird's policy file at it."""
-    def at(path):
-        return os.path.join(dest, os.path.relpath(path, "/")) if dest else path
-    policies = at(THUNDERBIRD_POLICIES)
-    if dest:
-        os.makedirs(os.path.dirname(policies), exist_ok=True)
-        if not os.path.exists(policies):
-            open(policies, "w").close()
-    elif not os.access(policies, os.W_OK):
-        return  # Thunderbird not set up by the install
+    """Write the palette theme as a Thunderbird add-on (theme-<version>.xpi).
+
+    Thunderbird installs it through its policy file, which stays root's:
+    arch-snrs-thunderbird-theme.path (set up by ./install.sh theme) sees the
+    folder change and points the policy at the new file.
+    """
+    if not dest and not os.path.isdir(THUNDERBIRD_LIB):
+        return  # Thunderbird isn't installed
     manifest = thunderbird_manifest(p)
-    folder = at(THUNDERBIRD_DIR)
+    folder = os.path.join(dest, os.path.relpath(THUNDERBIRD_DIR, "/")) if dest else THUNDERBIRD_DIR
     os.makedirs(folder, exist_ok=True)
     # Same colors as the theme already there (e.g. an update, not a theme
     # switch): keep it, so Thunderbird doesn't reinstall it for nothing.
@@ -310,6 +308,8 @@ def render_thunderbird(p, dest=None):
             if existing == manifest:
                 xpi = os.path.join(folder, old)
     if not xpi:
+        # Written under another name, then renamed: the policy service only
+        # takes theme-<version>.xpi, so it never sees a half-written file.
         xpi = os.path.join(folder, f"theme-{manifest['version']}.xpi")
         with zipfile.ZipFile(xpi + ".tmp", "w", zipfile.ZIP_DEFLATED) as z:
             z.writestr("manifest.json", json.dumps(manifest, indent=2))
@@ -317,14 +317,6 @@ def render_thunderbird(p, dest=None):
     for old in os.listdir(folder):  # keep only the current one
         if old.startswith("theme-") and old.endswith(".xpi") and old != os.path.basename(xpi):
             os.remove(os.path.join(folder, old))
-    try:  # keep anything else already in the file
-        data = json.load(open(policies, encoding="utf-8"))
-    except (OSError, ValueError):
-        data = {}
-    settings = data.setdefault("policies", {}).setdefault("ExtensionSettings", {})
-    settings[THUNDERBIRD_THEME_ID] = {"installation_mode": "force_installed",
-                              "install_url": "file://" + xpi}
-    write(policies, json.dumps(data, indent=2) + "\n")
 
 
 def godot_color(hex_color):

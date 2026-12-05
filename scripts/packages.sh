@@ -1,6 +1,15 @@
 #!/usr/bin/env bash
 # Install package lists from packages/.
 
+# rustup (in the list below) conflicts with Arch's plain Rust packages, which
+# you or an AUR build may have installed; pacman --noconfirm won't swap them,
+# so the install would stop. rustup provides the same rust and cargo.
+mapfile -t plain_rust < <(installed_exact rust cargo rustfmt)
+if [[ ${#plain_rust[@]} -gt 0 ]]; then
+  log "Replacing ${plain_rust[*]} with rustup"
+  sudo pacman -Rdd --noconfirm "${plain_rust[@]}"
+fi
+
 log "Installing official repo packages"
 mapfile -t pkgs < <(read_list "$ROOT/packages/pacman.txt")
 pacman_install "${pkgs[@]}"

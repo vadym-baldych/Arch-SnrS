@@ -300,7 +300,7 @@ Running apps reload right away. GTK apps that are already open pick up new color
 | Notifications, cava, prompt, btop | `mako.conf`, `cava.conf`, `starship.toml`, `btop.theme` → their config files |
 | GTK3 / GTK4 apps | `gtk3.css`, `gtk4.css` → `~/.config/gtk-*/gtk.css` |
 | Login screen | `sddm-theme.conf.user` → `/usr/share/sddm/themes/ember/theme.conf.user` |
-| Thunderbird | a color theme add-on → `~/.local/state/arch-snrs/thunderbird/`, installed through `/etc/thunderbird/policies/policies.json` |
+| Thunderbird | a color theme add-on → `~/.local/state/arch-snrs/thunderbird/`; a root service (`arch-snrs-thunderbird-theme.path`) points `/etc/thunderbird/policies/policies.json` at it, so that file stays root's |
 | GitKraken | `gitkraken.jsonc` → `~/.gitkraken/themes/arch-snrs.jsonc`, selected in each GitKraken profile |
 | Tray icons | Papirus's panel icons recolored into `~/.local/share/icons/Papirus-Dark/*/panel` (GTK uses them before the system copy) |
 | Folder icons | the palette's `folder` color: links in `~/.local/share/icons/Papirus-Dark/*/places` to Papirus's colored folders (and their aliases, e.g. Public and Videos), like `papirus-folders` does system-wide (no password needed). Reopen file manager windows to see the new color |
@@ -337,7 +337,7 @@ sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/ember
   UUID=<uuid>  /mnt/games  ntfs3  uid=1000,gid=1000,iocharset=utf8,prealloc,nofail,x-gvfs-show  0 0
   ```
   (`uid`/`gid`: your `id -u` and `id -g`), then `sudo mkdir -p /mnt/games && sudo systemctl daemon-reload && sudo mount /mnt/games` and add `/mnt/games/SteamLibrary` in Steam → Settings → Storage. Proton's per-game Windows folders (`steamapps/compatdata`) don't work well on NTFS: move that folder to your Linux drive and leave a link in its place, e.g. `mv /mnt/games/SteamLibrary/steamapps/compatdata ~/.local/share/Steam/compatdata-ntfs && ln -s ~/.local/share/Steam/compatdata-ntfs /mnt/games/SteamLibrary/steamapps/compatdata` (with Steam closed).
-- **NVIDIA:** RTX 50-series cards need the open kernel modules (`nvidia-open-dkms`), which the `drivers` step installs.
+- **NVIDIA:** RTX 50-series cards need the open kernel modules, which the `drivers` step installs: Arch's prebuilt `nvidia-open` for the `linux` kernel (`nvidia-open-lts` for `linux-lts`). With any other kernel (`linux-zen`...) it uses `nvidia-open-dkms`, compiled on your PC, plus each kernel's `-headers`, and swaps between them by itself.
 
 ## What gets installed
 
@@ -357,7 +357,7 @@ The package lists are plain text, one package per line:
 Two apps aren't packages:
 
 - **Strata** (local AI models): `scripts/strata.sh` downloads the official AppImage, which updates itself from its Settings, and Strata's terminal app (`strata`). New installs get the release pinned in that script, checked against the SHA-256 sums written there.
-- **Hermes Agent** and its desktop app: `scripts/hermes.sh` runs Nous Research's own installer; `hermes update` keeps them current.
+- **Hermes Agent** and its desktop app: `scripts/hermes.sh` runs Nous Research's own installer, pinned to one release and checked against a SHA-256 written there; `hermes update` keeps them current (stable releases).
 
 Drivers and audio/Bluetooth packages are chosen in `scripts/drivers.sh` and `scripts/audio-bluetooth.sh`: microcode, NVIDIA/AMD/Intel GPU drivers, PipeWire, BlueZ.
 
@@ -419,7 +419,7 @@ hypridle and hyprlock still use their own `.conf` files.
 - **Configs:** edit files in `dotfiles/`. Changes apply live (most apps reload automatically). Commit and push them, or the next update resets them.
 - **Colors:** switch themes or set an accent (see [Themes](#themes-and-accent-color)). To change how an app uses the colors, edit its template in `themes/templates/` and run `arch-theme apply`.
 - **Keyboard layouts:** English and Ukrainian by default; `SUPER + Space` or the bar's EN / UA button switches. Change `kb_layout` in `dotfiles/config/hypr/conf/main.lua` (e.g. `"us,ua,de"`), and add the short name the bar shows to `SHORT` in `dotfiles/config/waybar/scripts/language` (e.g. `"German": "DE"`).
-- **Old NVIDIA cards** (before RTX 20 / GTX 16): swap `nvidia-open-dkms` in `scripts/drivers.sh` for a legacy driver from the AUR.
+- **Old NVIDIA cards** (before RTX 20 / GTX 16): swap the open kernel modules (`nvidia_pkgs` in `scripts/drivers.sh`) for a legacy driver from the AUR.
 - **Another app's tray icon in full color:** map its tray ID to a one-color (`-symbolic`) icon under `"icons"` in the tray section of `dotfiles/config/waybar/config.jsonc` (Electron apps use IDs like `Name_status_icon_1`; put new icons in `dotfiles/local/share/icons/hicolor/scalable/apps/`).
 - **Intel CPU temperature in the bar:** replace the `hwmon-path-abs` lines in `dotfiles/config/waybar/config.jsonc` with `"thermal-zone": 0`.
 

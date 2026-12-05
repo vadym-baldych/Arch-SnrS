@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+"""Point Thunderbird at the color theme `arch-theme` renders for you.
+
+Run as root by arch-snrs-thunderbird-theme.service whenever the theme folder
+changes (no password needed):
+    arch-snrs-thunderbird-sync THEME_DIR
+
+The policy file (/etc/thunderbird/policies/policies.json) stays root's: this
+only sets one entry in it, the theme add-on, to the single theme-<version>.xpi
+in THEME_DIR. Nothing else from your files gets into the policy file, so no
+program running as you can change Thunderbird's system-wide settings. Other
+policies already in the file are kept.
+"""
+import json
+import os
+import re
+import sys
+
+POLICIES = "/etc/thunderbird/policies/policies.json"
+THEME_ID = "arch-snrs@themes.arch-snrs"  # same as THUNDERBIRD_THEME_ID in arch-theme
+XPI = re.compile(r"^theme-[0-9]+(\.[0-9]+){1,3}\.xpi$")
+
+
+def main(argv):
+    if len(argv) != 1 or not os.path.isabs(argv[0]):
+        sys.exit("usage: arch-snrs-thunderbird-sync THEME_DIR (absolute path)")
+    folder = os.path.normpath(argv[0])
+    try:
+        names = os.listdir(folder)
+    except OSError:
+        return 0  # no theme rendered yet
+    xpis = sorted(n for n in names
+                  if XPI.match(n) and os.path.isfile(os.path.join(folder, n))
+                  and not os.path.islink(os.path.join(folder, n)))
+    if not xpis:
+        return 0  # arch-theme is between writing the new file and removing the old
+    url = "file://" + os.path.join(folder, xpis[-1])
+
+    try:
+        with open(POLICIES, encoding="utf-8") as fh:
+            data = json.load(fh)
+        if not isinstance(data, dict):
+            data = {}
+    except FileNotFoundError:
+        data = {}
+    except ValueError:
+        sys.exit(f"arch-snrs-thunderbird-sync: {POLICIES} isn't valid JSON; not changing it")
+    policies = data.setdefault("policies", {})
+    settings = policies.setdefault("ExtensionSettings", {})
+    wanted = {"installation_mode": "force_installed", "install_url": url}
+    if settings.get(THEME_ID) == wanted:
+        return 0
+    settings[THEME_ID] = wanted
+
+    os.makedirs(os.path.dirname(POLICIES), exist_ok=True)
+    tmp = POLICIES + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        json.dump(data, fh, indent=2)
+        fh.write("\n")
+    os.chmod(tmp, 0o644)
+    os.replace(tmp, POLICIES)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

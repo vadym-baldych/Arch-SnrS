@@ -34,11 +34,22 @@ if [[ $locales_changed -eq 1 ]]; then
 fi
 [[ -f /etc/locale.conf ]] || echo 'LANG=en_US.UTF-8' | sudo tee /etc/locale.conf >/dev/null
 
-# Upgrade first (this also syncs the package databases, including multilib).
+refresh_mirrors() {
+  log "Refreshing mirrors with reflector"
+  sudo reflector --latest 20 --protocol https --sort rate --save /etc/pacman.d/mirrorlist \
+    || warn "reflector failed; keeping existing mirrors"
+}
+
+# Fastest mirrors before the big download. On a first install reflector
+# isn't there yet: the upgrade uses archinstall's mirrors, then they're refreshed.
+mirrors_refreshed=false
+if command -v reflector >/dev/null; then
+  refresh_mirrors
+  mirrors_refreshed=true
+fi
+
+# Upgrade (this also syncs the package databases, including multilib).
 log "Full system upgrade"
 sudo pacman -Syu --noconfirm
 pacman_install base-devel git curl pciutils reflector
-
-log "Refreshing mirrors with reflector"
-sudo reflector --latest 20 --protocol https --sort rate --save /etc/pacman.d/mirrorlist \
-  || warn "reflector failed; keeping existing mirrors"
+$mirrors_refreshed || refresh_mirrors

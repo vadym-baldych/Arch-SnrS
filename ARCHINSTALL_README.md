@@ -22,7 +22,7 @@ In the BIOS/UEFI setup (usually `Del` or `F2` at power-on):
 | Setting | Set to | Why |
 |---|---|---|
 | Boot mode | **UEFI** (not Legacy/CSM) | archinstall's defaults and both bootloaders expect it |
-| Secure Boot | **Off** | The NVIDIA driver (`nvidia-open-dkms`) is built on your PC and isn't signed |
+| Secure Boot | **Off** | The NVIDIA driver isn't signed with keys your PC trusts, so it wouldn't load |
 | Fast Boot (Windows dual boot) | Off in Windows power settings | Otherwise Windows keeps its disk locked |
 
 Plug the monitor into the **graphics card** (RTX 5080), not the motherboard: the Ryzen 9000 has a small built-in GPU too.
@@ -73,7 +73,7 @@ Go through the menu top to bottom. **Bold** rows matter for Arch-SnrS; the rest 
 | Disk configuration | "Use a best-effort default partition layout", your disk, **btrfs** or **ext4** | btrfs gives snapshots; ext4 is simpler. Both work |
 | Swap | **Swap on zram: enabled** (the default) | Arch-SnrS writes its own zram settings; no conflict |
 | Bootloader | **systemd-boot** (or GRUB) | Both work. Dual booting Windows on another disk: GRUB finds it more easily |
-| Kernels | **`linux`** (the default) | The NVIDIA driver is built for this kernel. If you add `linux-zen` or `linux-lts`, also install its `-headers` package later |
+| Kernels | **`linux`** (the default) | Arch ships the NVIDIA driver prebuilt for it (and for `linux-lts`). Other kernels (`linux-zen`...) work too: the driver is then compiled on your PC after every kernel update |
 | Additional firmware | Default | |
 | Hostname | Any name for the PC | |
 | Authentication | **Create a user and make it a superuser (sudo)**. Root password: optional | `install.sh` must run as a normal user with sudo |
@@ -121,12 +121,11 @@ It asks for your password once, then runs for 10-20 minutes. Reboot when it says
 | If you choose... | What goes wrong | Choose instead |
 |---|---|---|
 | A **Desktop** profile (GNOME, KDE, Hyprland, Sway...) | Installs a second desktop, its own login screen (gdm, sddm with another theme, ly...) and configs that clash with Arch-SnrS's. With archinstall's Hyprland profile you'd get a different Hyprland setup, possibly with a different greeter | **Minimal** |
-| archinstall's **graphics driver** (only offered with a desktop profile) | Arch-SnrS picks drivers by detecting your hardware (`nvidia-open-dkms` for the RTX 5080 and 50-series). A different NVIDIA package conflicts with it | Nothing: Minimal doesn't ask |
+| archinstall's **graphics driver** (only offered with a desktop profile) | Nothing breaks: Arch-SnrS picks drivers by detecting your hardware (`nvidia-open` for the RTX 5080 and 50-series, the same one archinstall installs) and swaps any other NVIDIA kernel driver by itself | Nothing: Minimal doesn't ask |
 | A **greeter** (login screen) | Arch-SnrS installs SDDM with its own theme; two display managers fight over the screen | Nothing: Minimal doesn't ask |
 | **pulseaudio** | Arch-SnrS uses PipeWire | pipewire or none |
 | Network: "Copy ISO network configuration" / manual / systemd-networkd | Two network managers fight over the connection, and the bar and Settings can't control Wi-Fi | **NetworkManager** |
 | A **root-only** install (no user) | `install.sh` refuses to run as root | A user with sudo |
-| Kernel other than `linux`, without headers | The NVIDIA driver can't build, so you get no picture after login | `linux`, or install `linux-zen-headers` / `linux-lts-headers` |
 | Secure Boot on | The NVIDIA module won't load | Secure Boot off |
 
 ## Manual install
@@ -138,7 +137,7 @@ Following the [Arch Wiki installation guide](https://wiki.archlinux.org/title/In
 - **Locale:** `en_US.UTF-8` generated, and `LANG=en_US.UTF-8` in `/etc/locale.conf`.
 - **User:** a normal user in the `wheel` group, with `%wheel ALL=(ALL:ALL) ALL` enabled via `EDITOR=nano visudo`.
 - **Bootloader:** systemd-boot or GRUB installed and working.
-- **Not installed:** any display manager, desktop environment, PulseAudio, or NVIDIA driver.
+- **Not installed:** any display manager, desktop environment or PulseAudio. (An NVIDIA driver is fine: Arch-SnrS swaps it if needed.)
 
 Then follow [4. First boot](#4-first-boot-run-arch-snrs).
 
@@ -154,15 +153,7 @@ Already installed with a desktop profile? You don't need to reinstall:
 
    Then disable that one, for example `sudo systemctl disable gdm` (or `lightdm`, `ly`). If it's already `sddm`, leave it.
 
-2. NVIDIA: list installed NVIDIA kernel drivers:
-
-   ```bash
-   pacman -Qq | grep -E '^nvidia(-open|-lts)?$'
-   ```
-
-   Remove each one it prints so `nvidia-open-dkms` can install, for example `sudo pacman -Rdd nvidia-open`. Leave `nvidia-utils` and other `nvidia-*` libraries.
-
-3. Network: if `iwd` or `systemd-networkd` manages the connection instead of NetworkManager, switch over (disable only the ones you have):
+2. Network: if `iwd` or `systemd-networkd` manages the connection instead of NetworkManager, switch over (disable only the ones you have):
 
    ```bash
    sudo systemctl disable systemd-networkd
@@ -174,6 +165,6 @@ Already installed with a desktop profile? You don't need to reinstall:
 
    Reboot afterwards so only NetworkManager is running.
 
-4. Run `./install.sh`. It replaces PulseAudio and jack2 by itself. An archinstall Hyprland config in `~/.config/hypr` is backed up as `hypr.bak.<time>` and replaced.
+3. Run `./install.sh`. It replaces PulseAudio, jack2 and any other NVIDIA kernel driver by itself. An archinstall Hyprland config in `~/.config/hypr` is backed up as `hypr.bak.<time>` and replaced.
 
-5. The other desktop's packages can stay. They just add entries to the session menu on the login screen. Remove them with `pacman -Rns` if you want a clean system.
+4. The other desktop's packages can stay. They just add entries to the session menu on the login screen. Remove them with `pacman -Rns` if you want a clean system.

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Check that SOFTWARE-LIST.md lists exactly what the installer installs/removes.
 
-Installed: packages/*.txt (except removed.txt), `pacman_install` calls in
-scripts/*.sh, and paru-bin (scripts/aur.sh).
+Installed: packages/*.txt (except removed.txt), `pacman_install` calls and
+`*_pkgs=(...)` / `*_pkgs+=(...)` arrays in scripts/*.sh, and paru-bin
+(scripts/aur.sh).
 Removed: packages/removed.txt and `pacman -R`/`-Rn`/`-Rns` calls in scripts/*.sh
 (not `-Rdd`: those swap a package for another and are documented as installs).
 Run: python3 tests/check_software_list.py   (exit code 1 on mismatch)
@@ -39,10 +40,14 @@ def script_packages(pattern):
             if not m:
                 continue
             for word in line[m.end():].split():
-                if word.startswith(("2>", ">", "|", "&", ";")):
+                if word.startswith(("2>", ">", "|", "&", ";", ")")):
                     break
+                last = ")" in word  # end of an array: name_pkgs=(a b)
+                word = word.split(")", 1)[0]
                 if PKG.match(word):
                     names.add(word)
+                if last:
+                    break
     return names
 
 
@@ -56,6 +61,9 @@ def documented():
 
 def main():
     installed = script_packages(r"\bpacman_install\b") | {"paru-bin"}
+    # Packages picked at install time go into an array named *_pkgs that a
+    # pacman_install call then installs (scripts/drivers.sh: nvidia_pkgs).
+    installed |= script_packages(r"\b\w+_pkgs\+?=\(")
     for path in glob.glob(os.path.join(ROOT, "packages", "*.txt")):
         if os.path.basename(path) != "removed.txt":
             installed |= read_list(path)
