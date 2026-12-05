@@ -59,6 +59,9 @@ PANEL_ICONS_DIR = "~/.local/share/icons/Papirus-Dark"
 # fastfetch logo in kitty (the `ff` command): templates/fastfetch-logo.svg in
 # the palette's colors, turned into a PNG (kitty shows PNG images).
 FASTFETCH_LOGO = "~/.local/state/arch-snrs/fastfetch-logo.png"
+# Power menu icons: templates/power/*.svg in the accent color. The menu
+# (hypr/scripts/power-menu) gives fuzzel their paths.
+POWER_ICONS = "~/.local/state/arch-snrs/power-icons"
 # Folder icons: like papirus-folders (which needs root, so the install only
 # runs it once), but in your own icon folder, so every theme switch sets the
 # palette's "folder" color: folder.svg -> .../folder-<color>.svg and so on.
@@ -77,6 +80,7 @@ TARGETS = [
     ("waybar-colors.css",   "~/.config/waybar/colors.css"),
     ("waybar-theme.jsonc",  "~/.config/waybar/theme.jsonc"),
     ("fuzzel.ini",          "~/.config/fuzzel/fuzzel.ini"),
+    ("fuzzel-power.ini",    "~/.config/fuzzel/power.ini"),
     ("kitty-theme.conf",    "~/.config/kitty/current-theme.conf"),
     ("mako.conf",           "~/.config/mako/config"),
     ("cava.conf",           "~/.config/cava/config"),
@@ -409,6 +413,18 @@ def render_fastfetch_logo(p, dest=None):
             pass
 
 
+def render_power_icons(p, dest=None):
+    """Write the power menu icons in the palette's accent color."""
+    out = os.path.expanduser(POWER_ICONS)
+    if dest:
+        out = os.path.join(dest, os.path.relpath(out, "/"))
+    src = os.path.join(TEMPLATES, "power")
+    for name in sorted(os.listdir(src)):
+        if name.endswith(".svg"):
+            with open(os.path.join(src, name), encoding="utf-8") as fh:
+                write(os.path.join(out, name), render_text(fh.read(), p, name))
+
+
 def render_folder_icons(p, dest=None):
     """Point Papirus' folder icons at the palette's folder color (user copy)."""
     color = p.get("folder", "")
@@ -611,6 +627,7 @@ def main(argv):
     render_godot(p, dest)
     render_gitkraken(p, dest)
     render_fastfetch_logo(p, dest)
+    render_power_icons(p, dest)
     render_folder_icons(p, dest)
     render_panel_icons(p, dest)
     if not dest:

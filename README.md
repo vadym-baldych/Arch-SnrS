@@ -295,7 +295,7 @@ Running apps reload right away. GTK apps that are already open pick up new color
 | Lock screen | `hyprlock-colors.conf` → `~/.config/hypr/colors.conf` |
 | Top bar | `waybar-colors.css`, `waybar-theme.jsonc` (clock calendar) → `~/.config/waybar/` |
 | Launcher | `fuzzel.ini` → `~/.config/fuzzel/fuzzel.ini` |
-| Power menu | Uses the launcher's colors (`fuzzel.ini`) |
+| Power menu | `fuzzel-power.ini` → `~/.config/fuzzel/power.ini` (the launcher's look; the highlighted row is a muted tile with accent text), icons `power/*.svg` → `~/.local/state/arch-snrs/power-icons/` in the accent color |
 | Terminal | `kitty-theme.conf` → `~/.config/kitty/current-theme.conf` |
 | Notifications, cava, prompt, btop | `mako.conf`, `cava.conf`, `starship.toml`, `btop.theme` → their config files |
 | GTK3 / GTK4 apps | `gtk3.css`, `gtk4.css` → `~/.config/gtk-*/gtk.css` |

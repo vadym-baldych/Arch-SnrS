@@ -4,13 +4,22 @@
 # Hibernate is left out: swap is zram (in RAM), which can't hold a hibernate image.
 pkill -x fuzzel && exit 0
 
+# arch-theme draws the icons in the theme's accent and writes the menu's
+# colors (power.ini); until it has run, the icon theme's icons and the
+# launcher's colors are used.
+ICONS="${XDG_STATE_HOME:-$HOME/.local/state}/arch-snrs/power-icons"
+CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/fuzzel/power.ini"
+icon() { [[ -f "$ICONS/$1.svg" ]] && echo "$ICONS/$1.svg" || echo "$2"; }
+config=()
+[[ -f "$CONFIG" ]] && config=(--config "$CONFIG")
+
 choice="$(printf '%s\t%s\0icon\x1f%s\n' \
-    lock     "Lock"      system-lock-screen \
-    suspend  "Sleep"     system-suspend \
-    logout   "Log out"   system-log-out \
-    reboot   "Restart"   system-reboot \
-    shutdown "Shut down" system-shutdown \
-  | fuzzel --dmenu --no-sort --with-nth=2 --accept-nth=1 \
+    lock     "Lock"      "$(icon lock system-lock-screen)" \
+    suspend  "Sleep"     "$(icon suspend system-suspend)" \
+    logout   "Log out"   "$(icon logout system-log-out)" \
+    reboot   "Restart"   "$(icon reboot system-reboot)" \
+    shutdown "Shut down" "$(icon shutdown system-shutdown)" \
+  | fuzzel "${config[@]}" --dmenu --no-sort --with-nth=2 --accept-nth=1 \
       --prompt "Power ❯ " --placeholder "Lock, sleep, log out…" \
       --width 26 --lines 5 --line-height 32)"
 
