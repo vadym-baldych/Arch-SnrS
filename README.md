@@ -199,7 +199,7 @@ The top bar (Waybar) is a row of "islands". From left to right:
 | ⌨ EN / UA | Switch keyboard layout | Current keyboard layout; `SUPER + Space` switches too |
 | Battery (laptops only) | | Hover: time left. Accent below 30%, red below 15% |
 | CPU load + temp │ GPU load + temp │ RAM used/total | CPU, RAM: open btop. GPU: open nvtop | Hover: details (GPU model, VRAM, swap). Turns red at 85°C |
-| Tray | App tray icons, all in the theme's text color like the rest of the bar (network, Bluetooth, Steam, Telegram, Discord, Docker Desktop, Notion, OBS, Heroic, Lutris, Chrome; red/yellow/accent for warnings and alerts) | |
+| Tray | App tray icons, all in the theme's text color like the rest of the bar (network, Bluetooth, Steam, Telegram, Discord, Docker Desktop, Notion, OBS, Heroic, Lutris, Chrome, Hermes; red/yellow/accent for warnings and alerts) | |
 | ⚙ | Settings | |
 | ⏻ | Power menu | |
 
@@ -349,7 +349,7 @@ The package lists are plain text, one package per line:
 | `packages/hyprland.txt` | Hyprland ecosystem, bar, launcher, screenshots, clipboard, theme, Settings app libraries |
 | `packages/fonts.txt` | JetBrainsMono Nerd Font, Noto (incl. CJK and emoji), Liberation |
 | `packages/gaming.txt` | Steam, Wine, GameMode, MangoHud, Gamescope, Lutris, 32-bit libraries |
-| `packages/aur.txt`, `gaming-aur.txt` | VS Code, Google Chrome, GitKraken, Docker Desktop, Notion, waypaper, wlogout, Ukrainian dictionary, papirus-folders, ProtonUp-Qt, Heroic |
+| `packages/aur.txt`, `gaming-aur.txt` | VS Code, Google Chrome, GitKraken, Docker Desktop, Notion, Claude Code, Hermes Agent and its desktop app, Strata, waypaper, wlogout, Ukrainian dictionary, papirus-folders, ProtonUp-Qt, Heroic |
 | `packages/removed.txt` | Packages to uninstall (dropped from the lists) |
 
 Drivers and audio/Bluetooth packages are chosen in `scripts/drivers.sh` and `scripts/audio-bluetooth.sh`: microcode, NVIDIA/AMD/Intel GPU drivers, PipeWire, BlueZ.

@@ -316,6 +316,10 @@ Set as the default for their file types by `scripts/default-apps.sh`.
 |---|---|---|
 | `visual-studio-code-bin` | Code editor (**AUR**) | `packages/aur.txt` |
 | `gitkraken` | Git GUI: history graph, branches, merges (**AUR**; free for public repos, paid plan for private ones) | `packages/aur.txt` |
+| `claude-code` | Claude Code: Anthropic's AI coding agent in the terminal (`claude`) (**AUR**; Anthropic's official build, updated with the system instead of by itself) | `packages/aur.txt` |
+| `hermes-agent` | Hermes Agent: Nous Research's AI agent with tools, web browsing and automation (`hermes`) (**AUR**; built from source) | `packages/aur.txt` |
+| `hermes-agent-desktop` | Hermes desktop app: chat, voice, files and settings for Hermes Agent (**AUR**; Nous Research's official app, built from the same source) | `packages/aur.txt` |
+| `strata-app` | Strata: runs large AI models (LLMs) locally on your graphics card and RAM, with a chat app and a local OpenAI/Anthropic-compatible API for coding tools; downloads the engine for your GPU on first start (**AUR**; built from source, updated with the system instead of by itself) | `packages/aur.txt` |
 | `cmake` | C/C++ build system | `packages/pacman.txt` |
 | `python` | Python | `packages/pacman.txt` |
 | `python-pip` | Python package installer | `packages/pacman.txt` |

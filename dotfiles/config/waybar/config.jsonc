@@ -131,6 +131,8 @@
       "Heroic_status_icon_*": "arch-snrs-heroic-symbolic",
       "heroic_status_icon_*": "arch-snrs-heroic-symbolic",
       "chrome_status_icon_*": "arch-snrs-chrome-symbolic",
+      "Hermes_status_icon_*": "arch-snrs-hermes-symbolic",
+      "hermes_status_icon_*": "arch-snrs-hermes-symbolic",
       "steam": "arch-snrs-steam-symbolic",
       "net.lutris.Lutris": "arch-snrs-lutris-symbolic"
     }

@@ -9,3 +9,7 @@ hunspell-uk         # Ukrainian spellcheck dictionary
 wlogout             # power menu
 waypaper            # wallpaper picker used by Settings > Wallpaper
 fuzzel-git          # app launcher; latest code: 1.15.0's mouse wheel scrolling is broken (fixed upstream)
+claude-code         # Claude Code: AI coding agent in the terminal (`claude`); updates come through paru
+hermes-agent        # Hermes Agent (Nous Research): AI agent with tools and web browsing (`hermes`); built from source
+hermes-agent-desktop # Hermes desktop app (official, from the same source): chat, voice, files, settings
+strata-app          # Strata: run large AI models (LLMs) on your own GPU and RAM, with chat and a local OpenAI/Anthropic-compatible API; built from source
