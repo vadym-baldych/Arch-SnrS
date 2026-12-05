@@ -73,7 +73,8 @@
     "return-type": "json",
     "on-click": "hyprctl switchxkblayout all next"
   },
-  // Network and Bluetooth: their tray icons (nm-applet, Blueman) on the right.
+  // Network and Bluetooth: their tray icons (nm-applet, Blueman) on the right,
+  // side by side (both started first in hypr/conf/main.lua).
   // Battery: laptops only; hidden when there is none.
   "battery": {
     "format": "{icon} {capacity}%",

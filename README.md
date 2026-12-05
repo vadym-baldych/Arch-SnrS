@@ -392,7 +392,7 @@ dotfiles/local/share/      files linked one by one into ~/.local/share (tray ico
 themes/                    color themes: palettes, templates, arch-theme
 dotfiles/optional/         files enabled per machine (NVIDIA env)
 settings/                  Settings app + display layout logic and tests
-tests/                     repo checks (SOFTWARE-LIST.md in sync with the package lists)
+tests/                     repo checks (SOFTWARE-LIST.md in sync with the package lists; network/Bluetooth tray icons start once, side by side)
 sddm/                      login screen theme and wallpaper sync
 boot/                      GRUB menu order and rebuild (script, helper, pacman hook)
 ```

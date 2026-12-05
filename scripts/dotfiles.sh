@@ -69,6 +69,12 @@ mkdir -p "$CONFIG/autostart"
 printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=Network (started by Hyprland)' \
   'Comment=Arch-SnrS: nm-applet --indicator is started in hypr/conf/main.lua' 'Hidden=true' \
   > "$CONFIG/autostart/nm-applet.desktop"
+# Same for Blueman's tray applet (its package entry is blueman.desktop): it is
+# started in conf/main.lua right after the network applet, so the two icons sit
+# together in the tray instead of wherever the session's autostart puts it.
+printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=Bluetooth (started by Hyprland)' \
+  'Comment=Arch-SnrS: blueman-applet is started in hypr/conf/main.lua' 'Hidden=true' \
+  > "$CONFIG/autostart/blueman.desktop"
 
 # NVIDIA-specific Hyprland env (only if drivers step detected NVIDIA).
 if [[ -f "$ROOT/.nvidia-detected" ]]; then
