@@ -392,6 +392,8 @@ Packages archinstall can install that this setup replaces; uninstalled on every 
 
 | Package | Why | Source |
 |---|---|---|
+| `dolphin` | From archinstall's Hyprland profile. `thunar` is the file manager here | `packages/removed.txt` |
+| `polkit-kde-agent` | From archinstall's Hyprland profile. `hyprpolkitagent` asks for passwords here; two agents would compete | `packages/removed.txt` |
 | `dunst` | From archinstall's Hyprland profile. `mako` shows notifications here; with both installed they'd compete for them | `packages/removed.txt` |
 | `swaybg` | From archinstall's Sway profile. Replaced by `awww`: swaybg restarted on every wallpaper change, so the screen flickered | `packages/removed.txt` |
 | `wofi` | From archinstall's Hyprland profile. Replaced by `fuzzel`: wofi could launch the previously highlighted app and drew overlapping rows | `packages/removed.txt` |

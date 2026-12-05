@@ -7,6 +7,8 @@
 # Kept here: packages archinstall can install (its Hyprland and Sway profiles)
 # that this repo replaces.
 
+dolphin     # archinstall's Hyprland profile; Thunar is the file manager
+polkit-kde-agent # archinstall's Hyprland profile; hyprpolkitagent asks for passwords
 dunst       # archinstall's Hyprland profile; mako shows notifications (both would compete for them)
 swaybg      # archinstall's Sway profile; replaced by awww (swaybg flickered on every change)
 wofi        # archinstall's Hyprland profile; replaced by fuzzel
