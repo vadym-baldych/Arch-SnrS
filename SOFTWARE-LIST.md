@@ -65,6 +65,7 @@ Sources: official repos (pacman) unless marked **AUR**. Drivers marked *Intel*, 
 | `nvidia-settings` | NVIDIA control panel (*NVIDIA*) | `scripts/drivers.sh` |
 | `libva-nvidia-driver` | Hardware video decoding on NVIDIA (*NVIDIA*) | `scripts/drivers.sh` |
 | `egl-wayland` | NVIDIA EGL support for Wayland (*NVIDIA*) | `scripts/drivers.sh` |
+| `nvidia-container-toolkit` | GPU inside Docker containers, for CUDA and AI models (`docker run --gpus all`, Compose `gpus: all`); keeps Docker's GPU description up to date after driver updates by itself (*NVIDIA*) | `scripts/drivers.sh` |
 | `mesa` | Open-source OpenGL and VA-API video decoding (*AMD / Intel GPU*) | `scripts/drivers.sh` |
 | `lib32-mesa` | 32-bit Mesa for Steam/Wine (*AMD / Intel GPU*) | `scripts/drivers.sh` |
 | `vulkan-radeon` | Vulkan driver (*AMD GPU*) | `scripts/drivers.sh` |

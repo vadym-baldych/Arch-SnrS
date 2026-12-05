@@ -220,7 +220,7 @@ The top bar (Waybar) is a row of "islands". From left to right:
 - **Default browser:** Chrome (LibreWolf is installed too). Pick another in Settings → Default browser; updates keep your choice.
 - **Email:** Thunderbird; email links open in it. Add your account on first start (Gmail and Outlook sign in through their own login page).
 - **Recording and streaming:** OBS Studio. Add a **Screen Capture (PipeWire)** source and pick a screen or window in the dialog; for GPU encoding choose an **NVENC** encoder in Settings → Output.
-- **Docker:** `docker` and `docker compose` in the terminal. The engine starts the first time you use it, not at boot. Your user is in the `docker` group, so no `sudo` is needed (log out and in once after installing); that group is as powerful as root. Published ports (`-p 8080:80`) are reachable from this PC only, since Docker's own firewall rules would bypass ufw; to share one on your network, give the address: `-p 0.0.0.0:8080:80` (or change `"ip"` in `/etc/docker/daemon.json`).
+- **Docker:** `docker` and `docker compose` in the terminal. The engine starts the first time you use it, not at boot. Your user is in the `docker` group, so no `sudo` is needed (log out and in once after installing); that group is as powerful as root. Published ports (`-p 8080:80`) are reachable from this PC only, since Docker's own firewall rules would bypass ufw; to share one on your network, give the address: `-p 0.0.0.0:8080:80` (or change `"ip"` in `/etc/docker/daemon.json`). On NVIDIA PCs containers can use the GPU (CUDA, AI models): `docker run --gpus all …`, or `gpus: all` under a service in a compose file; check with `docker run --rm --gpus all ubuntu nvidia-smi`.
 - **Notion:** in the launcher, as notion.so in its own Chrome window (Notion has no Linux app).
 - **Claude Code:** run `claude` in a project folder and sign in once. Type `/sandbox` to turn on its sandbox: the commands it runs can then write only inside the project and reach only websites you allow (it uses `bubblewrap` and `socat`, which are installed), and it asks you less often. Updates come with the system (`paru`).
 - **Tailscale:** connects this PC to your other devices over a private network. The service runs from the first boot; sign in once with `sudo tailscale up --operator=$USER`, which prints a login link, then `tailscale status` lists your devices. The firewall allows traffic from your tailnet.
@@ -366,7 +366,7 @@ Drivers and audio/Bluetooth packages are chosen in `scripts/drivers.sh` and `scr
 |---|---|
 | `base` | pacman.conf tweaks (color, parallel downloads), multilib, fastest mirrors, full upgrade |
 | `aur` | Installs `paru` (AUR helper) |
-| `drivers` | CPU microcode, GPU drivers by vendor; NVIDIA early KMS |
+| `drivers` | CPU microcode, GPU drivers by vendor; NVIDIA early KMS and GPU access in Docker containers |
 | `audio-bluetooth` | PipeWire + WirePlumber, BlueZ + Blueman (replaces jack2 and PulseAudio if present) |
 | `packages` | `packages/pacman.txt` + `packages/aur.txt`; picks fuzzel or fuzzel-git |
 | `hyprland` | Hyprland ecosystem + fonts |
@@ -392,7 +392,7 @@ dotfiles/local/share/      files linked one by one into ~/.local/share (tray ico
 themes/                    color themes: palettes, templates, arch-theme
 dotfiles/optional/         files enabled per machine (NVIDIA env)
 settings/                  Settings app + display layout logic and tests
-tests/                     repo checks (SOFTWARE-LIST.md in sync with the package lists; network/Bluetooth tray icons start once, side by side)
+tests/                     repo checks (SOFTWARE-LIST.md in sync with the package lists; network/Bluetooth tray icons start once, side by side; Docker gets the GPU on NVIDIA PCs only)
 sddm/                      login screen theme and wallpaper sync
 boot/                      GRUB menu order and rebuild (script, helper, pacman hook)
 ```

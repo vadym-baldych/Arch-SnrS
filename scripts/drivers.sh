@@ -61,6 +61,12 @@ if grep -q 'nvidia' <<<"$gpus"; then
     sudo pacman -Rdd --noconfirm "${nvidia_old[@]}"
   fi
   pacman_install "${nvidia_all_pkgs[@]}"
+  # GPU inside Docker containers (CUDA, AI models): `docker run --gpus all` or
+  # `--device nvidia.com/gpu=all`, Compose's `gpus: all`. The package's own
+  # nvidia-cdi-refresh service (on by default, ordered before Docker) rewrites
+  # the GPU description Docker reads (/var/run/cdi/nvidia.yaml) at boot and
+  # after driver updates, so nothing to configure here.
+  pacman_install nvidia-container-toolkit
 
   echo 'options nvidia_drm modeset=1 fbdev=1' | sudo tee /etc/modprobe.d/nvidia.conf >/dev/null
 
