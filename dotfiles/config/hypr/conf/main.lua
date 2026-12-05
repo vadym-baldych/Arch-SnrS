@@ -108,7 +108,7 @@ hl.window_rule({
 -- Games keep both.
 hl.window_rule({
     name  = "no-mode-switch-browsers-video",
-    match = { class = "(?i)(.*(google-chrome|chromium|firefox|librewolf|brave|mpv|vlc|celluloid|discord|telegram|notion|thunderbird).*|code|code-oss|code-url-handler)" },
+    match = { class = "(?i)(.*(google-chrome|chromium|firefox|librewolf|brave|mpv|vlc|celluloid|discord|telegram|notion|thunderbird).*|code|code-oss|code-url-handler|com\\.microsoft\\.VSCode)" },
     no_vrr      = true,
     no_auto_hdr = true,
 })
