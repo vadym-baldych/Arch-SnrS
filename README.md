@@ -198,7 +198,7 @@ The top bar (Waybar) is a row of "islands". From left to right:
 | Now playing | Play/pause | Scroll: previous/next track. Hidden when nothing plays |
 | ⌨ EN / UA | Switch keyboard layout | Current keyboard layout; `SUPER + Space` switches too |
 | Battery (laptops only) | | Hover: time left. Accent below 30%, red below 15% |
-| CPU load + temp │ GPU load + temp │ RAM used/total | CPU, RAM: open btop. GPU: open nvtop | Hover: details (GPU model, VRAM, swap). Turns red at 85°C |
+| CPU load + temp │ GPU load + temp, VRAM used/total │ RAM used/total | CPU, RAM: open btop. GPU: open nvtop | Hover: details (GPU model, VRAM, swap). Turns red at 85°C |
 | Tray | App tray icons, all in the theme's text color like the rest of the bar (network, Bluetooth, Steam, Telegram, Discord, OBS, Heroic, Lutris, Chrome, Hermes, Strata; red/yellow/accent for warnings and alerts) | |
 | ⚙ | Settings | |
 | ⏻ | Power menu | |

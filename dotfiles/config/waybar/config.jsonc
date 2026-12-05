@@ -83,7 +83,7 @@
   },
   "group/hw": {
     "orientation": "horizontal",
-    // CPU load/temp | GPU load/temp | RAM used/total
+    // CPU load/temp | GPU load/temp, VRAM used/total | RAM used/total
     "modules": ["cpu", "temperature", "custom/gpu", "memory"]
   },
   "cpu": {
@@ -103,7 +103,7 @@
     "on-click": "kitty -e btop"
   },
   "custom/gpu": {
-    // Streams load and temperature (NVIDIA via nvidia-smi, AMD via sysfs).
+    // Streams load, temperature and VRAM (NVIDIA via nvidia-smi, AMD via sysfs).
     "exec": "~/.config/waybar/scripts/gpu-status",
     "return-type": "json",
     "format": "<span alpha='60%'>GPU</span> {}",
