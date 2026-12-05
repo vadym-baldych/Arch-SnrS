@@ -377,7 +377,7 @@ Not packages: tools from this repo that the installer puts on the PC.
 | Tool | What it is | Where |
 |---|---|---|
 | `hypr-settings` | The Settings app | `settings/hypr-settings.py` |
-| `arch-theme` | Color theme and accent switcher (also colors Thunderbird, GitKraken, the Godot editor and the tray icons) | `themes/arch-theme` |
+| `arch-theme` | Color theme and accent switcher: the desktop's config colors, plus Thunderbird, GitKraken, the Godot editor, the login screen, the GRUB menu, Papirus folder colors, the tray icons, the power menu icons and the fastfetch logo | `themes/arch-theme` |
 | Ember login screen | SDDM theme: wallpaper behind frosted glass | `sddm/ember/` |
 | `ember-login-wallpaper` | Copies your wallpaper to the login screen | `sddm/ember-login-wallpaper` |
 | GRUB theme | Boot menu in the desktop's theme colors (GRUB only); `arch-snrs-grub-sync` copies it to `/boot` | `themes/templates/grub-theme.txt`, `themes/grub/` |
