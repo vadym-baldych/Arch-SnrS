@@ -42,6 +42,10 @@ if grep -q 'nvidia' <<<"$gpus"; then
 
   # Marker for the dotfiles step, which then enables dotfiles/optional/nvidia.lua.
   touch "$ROOT/.nvidia-detected"
+elif [[ -n "$gpus" ]]; then
+  # No NVIDIA card (any more): drop its Hyprland settings. Kept when lspci
+  # found no GPU at all, since that says nothing about the card.
+  rm -f "$ROOT/.nvidia-detected"
 fi
 
 # Hardware video acceleration / diagnostics

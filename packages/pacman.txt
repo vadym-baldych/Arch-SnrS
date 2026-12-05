@@ -60,7 +60,8 @@ gparted             # partition editor (resize, move, create partitions)
 xorg-xhost          # lets GParted (runs as root) open its window on Wayland
 
 # --- Apps ---
-librewolf           # privacy-focused Firefox fork (second browser next to Chrome)
+chromium            # web browser, the default (open-source base of Google Chrome)
+librewolf           # privacy-focused Firefox fork (second browser)
 thunar
 thunar-archive-plugin
 thunar-volman
@@ -106,8 +107,10 @@ nodejs
 npm
 rustup
 go
-docker
-# docker compose comes with docker-desktop (packages/aur.txt)
+code                # VS Code, open-source build (extensions from Open VSX)
+docker              # containers (starts on first use: docker.socket)
+docker-compose      # `docker compose`
+docker-buildx       # `docker buildx`, the build backend docker build uses
 
 # --- Game development ---
 godot               # 2D/3D game engine and editor

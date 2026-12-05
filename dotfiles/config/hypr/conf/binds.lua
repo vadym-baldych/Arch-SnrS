@@ -59,7 +59,7 @@ bind("launcher",    "Apps", "App launcher",        mainMod .. " + D",         ex
 bind("cheatsheet",  "Apps", "Shortcut cheat sheet", mainMod .. " + I",        exec("hypr-settings --cheatsheet"))
 bind("settings",    "Apps", "Settings",            mainMod .. " + comma",     exec("hypr-settings"))
 bind("lock",        "Apps", "Lock screen",         mainMod .. " + L",         exec("hyprlock"))
-bind("power",       "Apps", "Power menu",          mainMod .. " + SHIFT + E", exec("~/.config/wlogout/power-menu"))
+bind("power",       "Apps", "Power menu",          mainMod .. " + SHIFT + E", exec("~/.config/hypr/scripts/power-menu"))
 bind("clipboard",   "Apps", "Clipboard history",   mainMod .. " + SHIFT + V",
      exec("~/.config/hypr/scripts/clipboard"))
 bind("theme",       "Apps", "Pick a theme",        mainMod .. " + SHIFT + T", exec("arch-theme pick"))

@@ -3,9 +3,11 @@ HISTSIZE=50000
 SAVEHIST=50000
 setopt SHARE_HISTORY HIST_IGNORE_DUPS AUTO_CD
 
-# Commands installed for this user only (Strata's `strata`, pip --user, ...)
+# Commands installed for this user only (Strata's `strata`, Hermes's `hermes`,
+# pip --user, ...). Written as `export PATH=`: installers that add this line
+# themselves see it and leave this file (part of the repo) alone.
 typeset -U path
-path=(~/.local/bin $path)
+export PATH="$HOME/.local/bin:$PATH"
 
 autoload -Uz compinit && compinit
 
@@ -41,10 +43,4 @@ source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zs
 if [[ -o interactive && -n $KITTY_WINDOW_ID && $ARCH_SNRS_FF_SHOWN != "$KITTY_PID-$KITTY_WINDOW_ID" ]]; then
   export ARCH_SNRS_FF_SHOWN="$KITTY_PID-$KITTY_WINDOW_ID"
   ff
-fi
-
-# Autostart Hyprland on tty1 when not using a display manager.
-# (SDDM is enabled by default, so this is a fallback only.)
-if [[ -z $DISPLAY && -z $WAYLAND_DISPLAY && $XDG_VTNR -eq 1 && -z $SDDM_SESSION ]] && command -v uwsm >/dev/null && uwsm check may-start 2>/dev/null; then
-  : # exec uwsm start hyprland.desktop
 fi

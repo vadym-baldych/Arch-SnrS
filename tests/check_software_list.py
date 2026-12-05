@@ -3,7 +3,8 @@
 
 Installed: packages/*.txt (except removed.txt), `pacman_install` calls in
 scripts/*.sh, and paru-bin (scripts/aur.sh).
-Removed: packages/removed.txt and `pacman -Rns` calls in scripts/*.sh.
+Removed: packages/removed.txt and `pacman -R`/`-Rn`/`-Rns` calls in scripts/*.sh
+(not `-Rdd`: those swap a package for another and are documented as installs).
 Run: python3 tests/check_software_list.py   (exit code 1 on mismatch)
 """
 import glob
@@ -59,7 +60,7 @@ def main():
         if os.path.basename(path) != "removed.txt":
             installed |= read_list(path)
     removed = read_list(os.path.join(ROOT, "packages", "removed.txt"))
-    removed |= script_packages(r"pacman -Rns( --noconfirm)?")
+    removed |= script_packages(r"pacman -Rn?s?( --noconfirm)?(?= )")
 
     doc_installed, doc_removed = documented()
     problems = []

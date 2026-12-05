@@ -5,7 +5,7 @@ log "Tuning pacman.conf"
 sudo sed -i \
   -e 's/^#Color/Color/' \
   -e 's/^#VerbosePkgLists/VerbosePkgLists/' \
-  -e 's/^#ParallelDownloads.*/ParallelDownloads = 10/' \
+  -e 's/^#\?ParallelDownloads.*/ParallelDownloads = 10/' \
   /etc/pacman.conf
 grep -q '^ILoveCandy' /etc/pacman.conf || sudo sed -i '/^Color/a ILoveCandy' /etc/pacman.conf
 

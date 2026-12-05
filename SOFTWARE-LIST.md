@@ -137,9 +137,9 @@ Sources: official repos (pacman) unless marked **AUR**. Drivers marked *Intel*, 
 | Package | What it is | Source |
 |---|---|---|
 | `waybar` | Top bar | `packages/hyprland.txt` |
-| `fuzzel-git` | App launcher and pick lists (clipboard, themes) (**AUR**; latest code, because fuzzel 1.15.0's mouse wheel scrolling is broken) | `packages/aur.txt` |
+| `fuzzel-git` | App launcher and pick lists (clipboard, themes, power menu) (**AUR**; latest code, because fuzzel 1.15.0's mouse wheel scrolling is broken; used only while the official repos have 1.15.0) | `packages/aur.txt` |
+| `fuzzel` | The same launcher from the official repos: used instead of `fuzzel-git` once they have a release newer than 1.15.0 (switched automatically), or if `fuzzel-git` fails to build | `scripts/packages.sh` |
 | `mako` | Notifications | `packages/hyprland.txt` |
-| `wlogout` | Power menu (**AUR**) | `packages/aur.txt` |
 
 ## Wallpaper
 
@@ -289,9 +289,8 @@ Set as the default for their file types by `scripts/default-apps.sh`.
 
 | Package | What it is | Source |
 |---|---|---|
+| `chromium` | Chromium web browser (the open-source base of Google Chrome), the default (change in Settings → Default browser). Also runs Notion as an app window (Notion in the launcher) | `packages/pacman.txt` |
 | `librewolf` | Privacy-focused Firefox fork: no telemetry, uBlock Origin built in | `packages/pacman.txt` |
-| `google-chrome` | Google Chrome web browser, the default (change in Settings → Default browser) (**AUR**; Google's official build) | `packages/aur.txt` |
-| `notion-app-electron` | Notion: notes, docs, wikis, tasks (**AUR**; the official app repackaged for Linux) | `packages/aur.txt` |
 
 ## Chat
 
@@ -316,11 +315,9 @@ Set as the default for their file types by `scripts/default-apps.sh`.
 
 | Package | What it is | Source |
 |---|---|---|
-| `visual-studio-code-bin` | Code editor (**AUR**) | `packages/aur.txt` |
+| `code` | VS Code, open-source build (Code - OSS); extensions come from Open VSX instead of Microsoft's marketplace | `packages/pacman.txt` |
 | `gitkraken` | Git GUI: history graph, branches, merges (**AUR**; free for public repos, paid plan for private ones) | `packages/aur.txt` |
 | `claude-code` | Claude Code: Anthropic's AI coding agent in the terminal (`claude`) (**AUR**; Anthropic's official build, updated with the system instead of by itself) | `packages/aur.txt` |
-| `hermes-agent` | Hermes Agent: Nous Research's AI agent with tools, web browsing and automation (`hermes`) (**AUR**; built from source) | `packages/aur.txt` |
-| `hermes-agent-desktop` | Hermes desktop app: chat, voice, files and settings for Hermes Agent (**AUR**; Nous Research's official app, built from the same source) | `packages/aur.txt` |
 | `cmake` | C/C++ build system | `packages/pacman.txt` |
 | `python` | Python | `packages/pacman.txt` |
 | `python-pip` | Python package installer | `packages/pacman.txt` |
@@ -328,8 +325,9 @@ Set as the default for their file types by `scripts/default-apps.sh`.
 | `npm` | JavaScript package manager | `packages/pacman.txt` |
 | `rustup` | Rust toolchain installer | `packages/pacman.txt` |
 | `go` | Go | `packages/pacman.txt` |
-| `docker` | Containers | `packages/pacman.txt` |
-| `docker-desktop` | Docker Desktop: containers, images and volumes in a window; runs Docker in its own VM; includes `docker compose` (replaces the `docker-compose` package) (**AUR**) | `packages/aur.txt` |
+| `docker` | Containers; the engine starts on first use (`docker.socket`), and you're in the `docker` group (no sudo needed) | `packages/pacman.txt` |
+| `docker-compose` | `docker compose`: multi-container apps from a compose file | `packages/pacman.txt` |
+| `docker-buildx` | `docker buildx`: the build backend `docker build` uses | `packages/pacman.txt` |
 
 ## Game development
 
@@ -380,12 +378,13 @@ Not packages: tools from this repo that the installer puts on the PC.
 
 ## Official downloads
 
-Not packages: apps the installer downloads from their makers' own releases (checked against the release's SHA-256 sums), because a package couldn't update them the way the app does.
+Not packages: apps the installer gets from their makers' own installers and releases, because a package couldn't update them the way the app does. Strata is pinned to one release and checked against SHA-256 sums written in `scripts/strata.sh`.
 
 | App | What it is | Where |
 |---|---|---|
 | Strata | Runs large AI models (LLMs) locally on your graphics card and RAM: chat app plus a local OpenAI/Anthropic-compatible API for coding tools; downloads the engine for your GPU on first start. The official AppImage in `~/.local/share/strata/desktop`, updated by the app itself (Settings → About) | `scripts/strata.sh` |
 | `strata` | Strata's terminal app (`strata launch`, `strata update`), from Strata's own installer into `~/.local/share/strata/terminal`, linked in `~/.local/bin` | `scripts/strata.sh` |
+| `hermes` | Hermes Agent: Nous Research's AI agent with tools, web browsing and automation, plus its desktop app (chat, voice, files, settings). Nous Research's own installer, into `~/.hermes`, linked in `~/.local/bin`; `hermes update` keeps both current, `hermes setup` adds API keys | `scripts/hermes.sh` |
 
 ## Removed
 
@@ -399,7 +398,14 @@ Uninstalled on every run if still present (see `packages/removed.txt`).
 | `obsidian` | Replaced by Notion | `packages/removed.txt` |
 | `wofi` | Replaced by `fuzzel`: wofi could launch the previously highlighted app and drew overlapping rows | `packages/removed.txt` |
 | `neovim` | Replaced by `nano` as the terminal text editor | `packages/removed.txt` |
-| `firefox` | LibreWolf (Firefox-based) covers it; Chrome stays the default browser | `packages/removed.txt` |
+| `firefox` | LibreWolf (Firefox-based) covers it | `packages/removed.txt` |
 | `strata-app` | Replaced by Strata's official AppImage (see [Official downloads](#official-downloads)): the AUR package was built from source and couldn't update itself | `packages/removed.txt` |
+| `visual-studio-code-bin` | Replaced by `code` (official repos, open-source build) | `packages/removed.txt` |
+| `google-chrome` | Replaced by `chromium` (official repos) | `packages/removed.txt` |
+| `notion-app-electron` | Replaced by Notion as a Chromium app window (Notion has no Linux app; this was a community repackage) | `packages/removed.txt` |
+| `docker-desktop` | Replaced by `docker` + `docker-compose` (official repos, no VM). Its data in `~/.docker/desktop` is left for you to delete | `packages/removed.txt`, `scripts/packages.sh` |
+| `wlogout` | Replaced by a power menu in the launcher (`hypr/scripts/power-menu`); wlogout was no longer updated | `packages/removed.txt` |
+| `hermes-agent` | Replaced by Nous Research's own installer (see [Official downloads](#official-downloads)) | `packages/removed.txt` |
+| `hermes-agent-desktop` | Replaced by Nous Research's own installer (see [Official downloads](#official-downloads)) | `packages/removed.txt` |
 | `pulseaudio` | Replaced by PipeWire | `scripts/audio-bluetooth.sh` |
 | `pulseaudio-bluetooth` | Replaced by PipeWire | `scripts/audio-bluetooth.sh` |

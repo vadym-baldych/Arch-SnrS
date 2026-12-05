@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Notion
+Comment=Notes, docs, wikis and tasks (notion.so in its own Chromium window)
+Exec=chromium --app=https://www.notion.so
+Icon=notion
+StartupWMClass=chrome-www.notion.so__-Default
+Categories=Office;
+Terminal=false

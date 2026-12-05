@@ -126,15 +126,14 @@
     "icons": {
       "discord_status_icon_*": "arch-snrs-discord-symbolic",
       "Discord_status_icon_*": "arch-snrs-discord-symbolic",
-      "Docker Desktop_status_icon_*": "arch-snrs-docker-symbolic",
-      "Notion_status_icon_*": "arch-snrs-notion-symbolic",
       "Heroic_status_icon_*": "arch-snrs-heroic-symbolic",
       "heroic_status_icon_*": "arch-snrs-heroic-symbolic",
       "chrome_status_icon_*": "arch-snrs-chrome-symbolic",
       "Hermes_status_icon_*": "arch-snrs-hermes-symbolic",
       "hermes_status_icon_*": "arch-snrs-hermes-symbolic",
       "steam": "arch-snrs-steam-symbolic",
-      "net.lutris.Lutris": "arch-snrs-lutris-symbolic"
+      "net.lutris.Lutris": "arch-snrs-lutris-symbolic",
+      "tray-icon tray app strata-tray": "arch-snrs-strata-symbolic"
     }
   },
   "custom/settings": {
@@ -145,6 +144,6 @@
   "custom/power": {
     "format": "⏻",
     "tooltip-format": "Power menu (SUPER+SHIFT+E)",
-    "on-click": "~/.config/wlogout/power-menu"
+    "on-click": "~/.config/hypr/scripts/power-menu"
   }
 }

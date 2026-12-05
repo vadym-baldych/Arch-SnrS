@@ -2,7 +2,7 @@
 Description=Watch the desktop wallpaper for the login screen
 
 [Path]
-PathChanged=%h/.config/waypaper/config.ini
+PathChanged=%E/waypaper/config.ini
 Unit=ember-login-wallpaper.service
 
 [Install]

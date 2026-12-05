@@ -37,6 +37,9 @@ remove_app_data() {
     rm -rf -- "$d"
   done
 }
+# wlogout: its folder in ~/.config (colors and icons arch-theme drew for it),
+# left when the repo stopped shipping it.
+remove_app_data wlogout "${XDG_CONFIG_HOME:-$HOME/.config}/wlogout"
 # Firefox: profiles (bookmarks, passwords, history), extensions and cache, in
 # the old place (~/.mozilla) and the one newer versions use (~/.config/mozilla).
 # LibreWolf keeps its own in ~/.librewolf.

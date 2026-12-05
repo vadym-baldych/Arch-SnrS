@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Power menu: lock, sleep, log out, restart, shut down, in the launcher (fuzzel,
+# so it follows the theme). Running it again (or Esc) closes it.
+# Hibernate is left out: swap is zram (in RAM), which can't hold a hibernate image.
+pkill -x fuzzel && exit 0
+
+choice="$(printf '%s\t%s\0icon\x1f%s\n' \
+    lock     "Lock"      system-lock-screen \
+    suspend  "Sleep"     system-suspend \
+    logout   "Log out"   system-log-out \
+    reboot   "Restart"   system-reboot \
+    shutdown "Shut down" system-shutdown \
+  | fuzzel --dmenu --no-sort --with-nth=2 --accept-nth=1 \
+      --prompt "Power ❯ " --placeholder "Lock, sleep, log out…" \
+      --width 26 --lines 5 --line-height 32)"
+
+case "$choice" in
+  lock)     pidof hyprlock || hyprlock ;;
+  suspend)  systemctl suspend ;;
+  logout)   uwsm stop || hyprctl dispatch 'hl.dsp.exit()' ;;
+  reboot)   systemctl reboot ;;
+  shutdown) systemctl poweroff ;;
+esac

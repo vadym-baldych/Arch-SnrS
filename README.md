@@ -73,7 +73,7 @@ An update:
 
 | Reset to the repo version | Kept as you set it |
 |---|---|
-| Hyprland config and keybinds, Waybar, kitty, mako, hyprlock, wlogout, starship, fastfetch, cava | Wallpaper (desktop and login screen), color theme and custom accent |
+| Hyprland config and keybinds, power menu, Waybar, kitty, mako, hyprlock, starship, fastfetch, cava | Wallpaper (desktop and login screen), color theme and custom accent |
 | GTK colors, icons, fonts, login screen theme | Display layout, primary display, bar placement (Settings → Displays), mouse and touchpad settings |
 | Default apps (what opens on click) | Volume, audio devices, Bluetooth pairings, Wi-Fi networks |
 | System tweaks (pacman.conf, zram, firewall, services) | Users, power mode, dark/light choice, btop options |
@@ -179,7 +179,7 @@ These work on the lock screen too.
 |---|---|
 | Launcher | Type to search, `↑ ↓` to choose, `Enter` to open, `Esc` to close |
 | Clipboard history | Same as the launcher; `Shift + Delete` removes an entry; **Clear history** at the top (or `Ctrl + Shift + Delete`) empties it |
-| Power menu | `L` lock, `S` sleep, `E` log out, `R` restart, `P` shut down, `Esc` cancel |
+| Power menu | Lock, Sleep, Log out, Restart, Shut down in the launcher: `↑ ↓` or type to pick, `Enter`, `Esc` to cancel |
 | Lock screen | Type your password, `Enter` |
 | Login screen | Type your password, `Enter`; click the session name to switch session |
 
@@ -199,7 +199,7 @@ The top bar (Waybar) is a row of "islands". From left to right:
 | ⌨ EN / UA | Switch keyboard layout | Current keyboard layout; `SUPER + Space` switches too |
 | Battery (laptops only) | | Hover: time left. Accent below 30%, red below 15% |
 | CPU load + temp │ GPU load + temp │ RAM used/total | CPU, RAM: open btop. GPU: open nvtop | Hover: details (GPU model, VRAM, swap). Turns red at 85°C |
-| Tray | App tray icons, all in the theme's text color like the rest of the bar (network, Bluetooth, Steam, Telegram, Discord, Docker Desktop, Notion, OBS, Heroic, Lutris, Chrome, Hermes; red/yellow/accent for warnings and alerts) | |
+| Tray | App tray icons, all in the theme's text color like the rest of the bar (network, Bluetooth, Steam, Telegram, Discord, OBS, Heroic, Lutris, Chromium, Hermes, Strata; red/yellow/accent for warnings and alerts) | |
 | ⚙ | Settings | |
 | ⏻ | Power menu | |
 
@@ -217,10 +217,13 @@ The top bar (Waybar) is a row of "islands". From left to right:
 - **Night light / dark style / Wi-Fi / Bluetooth** are switches in Settings.
 - **Wallpaper:** put images in `~/Pictures/Wallpapers`, then pick one in Settings → Wallpaper. The login screen follows automatically.
 - **Languages:** the system is in English, and you can type in English or Ukrainian: `SUPER + Space` or a click on EN/UA in the bar switches the layout. Both locales are installed, with spellchecking in LibreOffice and the browsers, and LibreOffice's Ukrainian language pack.
-- **Default browser:** Chrome (LibreWolf is installed too). Pick another in Settings → Default browser; updates keep your choice.
+- **Default browser:** Chromium (LibreWolf is installed too). Pick another in Settings → Default browser; updates keep your choice.
 - **Email:** Thunderbird; email links open in it. Add your account on first start (Gmail and Outlook sign in through their own login page).
 - **Recording and streaming:** OBS Studio. Add a **Screen Capture (PipeWire)** source and pick a screen or window in the dialog; for GPU encoding choose an **NVENC** encoder in Settings → Output.
-- **Docker Desktop:** in the launcher; it doesn't start at login (turn that on in its Settings → General if you want). It runs Docker in a small VM (your user is in the `kvm` group; log out and in once after installing). Signing in to Docker Hub inside it needs `pass` set up: `gpg --generate-key`, then `pass init <your key id>`. Lower its memory limit in Docker Desktop → Settings → Resources if you need RAM for games, and quit it when you're not using it.
+- **Docker:** `docker` and `docker compose` in the terminal. The engine starts the first time you use it, not at boot. Your user is in the `docker` group, so no `sudo` is needed (log out and in once after installing); that group is as powerful as root.
+- **Notion:** in the launcher, as notion.so in its own Chromium window (Notion has no Linux app).
+- **VS Code:** the open-source build (`code`); extensions come from Open VSX.
+- **Hermes Agent:** run `hermes setup` once to add your API keys; the desktop app is in the launcher. `hermes update` updates both.
 - **Tailscale:** connects this PC to your other devices over a private network. The service runs from the first boot; sign in once with `sudo tailscale up --operator=$USER`, which prints a login link, then `tailscale status` lists your devices. The firewall allows traffic from your tailnet.
 
 ## Settings app
@@ -293,7 +296,7 @@ Running apps reload right away. GTK apps that are already open pick up new color
 | Lock screen | `hyprlock-colors.conf` → `~/.config/hypr/colors.conf` |
 | Top bar | `waybar-colors.css`, `waybar-theme.jsonc` (clock calendar) → `~/.config/waybar/` |
 | Launcher | `fuzzel.ini` → `~/.config/fuzzel/fuzzel.ini` |
-| Power menu | `wlogout-colors.css` → `~/.config/wlogout/colors.css`; icons from `wlogout/*.svg` → `~/.config/wlogout/icons` (accent color, dark on the highlighted tile) |
+| Power menu | Uses the launcher's colors (`fuzzel.ini`) |
 | Terminal | `kitty-theme.conf` → `~/.config/kitty/current-theme.conf` |
 | Notifications, cava, prompt, btop | `mako.conf`, `cava.conf`, `starship.toml`, `btop.theme` → their config files |
 | GTK3 / GTK4 apps | `gtk3.css`, `gtk4.css` → `~/.config/gtk-*/gtk.css` |
@@ -309,7 +312,7 @@ The terminal, file manager, launcher and Settings app are 85% opaque, and Hyprla
 
 Windows open by growing from 94% and fading in (350 ms, with most of the motion in the first ~120 ms and no bounce), and close faster (160 ms). Moving and resizing glide to their new place without overshoot. The launcher and notifications open the same way, a bit more subtly; right-click menus fade in quickly. To change the timing, edit the `hl.animation` lines in `conf/theme.lua` (speed is in tenths of a second).
 
-Layout and effects (gaps, rounding, blur, animations) are shared by all themes and live in `dotfiles/config/hypr/conf/theme.lua`, `waybar/style.css` and `wlogout/style.css` (the launcher's layout is in its template).
+Layout and effects (gaps, rounding, blur, animations) are shared by all themes and live in `dotfiles/config/hypr/conf/theme.lua`, and `waybar/style.css` (the launcher's and power menu's layout is in the launcher template).
 
 **Adding a theme:** copy a file in `themes/palettes/`, rename it and change the colors. `folder` is a [Papirus folder color](https://github.com/PapirusDevelopmentTeam/papirus-folders) and `gtk_accent` a GNOME accent name (blue, teal, green, yellow, orange, red, pink, purple, slate). It shows up in Settings and `arch-theme list` immediately.
 
@@ -329,7 +332,7 @@ sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/ember
 - **Proton:** install GE-Proton through **ProtonUp-Qt** for games that need it.
 - **Other stores:** **Heroic** (Epic, GOG, Amazon) and **Lutris**.
 - **Adaptive sync** (G-Sync/FreeSync) is on for fullscreen games only. Browsers, video players and chat apps never switch it (or HDR) on, so fullscreen YouTube doesn't blank the screen while the monitor changes mode. Change it per monitor in Settings → Displays, and enable it in your monitor's own menu too. If VRR ever gets stuck on outside a game (the screen flickers or dims), a notification tells you; logging out and back in fixes it.
-- **Memory:** swap is compressed RAM (zram). The biggest RAM users are apps left open in the background: quit Docker Desktop, Discord and Steam's background mode when you game, and keep Chrome's Memory Saver on.
+- **Memory:** swap is compressed RAM (zram). The biggest RAM users are apps left open in the background: quit Discord and Steam's background mode when you game, stop containers you don't need (`docker compose down`), and keep Chromium's Memory Saver on.
 - **Games on an NTFS drive:** Steam and Heroic can install games there, but mount it at boot on a fixed path so the library is always found. Get its UUID with `lsblk -f`, then add a line to `/etc/fstab` (`nofail` lets the PC boot without it):
   ```
   UUID=<uuid>  /mnt/games  ntfs3  uid=1000,gid=1000,iocharset=utf8,prealloc,nofail,x-gvfs-show  0 0
@@ -349,10 +352,13 @@ The package lists are plain text, one package per line:
 | `packages/hyprland.txt` | Hyprland ecosystem, bar, launcher, screenshots, clipboard, theme, Settings app libraries |
 | `packages/fonts.txt` | JetBrainsMono Nerd Font, Noto (incl. CJK and emoji), Liberation |
 | `packages/gaming.txt` | Steam, Wine, GameMode, MangoHud, Gamescope, Lutris, 32-bit libraries |
-| `packages/aur.txt`, `gaming-aur.txt` | VS Code, Google Chrome, GitKraken, Docker Desktop, Notion, Claude Code, Hermes Agent and its desktop app, waypaper, wlogout, Ukrainian dictionary, papirus-folders, ProtonUp-Qt, Heroic |
+| `packages/aur.txt`, `gaming-aur.txt` | GitKraken, Claude Code, waypaper, fuzzel-git (until the official fuzzel is fixed), Ukrainian dictionary, papirus-folders, ProtonUp-Qt, Heroic |
 | `packages/removed.txt` | Packages to uninstall (dropped from the lists) |
 
-Strata (local AI models) isn't a package: `scripts/strata.sh` downloads the official AppImage, which updates itself from its Settings, and Strata's terminal app (`strata`).
+Two apps aren't packages:
+
+- **Strata** (local AI models): `scripts/strata.sh` downloads the official AppImage, which updates itself from its Settings, and Strata's terminal app (`strata`). New installs get the release pinned in that script, checked against the SHA-256 sums written there.
+- **Hermes Agent** and its desktop app: `scripts/hermes.sh` runs Nous Research's own installer; `hermes update` keeps them current.
 
 Drivers and audio/Bluetooth packages are chosen in `scripts/drivers.sh` and `scripts/audio-bluetooth.sh`: microcode, NVIDIA/AMD/Intel GPU drivers, PipeWire, BlueZ.
 
@@ -365,17 +371,18 @@ Drivers and audio/Bluetooth packages are chosen in `scripts/drivers.sh` and `scr
 | `base` | pacman.conf tweaks (color, parallel downloads), multilib, fastest mirrors, full upgrade |
 | `aur` | Installs `paru` (AUR helper) |
 | `drivers` | CPU microcode, GPU drivers by vendor; NVIDIA early KMS |
-| `audio-bluetooth` | PipeWire + WirePlumber, BlueZ + Blueman (replaces jack2 if present) |
-| `packages` | `packages/pacman.txt` + `packages/aur.txt` |
-| `strata` | Strata's official AppImage + launcher entry and its terminal app (`strata`), when missing; afterwards they update themselves |
+| `audio-bluetooth` | PipeWire + WirePlumber, BlueZ + Blueman (replaces jack2 and PulseAudio if present) |
+| `packages` | `packages/pacman.txt` + `packages/aur.txt`; picks fuzzel or fuzzel-git |
+| `strata` | Strata's official AppImage + launcher entry and its terminal app (`strata`), pinned release, when missing; afterwards they update themselves |
+| `hermes` | Hermes Agent and its desktop app from Nous Research's installer, when missing; afterwards `hermes update` |
 | `hyprland` | Hyprland ecosystem + fonts |
 | `gaming` | Gaming packages, GameMode group |
 | `dotfiles` | Symlinks `dotfiles/config/*` into `~/.config`, `dotfiles/home/*` into `~` and the files in `dotfiles/local/share` into `~/.local/share`; zsh as login shell |
 | `settings-app` | Installs the Settings app and the wallpaper picker config |
 | `theme` | Installs `arch-theme` and applies your color theme; GTK theme, icons, fonts, login screen + wallpaper sync |
 | `default-apps` | Sets which app opens each file type |
-| `services` | NetworkManager, SDDM, Tailscale, firewall (ufw: deny incoming except Tailscale), zram, SSD trim, package cache cleanup, power profiles |
-| `removals` | Uninstalls packages listed in `packages/removed.txt`, then deletes Firefox's data once it's uninstalled |
+| `services` | NetworkManager, SDDM, Tailscale, firewall (ufw: deny incoming except Tailscale), zram, SSD trim, package cache cleanup, power profiles, Docker (on first use) |
+| `removals` | Uninstalls packages listed in `packages/removed.txt`, then deletes Firefox's data and wlogout's config once they're uninstalled |
 | `reload` | Reloads Hyprland, Waybar, mako and kitty when run inside the desktop |
 
 ## Repository layout
@@ -405,7 +412,7 @@ sddm/                      login screen theme and wallpaper sync
 
 hypridle and hyprlock still use their own `.conf` files.
 
-**Files written on the PC** (git-ignored, kept across updates): `hypr/monitors.lua`, `hypr/input.lua`, `hypr/keybinds.lua`, `hypr/conf/nvidia.lua`, `waybar/output.jsonc`, and the color files `arch-theme` generates (`hypr/colors.*`, `waybar/colors.css`, `waybar/theme.jsonc`, `wlogout/colors.css`, `kitty/current-theme.conf`).
+**Files written on the PC** (git-ignored, kept across updates): `hypr/monitors.lua`, `hypr/input.lua`, `hypr/keybinds.lua`, `hypr/conf/nvidia.lua`, `waybar/output.jsonc`, and the color files `arch-theme` generates (`hypr/colors.*`, `waybar/colors.css`, `waybar/theme.jsonc`, `kitty/current-theme.conf`).
 
 ## Customizing
 

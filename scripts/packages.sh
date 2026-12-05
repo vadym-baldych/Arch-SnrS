@@ -1,26 +1,36 @@
 #!/usr/bin/env bash
 # Install package lists from packages/.
 
+# Docker Desktop (AUR, used before) conflicts with docker-compose from the
+# list below, so it goes first. Its data in ~/.docker/desktop (its VM's images
+# and containers) is left for you to delete.
+if pacman -Qq docker-desktop &>/dev/null; then
+  log "Replacing Docker Desktop with docker + docker-compose (official repos)"
+  sudo pacman -Rns --noconfirm docker-desktop
+fi
+
 log "Installing official repo packages"
 mapfile -t pkgs < <(read_list "$ROOT/packages/pacman.txt")
 pacman_install "${pkgs[@]}"
 
-# The launcher comes from fuzzel-git until a fuzzel release after 1.15.0
-# (its mouse wheel scrolling is broken). The two conflict, so swap them here;
-# if the build fails, the repo fuzzel goes back so there's still a launcher.
-if pacman -Qq fuzzel &>/dev/null && ! pacman -Qq fuzzel-git &>/dev/null; then
-  log "Replacing fuzzel with fuzzel-git (fixes mouse wheel scrolling)"
-  sudo pacman -Rdd --noconfirm fuzzel
-  aur_install fuzzel-git || { warn "fuzzel-git failed to build; keeping fuzzel"; pacman_install fuzzel; }
-fi
-
-# Docker Desktop brings its own `docker compose` and conflicts with the
-# docker-compose package, so swap them here; if the build fails, the repo
-# docker-compose goes back.
-if pacman -Qq docker-compose &>/dev/null && ! pacman -Qq docker-desktop &>/dev/null; then
-  log "Replacing docker-compose with Docker Desktop (it includes compose)"
-  sudo pacman -Rdd --noconfirm docker-compose
-  aur_install docker-desktop || { warn "docker-desktop failed to build; keeping docker-compose"; pacman_install docker-compose; }
+# The launcher: fuzzel 1.15.0's mouse wheel scrolling is broken, so the latest
+# code (fuzzel-git, AUR) is used until the official repos have a newer fuzzel;
+# then it switches back to that by itself. The two conflict, so swap them here.
+FUZZEL_BROKEN=1.15.0
+fuzzel_repo="$(LC_ALL=C pacman -Si fuzzel 2>/dev/null | sed -n 's/^Version *: *//p' | head -n1)"
+if [[ -n "$fuzzel_repo" ]] && (( $(vercmp "${fuzzel_repo%-*}" "$FUZZEL_BROKEN") > 0 )); then
+  use_fuzzel_git=false
+  if pacman -Qq fuzzel-git &>/dev/null; then
+    log "Replacing fuzzel-git with fuzzel $fuzzel_repo from the official repos"
+    sudo pacman -Rdd --noconfirm fuzzel-git
+  fi
+  pacman_install fuzzel
+else
+  use_fuzzel_git=true
+  if pacman -Qq fuzzel &>/dev/null && ! pacman -Qq fuzzel-git &>/dev/null; then
+    log "Replacing fuzzel with fuzzel-git (fixes mouse wheel scrolling)"
+    sudo pacman -Rdd --noconfirm fuzzel
+  fi
 fi
 
 # rustup (Rust for development) supplies the `cargo` that AUR builds written
@@ -32,8 +42,19 @@ if command -v rustup >/dev/null && ! rustup default &>/dev/null; then
 fi
 
 log "Installing AUR packages"
-mapfile -t aur < <(read_list "$ROOT/packages/aur.txt")
+aur=()
+while IFS= read -r p; do
+  [[ "$p" == fuzzel-git ]] && ! $use_fuzzel_git && continue
+  aur+=("$p")
+done < <(read_list "$ROOT/packages/aur.txt")
 if [[ ${#aur[@]} -gt 0 ]]; then
   # One package failing to build shouldn't stop the rest of the setup.
   aur_install "${aur[@]}" || warn "Some AUR packages failed to install (see above); continuing"
+fi
+
+# Never leave the desktop without a launcher: if fuzzel-git didn't build,
+# install the official fuzzel (scrolling with the mouse wheel is then broken).
+if ! command -v fuzzel >/dev/null; then
+  warn "fuzzel-git failed to build; installing fuzzel from the official repos instead"
+  pacman_install fuzzel
 fi
