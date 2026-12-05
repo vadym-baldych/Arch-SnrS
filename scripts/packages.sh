@@ -39,10 +39,7 @@ while IFS= read -r p; do
   [[ "$p" == fuzzel-git ]] && ! $use_fuzzel_git && continue
   aur+=("$p")
 done < <(read_list "$ROOT/packages/aur.txt")
-if [[ ${#aur[@]} -gt 0 ]]; then
-  # One package failing to build shouldn't stop the rest of the setup.
-  aur_install "${aur[@]}" || warn "Some AUR packages failed to install (see above); continuing"
-fi
+aur_install_each "${aur[@]}"
 
 # Never leave the desktop without a launcher: if fuzzel-git didn't build,
 # install the official fuzzel (scrolling with the mouse wheel is then broken).

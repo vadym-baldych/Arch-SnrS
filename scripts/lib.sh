@@ -20,6 +20,17 @@ pacman_install() { sudo pacman -S --needed --noconfirm "$@"; }
 # Install via the AUR helper (also handles repo packages).
 aur_install() { paru -S --needed --noconfirm "$@"; }
 
+# AUR packages one at a time: in a single paru call, one that fails to
+# download or build (e.g. a checksum lagging behind a new upstream file) stops
+# the ones after it too. A failure only warns, and install.sh lists the
+# failed ones again at the end of the run (AUR_FAILED).
+aur_install_each() {
+  local p
+  for p in "$@"; do
+    aur_install "$p" || { warn "AUR package $p failed to install (see above); continuing"; AUR_FAILED+=("$p"); }
+  done
+}
+
 # Symlink src -> dest. Anything else already at dest is replaced: on a first
 # install it is backed up as <dest>.bak.<timestamp>; on an update it is
 # discarded (updates reset repo-managed config to the repo version).
