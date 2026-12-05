@@ -152,22 +152,7 @@ fi
 # First copy into /boot right away (later theme changes are copied automatically).
 if systemctl is-enabled arch-snrs-grub-theme.path &>/dev/null; then
   sudo systemctl start arch-snrs-grub-theme.service || warn "Could not copy the GRUB theme"
-
-  # Point GRUB at the theme (graphical output needed). grub-mkconfig leaves the
-  # theme out if theme.txt isn't in /boot yet, so this runs after the copy, and
-  # again whenever grub.cfg doesn't load the theme.
-  GRUB_DEFAULT_FILE=/etc/default/grub
-  GRUB_THEME_FILE=/boot/grub/themes/arch-snrs/theme.txt
-  grub_new="$(sed -e '/^#\?GRUB_THEME=/d' -e 's/^GRUB_TERMINAL_OUTPUT=.*console.*/#&/' "$GRUB_DEFAULT_FILE")"
-  grub_new+=$'\nGRUB_THEME="'"$GRUB_THEME_FILE"'"'
-  sudo_write_if_changed "$GRUB_DEFAULT_FILE" "$grub_new" || true
-  if ! sudo test -f "$GRUB_THEME_FILE"; then
-    warn "GRUB theme wasn't copied to /boot; boot menu keeps its old look"
-  # (grub.cfg has the path relative to /boot's partition when /boot is separate.)
-  elif ! sudo grep -q "themes/arch-snrs/theme.txt" /boot/grub/grub.cfg 2>/dev/null; then
-    log "Regenerating GRUB config with the theme"
-    sudo grub-mkconfig -o /boot/grub/grub.cfg || warn "grub-mkconfig failed; run it yourself"
-  fi
+  # (The boot-menu step points GRUB at it and rebuilds the menu.)
 fi
 
 # Papirus folder color to match the theme

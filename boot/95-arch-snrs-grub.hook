@@ -1,0 +1,20 @@
+# Arch-SnrS: update the GRUB menu after kernels, microcode or GRUB change.
+# Installed to /etc/pacman.d/hooks by ./install.sh (boot-menu step).
+# Runs after mkinitcpio's hook (90-), so the new initramfs images are there.
+[Trigger]
+Type = Path
+Operation = Install
+Operation = Upgrade
+Operation = Remove
+Target = usr/lib/modules/*/vmlinuz
+Target = boot/*-ucode.img
+
+[Trigger]
+Type = Package
+Operation = Upgrade
+Target = grub
+
+[Action]
+Description = Updating the GRUB boot menu...
+When = PostTransaction
+Exec = /usr/local/bin/arch-snrs-grub-update

@@ -319,6 +319,8 @@ No wallpaper is included; warm pixel art fits the theme best.
 
 **Boot menu (GRUB):** if GRUB is your bootloader, its menu uses the current theme's colors and font (no wallpaper). Switching themes updates it too: `arch-theme` writes the theme to `~/.local/state/arch-snrs/grub/` and a system service copies it to `/boot/grub/themes/arch-snrs/`.
 
+The menu lists this system first, then other Linux systems, then Windows, with **UEFI Firmware Settings** last. Other systems come from the firmware's boot entries; USB sticks, network boot and old BIOS-mode entries are left out, so a stick you booted from once doesn't stay in the menu (boot from one with the firmware's boot menu key, usually `F8`, `F11` or `F12`). The menu is rebuilt on every `./update.sh` and after kernel, microcode and GRUB updates (`sudo arch-snrs-grub-update` does it by hand). After a GRUB package update it waits until GRUB is reinstalled to the boot partition, and prints the `grub-install` command for it.
+
 **Login screen:** shows your desktop wallpaper with a single frosted-glass panel holding the clock, password, session and power buttons. When you change the wallpaper, `ember-login-wallpaper` (run by a systemd user path unit) copies it to the login screen, since SDDM can't read your home folder. Preview it without logging out:
 
 ```bash
@@ -372,6 +374,7 @@ Drivers and audio/Bluetooth packages are chosen in `scripts/drivers.sh` and `scr
 | `dotfiles` | Symlinks `dotfiles/config/*` into `~/.config`, `dotfiles/home/*` into `~` and the files in `dotfiles/local/share` into `~/.local/share`; zsh as login shell |
 | `settings-app` | Installs the Settings app and the wallpaper picker config |
 | `theme` | Installs `arch-theme` and applies your color theme; GTK theme, icons, fonts, login screen + wallpaper sync |
+| `boot-menu` | GRUB only: menu order (this system, other Linux systems, Windows, UEFI Firmware Settings last; no USB sticks), theme, rebuilds the menu, and a pacman hook that rebuilds it after kernel, microcode and GRUB updates |
 | `default-apps` | Sets which app opens each file type |
 | `services` | NetworkManager, SDDM, Tailscale, firewall (ufw: deny incoming except Tailscale), zram, SSD trim, package cache cleanup, power profiles, Docker (on first use) |
 | `removals` | Uninstalls packages listed in `packages/removed.txt` (ones archinstall can install that this setup replaces) |
@@ -391,6 +394,7 @@ dotfiles/optional/         files enabled per machine (NVIDIA env)
 settings/                  Settings app + display layout logic and tests
 tests/                     repo checks (SOFTWARE-LIST.md in sync with the package lists)
 sddm/                      login screen theme and wallpaper sync
+boot/                      GRUB menu order and rebuild (script, helper, pacman hook)
 ```
 
 **Hyprland config:** Hyprland 0.55+ reads `~/.config/hypr/hyprland.lua`; `.conf` files are unsupported since 0.57. `hyprland.lua` loads:

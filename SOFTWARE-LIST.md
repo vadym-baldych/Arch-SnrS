@@ -49,6 +49,7 @@ Sources: official repos (pacman) unless marked **AUR**. Drivers marked *Intel*, 
 | `reflector` | Picks the fastest pacman mirrors | `scripts/base.sh`, `packages/pacman.txt` |
 | `pacman-contrib` | pacman helpers; weekly package cache cleanup (`paccache`) | `packages/pacman.txt` |
 | `paru-bin` | AUR helper (**AUR**, built by the installer) | `scripts/aur.sh` |
+| `efibootmgr` | Reads the firmware's boot entries, which the GRUB menu lists (Windows, other Linux systems; UEFI + GRUB only) | `scripts/boot-menu.sh` |
 
 ## Drivers and hardware
 
@@ -380,6 +381,7 @@ Not packages: tools from this repo that the installer puts on the PC.
 | Ember login screen | SDDM theme: wallpaper behind frosted glass | `sddm/ember/` |
 | `ember-login-wallpaper` | Copies your wallpaper to the login screen | `sddm/ember-login-wallpaper` |
 | GRUB theme | Boot menu in the desktop's theme colors (GRUB only); `arch-snrs-grub-sync` copies it to `/boot` | `themes/templates/grub-theme.txt`, `themes/grub/` |
+| GRUB menu order | This system, other Linux systems, Windows, then UEFI Firmware Settings; no USB sticks. `arch-snrs-grub-update` rebuilds the menu on updates and from a pacman hook | `boot/` |
 | `arch-snrs-thunderbird-sync` | Points Thunderbird's root-owned policy file at the theme `arch-theme` renders (run by a root path unit) | `themes/thunderbird/` |
 | `install.sh`, `update.sh` | Installer and updater | repo root |
 

@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Regenerate the GRUB menu (/boot/grub/grub.cfg) from what's on the PC now,
+# so entries for things that are gone (a USB stick, an old kernel) go too.
+# Run as root by ./install.sh (boot-menu step, on every install and update)
+# and by a pacman hook after kernels, microcode or GRUB change.
+#
+# Skipped while the GRUB on the boot partition is older than the installed
+# package: a menu written for the new GRUB can fail on the old one (e.g. the
+# UEFI Firmware Settings entry rebooting straight into the firmware). It
+# prints how to reinstall GRUB to the boot partition first.
+set -euo pipefail
+CFG=/boot/grub/grub.cfg
+
+[[ -f /etc/default/grub && -d /boot/grub ]] && command -v grub-mkconfig >/dev/null || exit 0
+[[ $EUID -eq 0 ]] || { echo "arch-snrs-grub-update: run it as root (sudo)" >&2; exit 1; }
+
+version() { sed -n "s/^grub_package_version=[\"']\{0,1\}\([^\"']*\).*/\1/p" "$1" 2>/dev/null; }
+
+for dir in /boot/grub/*/; do
+  platform="$(basename "$dir")"
+  [[ -f "$dir/modinfo.sh" && -f "/usr/lib/grub/$platform/modinfo.sh" ]] || continue
+  on_boot="$(version "$dir/modinfo.sh")"
+  installed="$(version "/usr/lib/grub/$platform/modinfo.sh")"
+  [[ -n "$on_boot" && -n "$installed" && "$on_boot" != "$installed" ]] || continue
+
+  echo "arch-snrs-grub-update: GRUB $installed is installed, but the boot partition still has $on_boot." >&2
+  echo "  The boot menu was NOT updated (a new menu can fail with the old GRUB). Reinstall GRUB first:" >&2
+  esp="" id=""
+  for mp in /boot /efi /boot/efi; do
+    [[ "$(findmnt -n -o FSTYPE --target "$mp" 2>/dev/null)" == vfat && -d "$mp/EFI" ]] || continue
+    for d in "$mp"/EFI/*/; do
+      name="$(basename "$d")"
+      [[ "${name^^}" != BOOT && -f "$d/grubx64.efi" ]] && { esp="$mp"; id="$name"; break; }
+    done
+    [[ -n "$esp" ]] && break
+  done
+  if [[ "$platform" == x86_64-efi && -n "$esp" ]]; then
+    echo "    sudo grub-install --target=x86_64-efi --efi-directory=$esp --bootloader-id=$id" >&2
+  else
+    echo "    see https://wiki.archlinux.org/title/GRUB#Installation" >&2
+  fi
+  echo "  then: sudo arch-snrs-grub-update" >&2
+  exit 0
+done
+
+grub-mkconfig -o "$CFG"

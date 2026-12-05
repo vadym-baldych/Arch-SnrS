@@ -1,0 +1,59 @@
+#! /bin/sh
+# Arch-SnrS: the PC's other systems in the GRUB menu, right after this one's
+# entries and before "UEFI Firmware Settings". Installed to /etc/grub.d by
+# ./install.sh (boot-menu step); edit boot/29_arch-snrs-other-systems in the repo.
+#
+# GRUB's 31_efi_bootnext makes a menu entry for each of the firmware's boot
+# entries, after UEFI Firmware Settings (30_). /etc/default/grub turns it off
+# there (GRUB_DISABLE_BOOTNEXT=true) and this runs it here instead, then:
+#   - puts other Linux systems first, then Windows and anything else;
+#   - leaves out USB sticks and other removable drives (the firmware keeps
+#     their entries after the stick is gone), network (PXE/HTTP) boot, old
+#     BIOS-mode (BBS) entries and firmware updaters.
+# Both lists come from `efibootmgr -v`, matched by boot number.
+set -e
+
+BOOTNEXT=/etc/grub.d/31_efi_bootnext
+[ -x "$BOOTNEXT" ] && [ -d /sys/firmware/efi ] && command -v efibootmgr >/dev/null || exit 0
+
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+efibootmgr -v >"$tmp/firmware" 2>/dev/null || exit 0
+GRUB_DISABLE_BOOTNEXT=false "$BOOTNEXT" >"$tmp/entries" 2>"$tmp/log" || { cat "$tmp/log" >&2; exit 0; }
+# Its own "Adding ..." lines would name entries left out here; the os-prober
+# warning is about filtering that this script does by itself.
+grep -v -e 'Adding boot menu entry for EFI BootNext' -e 'os-prober is not installed' "$tmp/log" >&2 || true
+
+awk '
+  # efibootmgr -v: "Boot0001* Label<TAB>device path" -> kind of each entry
+  FNR == NR {
+    if ($0 ~ /^Boot[0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f]/) {
+      num = toupper(substr($0, 5, 4)); line = tolower($0)
+      if (line ~ /usb\(|usbclass\(|usbwwid\(|\/sd\(|cdrom\(|mac\(|ipv4\(|ipv6\(|uri\(|bbs\(|fwupd/)
+        kind[num] = "skip"
+      else if (line ~ /microsoft|windows/)
+        kind[num] = "other"
+      else
+        kind[num] = "linux"
+    }
+    next
+  }
+  # 31_efi_bootnext: one "if [ $grub_platform = efi ] ... fi" block per entry
+  !inblock && /^if \[ "\$grub_platform" = "efi" \]; then$/ { inblock = 1; block = ""; num = ""; label = "" }
+  inblock {
+    block = block $0 "\n"
+    if (match($0, /efi-bootnext-[0-9A-Fa-f]+/)) num = toupper(substr($0, RSTART + 13, RLENGTH - 13))
+    if (label == "" && match($0, /menuentry '\''[^'\'']*/)) label = substr($0, RSTART + 11, RLENGTH - 11)
+    if ($0 == "fi") {
+      inblock = 0
+      k = (num in kind) ? kind[num] : "other"
+      if (k != "skip") { out[k] = out[k] block; names[k] = names[k] label "\n" }
+    }
+    next
+  }
+  { rest = rest $0 "\n" }
+  END {
+    printf "%s%s%s", out["linux"], out["other"], rest
+    printf "%s%s", names["linux"], names["other"] | "sed \"/^$/d; s/^/Adding boot menu entry for /\" >&2"
+  }
+' "$tmp/firmware" "$tmp/entries"
