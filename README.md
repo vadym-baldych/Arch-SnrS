@@ -168,7 +168,7 @@ These work on the lock screen too.
 | `ALT + C` | Jump into a subfolder (fzf) |
 | `→` at the end of a line | Accept the grey autosuggestion |
 | `z <part of a folder name>` | Jump to a folder you've visited (zoxide) |
-| `ff` | System info (fastfetch). In kitty the Arch logo is a picture in the theme's colors (redrawn when you switch themes); elsewhere a text logo |
+| `ff` | System info (fastfetch), also shown when a kitty window or tab opens. In kitty the Arch logo is a picture in the theme's colors (redrawn when you switch themes); elsewhere a text logo |
 | `ll` | Detailed file list with git status (eza) |
 | `update` | Update all packages (`paru -Syu`) |
 | `cat` | Mapped to `bat` |
@@ -208,6 +208,7 @@ The top bar (Waybar) is a row of "islands". From left to right:
 ## Using the desktop
 
 - **Opening files:** double-click in Thunar opens the right app. Images open in Loupe (arrow keys flip through the folder), video in mpv, music in Audacious, PDF/EPUB in Zathura, Office files in LibreOffice, text in Mousepad, archives in File Roller.
+- **Tabs in Thunar:** `Ctrl + T` new tab, middle-click a folder to open it in a new tab, `Ctrl + Page Up/Down` to switch, `Ctrl + W` to close, `F3` for two folders side by side.
 - **Phones and drives:** Android phones, iPhones, USB drives and Windows shares appear in Thunar's sidebar.
 - **Disks and partitions:** **Disks** (GNOME Disks) formats drives, checks their health and makes or restores disk images. **GParted** creates, deletes, resizes and moves partitions, like Disk Management on Windows; it asks for your password. Both are in the app launcher.
 - **Windows (NTFS) drives:** click one in the file manager's sidebar (or in Disks) to mount it at `/run/media/<you>/<label>`, readable and writable by you. It uses the fast `ntfs3` kernel driver with UTF-8 file names, so Ukrainian names show correctly (`/etc/udisks2/mount_options.conf`); internal drives ask for your password. To mount one at boot on a fixed path, see *Games on an NTFS drive* under Gaming.

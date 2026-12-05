@@ -32,6 +32,13 @@ source <(fzf --zsh)
 source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
 source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 
+# System info at the top of every new kitty window and tab (not again in shells
+# started inside it, nor in other terminals such as VS Code's).
+if [[ -o interactive && -n $KITTY_WINDOW_ID && $ARCH_SNRS_FF_SHOWN != "$KITTY_PID-$KITTY_WINDOW_ID" ]]; then
+  export ARCH_SNRS_FF_SHOWN="$KITTY_PID-$KITTY_WINDOW_ID"
+  ff
+fi
+
 # Autostart Hyprland on tty1 when not using a display manager.
 # (SDDM is enabled by default, so this is a fallback only.)
 if [[ -z $DISPLAY && -z $WAYLAND_DISPLAY && $XDG_VTNR -eq 1 && -z $SDDM_SESSION ]] && command -v uwsm >/dev/null && uwsm check may-start 2>/dev/null; then
