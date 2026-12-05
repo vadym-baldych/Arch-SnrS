@@ -47,10 +47,10 @@ printf '[Settings]\ngtk-theme-name=%s\ngtk-application-prefer-dark-theme=%s\ngtk
   | sudo tee /root/.config/gtk-3.0/settings.ini >/dev/null
 sudo ln -sfn "$HOME/.config/gtk-3.0/gtk.css" /root/.config/gtk-3.0/gtk.css
 
-# Qt apps (OBS...) get their icon theme from qt5ct/qt6ct: use Papirus-Dark
+# Qt apps (OBS...) get their icon theme from qt6ct: use Papirus-Dark
 # there too, so they find the same icons (OBS's tray icon is then one that
 # arch-theme recolors). Only this one setting is changed.
-for qt in qt5ct qt6ct; do
+for qt in qt6ct; do
   python3 - "$CONFIG/$qt/$qt.conf" <<'PY'
 import os, sys
 path = sys.argv[1]

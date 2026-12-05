@@ -5,10 +5,13 @@
 # When you drop a package from a list, move it here instead of just deleting it.
 #
 # Kept here: packages archinstall can install (its Hyprland and Sway profiles)
-# that this repo replaces.
+# that this repo replaces, and ones dropped recently.
 
 dolphin     # archinstall's Hyprland profile; Thunar is the file manager
 polkit-kde-agent # archinstall's Hyprland profile; hyprpolkitagent asks for passwords
 dunst       # archinstall's Hyprland profile; mako shows notifications (both would compete for them)
 swaybg      # archinstall's Sway profile; replaced by awww (swaybg flickered on every change)
 wofi        # archinstall's Hyprland profile; replaced by fuzzel
+qt5ct       # no Qt 5 app is installed (all use Qt 6: qt6ct sets their look)
+qt5-wayland # same: Wayland support for Qt 5 apps, which nothing installed uses
+otf-font-awesome # the bar's JetBrainsMono Nerd Font already has these icons

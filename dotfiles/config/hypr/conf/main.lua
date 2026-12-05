@@ -118,7 +118,7 @@ hl.window_rule({
 -- org.pulseaudio.pavucontrol...), not just a part of it.
 hl.window_rule({
     name  = "float-settings-tools",
-    match = { class = "(dev\\.archsnrs\\.Settings|.*pavucontrol|\\.?blueman-.*|nm-connection-editor|waypaper|nwg-look|qt[56]ct)" },
+    match = { class = "(dev\\.archsnrs\\.Settings|.*pavucontrol|\\.?blueman-.*|nm-connection-editor|waypaper|nwg-look|qt6ct)" },
     float = true,
 })
 

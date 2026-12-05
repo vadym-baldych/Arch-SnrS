@@ -78,7 +78,7 @@ An update:
 | Default apps (what opens on click) | Volume, audio devices, Bluetooth pairings, Wi-Fi networks |
 | System tweaks (pacman.conf, zram, firewall, services) | Users, power mode, dark/light choice, btop options |
 
-> **Local edits to repo files are discarded without a backup.** Files in `~/.config/...` that this repo manages are symlinks into it, so editing them (including through Settings → Keyboard and **Edit the config file** on the shortcuts page) edits the repo. Shortcuts you change in Settings → Keyboard shortcuts are saved separately and kept. Commit and push a change to keep it.
+> **Local edits to repo files are discarded without a backup.** Files in `~/.config/...` that this repo manages are symlinks into it, so editing them (including through Settings → Keyboard and **Edit the config file** on the shortcuts page) edits the repo. Shortcuts you change in Settings → Keyboard shortcuts are saved separately and kept. Commit and push a change to keep it. (Commits you made on this PC and didn't push are kept on a `local-<date>` branch.)
 
 **Removing a package:** move it from its list to `packages/removed.txt`. Every run uninstalls listed packages that are still installed. It skips any that are back in another list or that something else depends on, and pacman asks before removing.
 

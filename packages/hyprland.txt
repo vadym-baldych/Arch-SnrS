@@ -27,11 +27,9 @@ brightnessctl
 nwg-look
 
 # Wayland toolkit support
-qt5-wayland
 qt6-wayland
 gtk3
 gtk4
-qt5ct
 qt6ct
 adwaita-icon-theme
 

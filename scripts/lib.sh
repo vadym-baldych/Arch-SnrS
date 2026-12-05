@@ -88,7 +88,17 @@ sync_repo() {
 
   if git -C "$ROOT" rev-parse --abbrev-ref --symbolic-full-name '@{u}' >/dev/null 2>&1; then
     log "Pulling the latest version"
-    git -C "$ROOT" fetch --prune
+    git -C "$ROOT" fetch --prune \
+      || die "Couldn't fetch the latest version (offline?). Nothing was changed."
+    # Commits made here and never pushed would be lost by the reset: keep
+    # them on a branch of their own.
+    if [[ -n "$(git -C "$ROOT" rev-list '@{u}..HEAD')" ]]; then
+      local keep
+      keep="local-$(date +%Y%m%d-%H%M%S)"
+      git -C "$ROOT" branch "$keep"
+      warn "Commits here that aren't in the repo yet are kept on branch $keep (push them to keep them in the repo):"
+      git -C "$ROOT" log --oneline '@{u}..HEAD' | sed 's/^/    /' >&2
+    fi
     git -C "$ROOT" reset --hard '@{u}'
   else
     warn "This branch has no upstream; re-applying the current commit without pulling."

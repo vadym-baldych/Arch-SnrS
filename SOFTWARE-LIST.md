@@ -171,7 +171,6 @@ Sources: official repos (pacman) unless marked **AUR**. Drivers marked *Intel*, 
 | `papirus-folders` | Recolors Papirus folders to match the theme (**AUR**) | `packages/aur.txt` |
 | `adwaita-icon-theme` | Fallback icons and cursor | `packages/hyprland.txt` |
 | `nwg-look` | GTK theme, icons, cursor, fonts (Settings → Appearance) | `packages/hyprland.txt` |
-| `qt5ct` | Qt 5 app appearance | `packages/hyprland.txt` |
 | `qt6ct` | Qt 6 app appearance (Settings → Qt appearance) | `packages/hyprland.txt` |
 | `qt6-imageformats` | Lets the login screen show .webp/.tiff wallpapers | `packages/hyprland.txt` |
 | `cava` | Audio visualizer in the terminal | `packages/hyprland.txt` |
@@ -181,7 +180,6 @@ Sources: official repos (pacman) unless marked **AUR**. Drivers marked *Intel*, 
 | Package | What it is | Source |
 |---|---|---|
 | `ttf-jetbrains-mono-nerd` | Main UI and terminal font, with icons | `packages/fonts.txt` |
-| `otf-font-awesome` | Icon font | `packages/fonts.txt` |
 | `noto-fonts` | General text font | `packages/fonts.txt` |
 | `noto-fonts-cjk` | Chinese, Japanese, Korean | `packages/fonts.txt` |
 | `noto-fonts-emoji` | Emoji | `packages/fonts.txt` |
@@ -205,7 +203,6 @@ English (system language) and Ukrainian. Keyboard: `SUPER + Space` or the EN/UA 
 | `gtk3` | GTK 3 toolkit | `packages/hyprland.txt` |
 | `gtk4` | GTK 4 toolkit | `packages/hyprland.txt` |
 | `libadwaita` | GNOME-style widgets (Settings app) | `packages/hyprland.txt` |
-| `qt5-wayland` | Wayland support for Qt 5 apps | `packages/hyprland.txt` |
 | `qt6-wayland` | Wayland support for Qt 6 apps | `packages/hyprland.txt` |
 | `python-gobject` | Python bindings for GTK (Settings app) | `packages/hyprland.txt` |
 | `python-cairo` | Drawing in Python (Settings → Displays map) | `packages/hyprland.txt` |
@@ -388,7 +385,7 @@ Not packages: tools from this repo that the installer puts on the PC.
 
 ## Removed
 
-Packages archinstall can install that this setup replaces; uninstalled on every run if present (see `packages/removed.txt`).
+Packages archinstall can install that this setup replaces, and ones this repo dropped recently; uninstalled on every run if present (see `packages/removed.txt`).
 
 | Package | Why | Source |
 |---|---|---|
@@ -397,5 +394,8 @@ Packages archinstall can install that this setup replaces; uninstalled on every 
 | `dunst` | From archinstall's Hyprland profile. `mako` shows notifications here; with both installed they'd compete for them | `packages/removed.txt` |
 | `swaybg` | From archinstall's Sway profile. Replaced by `awww`: swaybg restarted on every wallpaper change, so the screen flickered | `packages/removed.txt` |
 | `wofi` | From archinstall's Hyprland profile. Replaced by `fuzzel`: wofi could launch the previously highlighted app and drew overlapping rows | `packages/removed.txt` |
+| `qt5ct` | Dropped: no installed app uses Qt 5 (all use Qt 6; `qt6ct` sets their look) | `packages/removed.txt` |
+| `qt5-wayland` | Dropped: Wayland support for Qt 5 apps, which nothing installed uses | `packages/removed.txt` |
+| `otf-font-awesome` | Dropped: nothing used it; the bar's JetBrainsMono Nerd Font already has the Font Awesome icons | `packages/removed.txt` |
 | `pulseaudio` | archinstall's PulseAudio audio choice. Replaced by PipeWire | `scripts/audio-bluetooth.sh` |
 | `pulseaudio-bluetooth` | archinstall's PulseAudio audio choice. Replaced by PipeWire | `scripts/audio-bluetooth.sh` |
