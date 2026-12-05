@@ -21,7 +21,7 @@ source "$ROOT/scripts/lib.sh"
 
 # drivers and audio-bluetooth come before packages: apps that need a JACK or
 # OpenGL provider must find PipeWire / the right GPU driver already installed.
-STEPS=(base aur drivers audio-bluetooth packages strata hermes hyprland gaming dotfiles
+STEPS=(base aur drivers audio-bluetooth packages hyprland gaming dotfiles
        settings-app theme default-apps services removals reload)
 
 # Everything runs inside main(), so bash has read this whole file before an

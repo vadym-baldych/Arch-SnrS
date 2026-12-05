@@ -199,7 +199,7 @@ The top bar (Waybar) is a row of "islands". From left to right:
 | ⌨ EN / UA | Switch keyboard layout | Current keyboard layout; `SUPER + Space` switches too |
 | Battery (laptops only) | | Hover: time left. Accent below 30%, red below 15% |
 | CPU load + temp │ GPU load + temp, VRAM used/total │ RAM used/total | CPU, RAM: open btop. GPU: open nvtop | Hover: details (GPU model, VRAM, swap). Turns red at 85°C |
-| Tray | App tray icons, all in the theme's text color like the rest of the bar (network, Bluetooth, Steam, Telegram, Discord, OBS, Heroic, Lutris, Chrome, Hermes, Strata; red/yellow/accent for warnings and alerts) | |
+| Tray | App tray icons, all in the theme's text color like the rest of the bar (network, Bluetooth, Steam, Telegram, Discord, OBS, Heroic, Lutris, Chrome; red/yellow/accent for warnings and alerts) | |
 | ⚙ | Settings | |
 | ⏻ | Power menu | |
 
@@ -223,7 +223,6 @@ The top bar (Waybar) is a row of "islands". From left to right:
 - **Docker:** `docker` and `docker compose` in the terminal. The engine starts the first time you use it, not at boot. Your user is in the `docker` group, so no `sudo` is needed (log out and in once after installing); that group is as powerful as root. Published ports (`-p 8080:80`) are reachable from this PC only, since Docker's own firewall rules would bypass ufw; to share one on your network, give the address: `-p 0.0.0.0:8080:80` (or change `"ip"` in `/etc/docker/daemon.json`).
 - **Notion:** in the launcher, as notion.so in its own Chrome window (Notion has no Linux app).
 - **Claude Code:** run `claude` in a project folder and sign in once. Type `/sandbox` to turn on its sandbox: the commands it runs can then write only inside the project and reach only websites you allow (it uses `bubblewrap` and `socat`, which are installed), and it asks you less often. Updates come with the system (`paru`).
-- **Hermes Agent:** run `hermes setup` once to add your API keys; the desktop app is in the launcher. `hermes update` updates both. It's installed without its own browser (for web browsing) and without the computer-use driver (which lets the agent move the mouse, type and read the screen); add them with `hermes pm install chromium` and `hermes pm install cua-driver`.
 - **Tailscale:** connects this PC to your other devices over a private network. The service runs from the first boot; sign in once with `sudo tailscale up --operator=$USER`, which prints a login link, then `tailscale status` lists your devices. The firewall allows traffic from your tailnet.
 
 ## Settings app
@@ -355,11 +354,6 @@ The package lists are plain text, one package per line:
 | `packages/aur.txt`, `gaming-aur.txt` | VS Code, Google Chrome, GitKraken, Claude Code, waypaper, fuzzel-git (until the official fuzzel is fixed), Ukrainian dictionary, papirus-folders, ProtonUp-Qt, Heroic |
 | `packages/removed.txt` | Packages to uninstall (dropped from the lists) |
 
-Two apps aren't packages:
-
-- **Strata** (local AI models): `scripts/strata.sh` downloads the official AppImage, which updates itself from its Settings, and Strata's terminal app (`strata`). New installs get the release pinned in that script, checked against the SHA-256 sums written there.
-- **Hermes Agent** and its desktop app: `scripts/hermes.sh` runs Nous Research's own installer, pinned to one release and checked against a SHA-256 written there; `hermes update` keeps them current (stable releases).
-
 Drivers and audio/Bluetooth packages are chosen in `scripts/drivers.sh` and `scripts/audio-bluetooth.sh`: microcode, NVIDIA/AMD/Intel GPU drivers, PipeWire, BlueZ.
 
 ## Install steps
@@ -373,8 +367,6 @@ Drivers and audio/Bluetooth packages are chosen in `scripts/drivers.sh` and `scr
 | `drivers` | CPU microcode, GPU drivers by vendor; NVIDIA early KMS |
 | `audio-bluetooth` | PipeWire + WirePlumber, BlueZ + Blueman (replaces jack2 and PulseAudio if present) |
 | `packages` | `packages/pacman.txt` + `packages/aur.txt`; picks fuzzel or fuzzel-git |
-| `strata` | Strata's official AppImage + launcher entry and its terminal app (`strata`), pinned release, when missing; afterwards they update themselves |
-| `hermes` | Hermes Agent and its desktop app from Nous Research's installer, when missing; afterwards `hermes update` |
 | `hyprland` | Hyprland ecosystem + fonts |
 | `gaming` | Gaming packages, GameMode group |
 | `dotfiles` | Symlinks `dotfiles/config/*` into `~/.config`, `dotfiles/home/*` into `~` and the files in `dotfiles/local/share` into `~/.local/share`; zsh as login shell |

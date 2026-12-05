@@ -3,8 +3,7 @@ HISTSIZE=50000
 SAVEHIST=50000
 setopt SHARE_HISTORY HIST_IGNORE_DUPS AUTO_CD
 
-# Commands installed for this user only (Strata's `strata`, Hermes's `hermes`,
-# pip --user, ...). Written as `export PATH=`: installers that add this line
+# Commands installed for this user only (pip --user, cargo, ...). Written as `export PATH=`: installers that add this line
 # themselves see it and leave this file (part of the repo) alone.
 typeset -U path
 export PATH="$HOME/.local/bin:$PATH"

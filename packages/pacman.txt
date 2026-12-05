@@ -53,7 +53,6 @@ ntfsprogs           # NTFS format/resize tools (GParted)
 exfatprogs
 dosfstools
 gvfs
-fuse3               # fusermount, which AppImages (Strata) need to start
 udisks2
 gnome-disk-utility  # Disks: format, mount, check, image drives
 gparted             # partition editor (resize, move, create partitions)

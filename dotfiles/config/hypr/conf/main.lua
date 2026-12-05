@@ -41,7 +41,7 @@ hl.env("HYPRCURSOR_SIZE", "24")
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")
 hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
 hl.env("QT_WAYLAND_DISABLE_WINDOWDECORATION", "1")
--- Electron apps (Discord, VS Code, Hermes) run natively on Wayland: sharp on scaled screens.
+-- Electron apps (Discord, VS Code) run natively on Wayland: sharp on scaled screens.
 hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
 
 ----------------
