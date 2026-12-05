@@ -15,8 +15,13 @@ else
   tmp="$(mktemp -d)"
   log "Hermes Agent: running Nous Research's installer (with the desktop app; this takes a while)"
   # --non-interactive: no setup questions now (run `hermes setup` later).
+  # --skip-computer-use: no cua-driver, which lets the agent move the mouse,
+  #   type and read the screen on this desktop.
+  # --skip-browser: no Chromium of its own for the agent's web browsing.
+  # Both are remembered by `hermes update`; add them later if you want them:
+  #   hermes pm install cua-driver    hermes pm install chromium
   if curl -fsSL --connect-timeout 15 --retry 2 -o "$tmp/install.sh" "$HERMES_INSTALLER" \
-     && bash "$tmp/install.sh" --non-interactive --include-desktop; then
+     && bash "$tmp/install.sh" --non-interactive --include-desktop --skip-browser --skip-computer-use; then
     log "Hermes Agent installed. Run 'hermes setup' once to add your API keys."
   else
     warn "Hermes Agent couldn't be installed; run ./install.sh hermes to try again"

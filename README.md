@@ -80,6 +80,10 @@ An update:
 
 > **Local edits to repo files are discarded without a backup.** Files in `~/.config/...` that this repo manages are symlinks into it, so editing them (including through Settings → Keyboard and **Edit the config file** on the shortcuts page) edits the repo. Shortcuts you change in Settings → Keyboard shortcuts are saved separately and kept. Commit and push a change to keep it.
 
+### Moving from Docker Desktop
+
+Docker Desktop was replaced by plain Docker from the official repos (`docker`, `docker compose`); the update uninstalls Docker Desktop. Images and containers from Docker Desktop lived in its VM (`~/.docker/desktop`) and aren't used by plain Docker. Pull or rebuild what you need, then free the space with `rm -rf ~/.docker/desktop`.
+
 **Removing a package:** move it from its list to `packages/removed.txt`. Every run uninstalls listed packages that are still installed. It skips any that are back in another list or that something else depends on, and pacman asks before removing.
 
 ## Keyboard shortcuts
@@ -199,7 +203,7 @@ The top bar (Waybar) is a row of "islands". From left to right:
 | ⌨ EN / UA | Switch keyboard layout | Current keyboard layout; `SUPER + Space` switches too |
 | Battery (laptops only) | | Hover: time left. Accent below 30%, red below 15% |
 | CPU load + temp │ GPU load + temp │ RAM used/total | CPU, RAM: open btop. GPU: open nvtop | Hover: details (GPU model, VRAM, swap). Turns red at 85°C |
-| Tray | App tray icons, all in the theme's text color like the rest of the bar (network, Bluetooth, Steam, Telegram, Discord, OBS, Heroic, Lutris, Chromium, Hermes, Strata; red/yellow/accent for warnings and alerts) | |
+| Tray | App tray icons, all in the theme's text color like the rest of the bar (network, Bluetooth, Steam, Telegram, Discord, OBS, Heroic, Lutris, Chrome, Hermes, Strata; red/yellow/accent for warnings and alerts) | |
 | ⚙ | Settings | |
 | ⏻ | Power menu | |
 
@@ -217,13 +221,12 @@ The top bar (Waybar) is a row of "islands". From left to right:
 - **Night light / dark style / Wi-Fi / Bluetooth** are switches in Settings.
 - **Wallpaper:** put images in `~/Pictures/Wallpapers`, then pick one in Settings → Wallpaper. The login screen follows automatically.
 - **Languages:** the system is in English, and you can type in English or Ukrainian: `SUPER + Space` or a click on EN/UA in the bar switches the layout. Both locales are installed, with spellchecking in LibreOffice and the browsers, and LibreOffice's Ukrainian language pack.
-- **Default browser:** Chromium (LibreWolf is installed too). Pick another in Settings → Default browser; updates keep your choice.
+- **Default browser:** Chrome (LibreWolf is installed too). Pick another in Settings → Default browser; updates keep your choice.
 - **Email:** Thunderbird; email links open in it. Add your account on first start (Gmail and Outlook sign in through their own login page).
 - **Recording and streaming:** OBS Studio. Add a **Screen Capture (PipeWire)** source and pick a screen or window in the dialog; for GPU encoding choose an **NVENC** encoder in Settings → Output.
-- **Docker:** `docker` and `docker compose` in the terminal. The engine starts the first time you use it, not at boot. Your user is in the `docker` group, so no `sudo` is needed (log out and in once after installing); that group is as powerful as root.
-- **Notion:** in the launcher, as notion.so in its own Chromium window (Notion has no Linux app).
-- **VS Code:** the open-source build (`code`); extensions come from Open VSX.
-- **Hermes Agent:** run `hermes setup` once to add your API keys; the desktop app is in the launcher. `hermes update` updates both.
+- **Docker:** `docker` and `docker compose` in the terminal. The engine starts the first time you use it, not at boot. Your user is in the `docker` group, so no `sudo` is needed (log out and in once after installing); that group is as powerful as root. Published ports (`-p 8080:80`) are reachable from this PC only, since Docker's own firewall rules would bypass ufw; to share one on your network, give the address: `-p 0.0.0.0:8080:80` (or change `"ip"` in `/etc/docker/daemon.json`).
+- **Notion:** in the launcher, as notion.so in its own Chrome window (Notion has no Linux app).
+- **Hermes Agent:** run `hermes setup` once to add your API keys; the desktop app is in the launcher. `hermes update` updates both. It's installed without its own browser (for web browsing) and without the computer-use driver (which lets the agent move the mouse, type and read the screen); add them with `hermes pm install chromium` and `hermes pm install cua-driver`.
 - **Tailscale:** connects this PC to your other devices over a private network. The service runs from the first boot; sign in once with `sudo tailscale up --operator=$USER`, which prints a login link, then `tailscale status` lists your devices. The firewall allows traffic from your tailnet.
 
 ## Settings app
@@ -332,7 +335,7 @@ sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/ember
 - **Proton:** install GE-Proton through **ProtonUp-Qt** for games that need it.
 - **Other stores:** **Heroic** (Epic, GOG, Amazon) and **Lutris**.
 - **Adaptive sync** (G-Sync/FreeSync) is on for fullscreen games only. Browsers, video players and chat apps never switch it (or HDR) on, so fullscreen YouTube doesn't blank the screen while the monitor changes mode. Change it per monitor in Settings → Displays, and enable it in your monitor's own menu too. If VRR ever gets stuck on outside a game (the screen flickers or dims), a notification tells you; logging out and back in fixes it.
-- **Memory:** swap is compressed RAM (zram). The biggest RAM users are apps left open in the background: quit Discord and Steam's background mode when you game, stop containers you don't need (`docker compose down`), and keep Chromium's Memory Saver on.
+- **Memory:** swap is compressed RAM (zram). The biggest RAM users are apps left open in the background: quit Discord and Steam's background mode when you game, stop containers you don't need (`docker compose down`), and keep Chrome's Memory Saver on.
 - **Games on an NTFS drive:** Steam and Heroic can install games there, but mount it at boot on a fixed path so the library is always found. Get its UUID with `lsblk -f`, then add a line to `/etc/fstab` (`nofail` lets the PC boot without it):
   ```
   UUID=<uuid>  /mnt/games  ntfs3  uid=1000,gid=1000,iocharset=utf8,prealloc,nofail,x-gvfs-show  0 0
@@ -352,7 +355,7 @@ The package lists are plain text, one package per line:
 | `packages/hyprland.txt` | Hyprland ecosystem, bar, launcher, screenshots, clipboard, theme, Settings app libraries |
 | `packages/fonts.txt` | JetBrainsMono Nerd Font, Noto (incl. CJK and emoji), Liberation |
 | `packages/gaming.txt` | Steam, Wine, GameMode, MangoHud, Gamescope, Lutris, 32-bit libraries |
-| `packages/aur.txt`, `gaming-aur.txt` | GitKraken, Claude Code, waypaper, fuzzel-git (until the official fuzzel is fixed), Ukrainian dictionary, papirus-folders, ProtonUp-Qt, Heroic |
+| `packages/aur.txt`, `gaming-aur.txt` | VS Code, Google Chrome, GitKraken, Claude Code, waypaper, fuzzel-git (until the official fuzzel is fixed), Ukrainian dictionary, papirus-folders, ProtonUp-Qt, Heroic |
 | `packages/removed.txt` | Packages to uninstall (dropped from the lists) |
 
 Two apps aren't packages:

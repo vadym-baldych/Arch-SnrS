@@ -47,6 +47,39 @@ sudo_write_if_changed /etc/udisks2/mount_options.conf \
 # without sudo (note: that is as powerful as root).
 sudo systemctl enable docker.socket
 getent group docker >/dev/null && sudo usermod -aG docker "$USER"
+# Docker writes its own firewall rules, so a port published with
+# `docker run -p 8080:80` would be open to the whole network despite ufw.
+# Published ports listen on this PC only (127.0.0.1) unless you name an
+# address: `-p 0.0.0.0:8080:80` shares one on purpose. Set once: if you change
+# "ip" in /etc/docker/daemon.json, updates keep your value.
+docker_conf_rc=0
+sudo python3 - /etc/docker/daemon.json <<'PYEOF' || docker_conf_rc=$?
+import json, os, sys
+path = sys.argv[1]
+data = {}
+if os.path.exists(path) and os.path.getsize(path):
+    try:
+        with open(path) as fh:
+            data = json.load(fh)
+    except ValueError:
+        sys.exit(2)
+if "ip" in data:
+    sys.exit(1)  # already set (by this script or by you): leave it
+data["ip"] = "127.0.0.1"
+os.makedirs(os.path.dirname(path), exist_ok=True)
+with open(path, "w") as fh:
+    json.dump(data, fh, indent=2)
+    fh.write("\n")
+PYEOF
+if [[ $docker_conf_rc -eq 2 ]]; then
+  warn "/etc/docker/daemon.json isn't valid JSON; Docker's published ports were not limited to this PC"
+elif [[ $docker_conf_rc -eq 0 ]]; then
+  log "Docker: published ports listen on this PC only (127.0.0.1)"
+  # A running engine reads the file at start; containers are stopped by this.
+  if systemctl is-active --quiet docker.service; then
+    sudo systemctl restart docker.service || warn "Restart Docker to apply /etc/docker/daemon.json"
+  fi
+fi
 # Left by the Docker Desktop setup this repo used before.
 rm -f "${XDG_STATE_HOME:-$HOME/.local/state}/arch-snrs/docker-autostart-off"
 

@@ -43,12 +43,12 @@ xdg-mime default org.xfce.mousepad.desktop \
   text/plain text/markdown text/x-log application/x-shellscript application/json application/xml application/toml application/x-yaml
 
 # Web browser: your pick in Settings (remembered in the state file), else
-# Chromium, else LibreWolf. Updates keep your pick (unless it's uninstalled).
+# Chrome, else LibreWolf. Updates keep your pick (unless it's uninstalled).
 BROWSER_STATE="${XDG_STATE_HOME:-$HOME/.local/state}/arch-snrs/browser"
 browser="$(cat "$BROWSER_STATE" 2>/dev/null || true)"
 if [[ -z "$browser" ]] || ! find_desktop "$browser" >/dev/null; then
   browser=""
-  for b in chromium.desktop librewolf.desktop; do
+  for b in google-chrome.desktop librewolf.desktop; do
     find_desktop "$b" >/dev/null && { browser="$b"; break; }
   done
 fi

@@ -289,8 +289,8 @@ Set as the default for their file types by `scripts/default-apps.sh`.
 
 | Package | What it is | Source |
 |---|---|---|
-| `chromium` | Chromium web browser (the open-source base of Google Chrome), the default (change in Settings → Default browser). Also runs Notion as an app window (Notion in the launcher) | `packages/pacman.txt` |
 | `librewolf` | Privacy-focused Firefox fork: no telemetry, uBlock Origin built in | `packages/pacman.txt` |
+| `google-chrome` | Google Chrome web browser, the default (change in Settings → Default browser) (**AUR**; Google's official build). Also runs Notion as an app window (Notion in the launcher) | `packages/aur.txt` |
 
 ## Chat
 
@@ -315,7 +315,7 @@ Set as the default for their file types by `scripts/default-apps.sh`.
 
 | Package | What it is | Source |
 |---|---|---|
-| `code` | VS Code, open-source build (Code - OSS); extensions come from Open VSX instead of Microsoft's marketplace | `packages/pacman.txt` |
+| `visual-studio-code-bin` | VS Code, Microsoft's build with its extension marketplace (**AUR**; Microsoft's official release repackaged) | `packages/aur.txt` |
 | `gitkraken` | Git GUI: history graph, branches, merges (**AUR**; free for public repos, paid plan for private ones) | `packages/aur.txt` |
 | `claude-code` | Claude Code: Anthropic's AI coding agent in the terminal (`claude`) (**AUR**; Anthropic's official build, updated with the system instead of by itself) | `packages/aur.txt` |
 | `cmake` | C/C++ build system | `packages/pacman.txt` |
@@ -325,7 +325,7 @@ Set as the default for their file types by `scripts/default-apps.sh`.
 | `npm` | JavaScript package manager | `packages/pacman.txt` |
 | `rustup` | Rust toolchain installer | `packages/pacman.txt` |
 | `go` | Go | `packages/pacman.txt` |
-| `docker` | Containers; the engine starts on first use (`docker.socket`), and you're in the `docker` group (no sudo needed) | `packages/pacman.txt` |
+| `docker` | Containers; the engine starts on first use (`docker.socket`), and you're in the `docker` group (no sudo needed); published ports listen on this PC only (`"ip": "127.0.0.1"` in `/etc/docker/daemon.json`) | `packages/pacman.txt` |
 | `docker-compose` | `docker compose`: multi-container apps from a compose file | `packages/pacman.txt` |
 | `docker-buildx` | `docker buildx`: the build backend `docker build` uses | `packages/pacman.txt` |
 
@@ -384,7 +384,7 @@ Not packages: apps the installer gets from their makers' own installers and rele
 |---|---|---|
 | Strata | Runs large AI models (LLMs) locally on your graphics card and RAM: chat app plus a local OpenAI/Anthropic-compatible API for coding tools; downloads the engine for your GPU on first start. The official AppImage in `~/.local/share/strata/desktop`, updated by the app itself (Settings → About) | `scripts/strata.sh` |
 | `strata` | Strata's terminal app (`strata launch`, `strata update`), from Strata's own installer into `~/.local/share/strata/terminal`, linked in `~/.local/bin` | `scripts/strata.sh` |
-| `hermes` | Hermes Agent: Nous Research's AI agent with tools, web browsing and automation, plus its desktop app (chat, voice, files, settings). Nous Research's own installer, into `~/.hermes`, linked in `~/.local/bin`; `hermes update` keeps both current, `hermes setup` adds API keys | `scripts/hermes.sh` |
+| `hermes` | Hermes Agent: Nous Research's AI agent with tools, web browsing and automation, plus its desktop app (chat, voice, files, settings). Nous Research's own installer, into `~/.hermes`, linked in `~/.local/bin`; `hermes update` keeps both current, `hermes setup` adds API keys. Installed without its own browser and computer-use driver (`hermes pm install chromium` / `cua-driver` adds them) | `scripts/hermes.sh` |
 
 ## Removed
 
@@ -400,9 +400,7 @@ Uninstalled on every run if still present (see `packages/removed.txt`).
 | `neovim` | Replaced by `nano` as the terminal text editor | `packages/removed.txt` |
 | `firefox` | LibreWolf (Firefox-based) covers it | `packages/removed.txt` |
 | `strata-app` | Replaced by Strata's official AppImage (see [Official downloads](#official-downloads)): the AUR package was built from source and couldn't update itself | `packages/removed.txt` |
-| `visual-studio-code-bin` | Replaced by `code` (official repos, open-source build) | `packages/removed.txt` |
-| `google-chrome` | Replaced by `chromium` (official repos) | `packages/removed.txt` |
-| `notion-app-electron` | Replaced by Notion as a Chromium app window (Notion has no Linux app; this was a community repackage) | `packages/removed.txt` |
+| `notion-app-electron` | Replaced by Notion as a Chrome app window (Notion has no Linux app; this was a community repackage) | `packages/removed.txt` |
 | `docker-desktop` | Replaced by `docker` + `docker-compose` (official repos, no VM). Its data in `~/.docker/desktop` is left for you to delete | `packages/removed.txt`, `scripts/packages.sh` |
 | `wlogout` | Replaced by a power menu in the launcher (`hypr/scripts/power-menu`); wlogout was no longer updated | `packages/removed.txt` |
 | `hermes-agent` | Replaced by Nous Research's own installer (see [Official downloads](#official-downloads)) | `packages/removed.txt` |

@@ -41,6 +41,13 @@ if command -v rustup >/dev/null && ! rustup default &>/dev/null; then
   rustup default stable || warn "Could not set up Rust (rustup default stable); AUR packages built with Rust will fail"
 fi
 
+# Microsoft's VS Code (AUR) conflicts with the open-source build (`code`),
+# which this repo installed for a short while: swap it back.
+if pacman -Qq code &>/dev/null && ! pacman -Qq visual-studio-code-bin &>/dev/null; then
+  log "Replacing the open-source VS Code build (code) with Microsoft's"
+  sudo pacman -Rdd --noconfirm code
+fi
+
 log "Installing AUR packages"
 aur=()
 while IFS= read -r p; do
