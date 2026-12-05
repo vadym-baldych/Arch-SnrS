@@ -23,8 +23,8 @@ if pacman -Qq docker-compose &>/dev/null && ! pacman -Qq docker-desktop &>/dev/n
   aur_install docker-desktop || { warn "docker-desktop failed to build; keeping docker-compose"; pacman_install docker-compose; }
 fi
 
-# rustup (Rust for development) supplies the `cargo` that some AUR builds use
-# (Strata), but has no Rust version until one is picked, and then cargo
+# rustup (Rust for development) supplies the `cargo` that AUR builds written
+# in Rust use, but has no Rust version until one is picked, and then cargo
 # refuses to run: pick the stable one (once; kept if you chose another).
 if command -v rustup >/dev/null && ! rustup default &>/dev/null; then
   log "Rust: installing the stable toolchain as the default"
@@ -36,14 +36,4 @@ mapfile -t aur < <(read_list "$ROOT/packages/aur.txt")
 if [[ ${#aur[@]} -gt 0 ]]; then
   # One package failing to build shouldn't stop the rest of the setup.
   aur_install "${aur[@]}" || warn "Some AUR packages failed to install (see above); continuing"
-fi
-
-# Strata's terminal app (`strata launch`, `strata update`, ...) comes inside
-# the desktop app's package, but not on PATH. The link goes again if Strata does.
-STRATA_CLI=/usr/lib/Strata/control/bin/strata
-if [[ -x "$STRATA_CLI" ]]; then
-  [[ "$(readlink /usr/local/bin/strata 2>/dev/null)" == "$STRATA_CLI" ]] \
-    || sudo ln -sfn "$STRATA_CLI" /usr/local/bin/strata
-elif [[ "$(readlink /usr/local/bin/strata 2>/dev/null)" == "$STRATA_CLI" ]]; then
-  sudo rm -f /usr/local/bin/strata
 fi

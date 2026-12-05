@@ -3,6 +3,10 @@ HISTSIZE=50000
 SAVEHIST=50000
 setopt SHARE_HISTORY HIST_IGNORE_DUPS AUTO_CD
 
+# Commands installed for this user only (Strata's `strata`, pip --user, ...)
+typeset -U path
+path=(~/.local/bin $path)
+
 autoload -Uz compinit && compinit
 
 alias ls='eza --icons=auto'

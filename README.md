@@ -349,8 +349,10 @@ The package lists are plain text, one package per line:
 | `packages/hyprland.txt` | Hyprland ecosystem, bar, launcher, screenshots, clipboard, theme, Settings app libraries |
 | `packages/fonts.txt` | JetBrainsMono Nerd Font, Noto (incl. CJK and emoji), Liberation |
 | `packages/gaming.txt` | Steam, Wine, GameMode, MangoHud, Gamescope, Lutris, 32-bit libraries |
-| `packages/aur.txt`, `gaming-aur.txt` | VS Code, Google Chrome, GitKraken, Docker Desktop, Notion, Claude Code, Hermes Agent and its desktop app, Strata, waypaper, wlogout, Ukrainian dictionary, papirus-folders, ProtonUp-Qt, Heroic |
+| `packages/aur.txt`, `gaming-aur.txt` | VS Code, Google Chrome, GitKraken, Docker Desktop, Notion, Claude Code, Hermes Agent and its desktop app, waypaper, wlogout, Ukrainian dictionary, papirus-folders, ProtonUp-Qt, Heroic |
 | `packages/removed.txt` | Packages to uninstall (dropped from the lists) |
+
+Strata (local AI models) isn't a package: `scripts/strata.sh` downloads the official AppImage, which updates itself from its Settings, and Strata's terminal app (`strata`).
 
 Drivers and audio/Bluetooth packages are chosen in `scripts/drivers.sh` and `scripts/audio-bluetooth.sh`: microcode, NVIDIA/AMD/Intel GPU drivers, PipeWire, BlueZ.
 
@@ -365,6 +367,7 @@ Drivers and audio/Bluetooth packages are chosen in `scripts/drivers.sh` and `scr
 | `drivers` | CPU microcode, GPU drivers by vendor; NVIDIA early KMS |
 | `audio-bluetooth` | PipeWire + WirePlumber, BlueZ + Blueman (replaces jack2 if present) |
 | `packages` | `packages/pacman.txt` + `packages/aur.txt` |
+| `strata` | Strata's official AppImage + launcher entry and its terminal app (`strata`), when missing; afterwards they update themselves |
 | `hyprland` | Hyprland ecosystem + fonts |
 | `gaming` | Gaming packages, GameMode group |
 | `dotfiles` | Symlinks `dotfiles/config/*` into `~/.config`, `dotfiles/home/*` into `~` and the files in `dotfiles/local/share` into `~/.local/share`; zsh as login shell |

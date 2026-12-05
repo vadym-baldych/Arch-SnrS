@@ -11,3 +11,4 @@ obsidian    # replaced by Notion (notion-app-electron)
 wofi        # replaced by fuzzel (wofi launched stale entries, drew overlapping rows)
 neovim      # replaced by nano as the terminal text editor
 firefox     # LibreWolf (Firefox-based) covers it; Chrome stays the default browser
+strata-app  # replaced by Strata's official AppImage (scripts/strata.sh), which updates itself

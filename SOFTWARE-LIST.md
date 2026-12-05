@@ -36,6 +36,7 @@ Sources: official repos (pacman) unless marked **AUR**. Drivers marked *Intel*, 
 - [Power and memory](#power-and-memory)
 - [Gaming](#gaming)
 - [Built into this repo](#built-into-this-repo)
+- [Official downloads](#official-downloads)
 - [Removed](#removed)
 
 ## Base system and package management
@@ -260,6 +261,7 @@ English (system language) and Ukrainian. Keyboard: `SUPER + Space` or the EN/UA 
 | `gvfs-mtp` | Android phones | `packages/pacman.txt` |
 | `gvfs-smb` | Windows/Samba network shares | `packages/pacman.txt` |
 | `gvfs-afc` | iPhones | `packages/pacman.txt` |
+| `fuse3` | FUSE (`fusermount`): lets AppImages such as Strata start | `packages/pacman.txt` |
 | `udisks2` | Mounting drives without root | `packages/pacman.txt` |
 | `ntfs-3g` | Windows (NTFS) drives | `packages/pacman.txt` |
 | `ntfsprogs` | Format and resize NTFS partitions (used by GParted) | `packages/pacman.txt` |
@@ -319,7 +321,6 @@ Set as the default for their file types by `scripts/default-apps.sh`.
 | `claude-code` | Claude Code: Anthropic's AI coding agent in the terminal (`claude`) (**AUR**; Anthropic's official build, updated with the system instead of by itself) | `packages/aur.txt` |
 | `hermes-agent` | Hermes Agent: Nous Research's AI agent with tools, web browsing and automation (`hermes`) (**AUR**; built from source) | `packages/aur.txt` |
 | `hermes-agent-desktop` | Hermes desktop app: chat, voice, files and settings for Hermes Agent (**AUR**; Nous Research's official app, built from the same source) | `packages/aur.txt` |
-| `strata-app` | Strata: runs large AI models (LLMs) locally on your graphics card and RAM, with a chat app, the `strata` terminal app (`strata launch`) and a local OpenAI/Anthropic-compatible API for coding tools; downloads the engine for your GPU on first start (**AUR**; built from source, updated with the system instead of by itself) | `packages/aur.txt` |
 | `cmake` | C/C++ build system | `packages/pacman.txt` |
 | `python` | Python | `packages/pacman.txt` |
 | `python-pip` | Python package installer | `packages/pacman.txt` |
@@ -377,6 +378,15 @@ Not packages: tools from this repo that the installer puts on the PC.
 | GRUB theme | Boot menu in the desktop's theme colors (GRUB only); `arch-snrs-grub-sync` copies it to `/boot` | `themes/templates/grub-theme.txt`, `themes/grub/` |
 | `install.sh`, `update.sh` | Installer and updater | repo root |
 
+## Official downloads
+
+Not packages: apps the installer downloads from their makers' own releases (checked against the release's SHA-256 sums), because a package couldn't update them the way the app does.
+
+| App | What it is | Where |
+|---|---|---|
+| Strata | Runs large AI models (LLMs) locally on your graphics card and RAM: chat app plus a local OpenAI/Anthropic-compatible API for coding tools; downloads the engine for your GPU on first start. The official AppImage in `~/.local/share/strata/desktop`, updated by the app itself (Settings → About) | `scripts/strata.sh` |
+| `strata` | Strata's terminal app (`strata launch`, `strata update`), from Strata's own installer into `~/.local/share/strata/terminal`, linked in `~/.local/bin` | `scripts/strata.sh` |
+
 ## Removed
 
 Uninstalled on every run if still present (see `packages/removed.txt`).
@@ -390,5 +400,6 @@ Uninstalled on every run if still present (see `packages/removed.txt`).
 | `wofi` | Replaced by `fuzzel`: wofi could launch the previously highlighted app and drew overlapping rows | `packages/removed.txt` |
 | `neovim` | Replaced by `nano` as the terminal text editor | `packages/removed.txt` |
 | `firefox` | LibreWolf (Firefox-based) covers it; Chrome stays the default browser | `packages/removed.txt` |
+| `strata-app` | Replaced by Strata's official AppImage (see [Official downloads](#official-downloads)): the AUR package was built from source and couldn't update itself | `packages/removed.txt` |
 | `pulseaudio` | Replaced by PipeWire | `scripts/audio-bluetooth.sh` |
 | `pulseaudio-bluetooth` | Replaced by PipeWire | `scripts/audio-bluetooth.sh` |
