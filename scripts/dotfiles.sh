@@ -5,12 +5,29 @@
 
 CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}"
 
-# Config folders the repo no longer ships: drop leftovers (git-ignored files
-# keep the folder alive in the repo) and their old links in ~/.config.
-for old in wofi; do
-  rm -rf -- "$ROOT/dotfiles/config/$old"
-  [[ -L "$CONFIG/$old" ]] && rm -f -- "$CONFIG/$old"
-done
+# Leftovers of older versions: links to config folders and files the repo no
+# longer ships (wofi; mako, cava, btop and starship, whose config arch-theme
+# now writes), and those folders themselves, kept alive in the repo by
+# untracked or ignored files. Without this the theme step fails on the
+# dead links. Only in a git checkout: that's how "no longer ships" is known.
+if git -C "$ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  shipped() { [[ -n "$(git -C "$ROOT" ls-files -- "$1")" ]]; }
+  for l in "$CONFIG"/* "$HOME"/.[!.]*; do
+    [[ -L "$l" ]] || continue
+    target="$(readlink "$l")"
+    [[ "$target" == "$ROOT/dotfiles/"* ]] || continue
+    shipped "${target#"$ROOT/"}" && continue
+    log "Removing old link ${l/#"$HOME"/\~}"
+    rm -f -- "$l"
+    # A folder still there holds the app's own settings (btop.conf...): keep them.
+    if [[ -d "$target" ]]; then
+      mkdir -p -- "$l" && cp -a -- "$target/." "$l/"
+    fi
+  done
+  for dir in "$ROOT"/dotfiles/config/*/; do
+    shipped "dotfiles/config/$(basename "$dir")" || rm -rf -- "$dir"
+  done
+fi
 
 for dir in "$ROOT"/dotfiles/config/*/; do
   name="$(basename "$dir")"
@@ -43,6 +60,15 @@ ICONS="$HOME/.local/share/icons/hicolor"
 if [[ -f "$ICONS/icon-theme.cache" ]] && command -v gtk-update-icon-cache >/dev/null; then
   gtk-update-icon-cache -f -t -q "$ICONS" || warn "Could not refresh the icon cache in $ICONS"
 fi
+
+# The network applet's package has its own autostart entry (plain
+# `nm-applet`), which the session runs next to the one in conf/main.lua
+# (`--indicator`, the only way its icon shows in the bar's tray). Only one can
+# run, so the first to start wins: hide the package's entry.
+mkdir -p "$CONFIG/autostart"
+printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=Network (started by Hyprland)' \
+  'Comment=Arch-SnrS: nm-applet --indicator is started in hypr/conf/main.lua' 'Hidden=true' \
+  > "$CONFIG/autostart/nm-applet.desktop"
 
 # NVIDIA-specific Hyprland env (only if drivers step detected NVIDIA).
 if [[ -f "$ROOT/.nvidia-detected" ]]; then

@@ -172,6 +172,13 @@ def render_text(text, p, source):
 
 def write(target, content):
     parent = os.path.dirname(target)
+    # Older installs linked some config folders into the repo; a link whose
+    # folder is gone since would stop makedirs: drop it.
+    d = parent
+    while d and d != os.path.dirname(d) and not os.path.exists(d):
+        if os.path.islink(d):
+            os.unlink(d)
+        d = os.path.dirname(d)
     os.makedirs(parent, exist_ok=True)
     if os.path.islink(target):  # older installs linked some of these files
         os.unlink(target)

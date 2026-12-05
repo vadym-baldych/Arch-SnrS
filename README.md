@@ -68,7 +68,7 @@ When this repo changes, apply it to the PC with:
 An update:
 
 1. Pulls the latest repo (`git fetch` + reset to `origin/main`).
-2. Reruns every step with the new scripts: installs new packages, removes dropped ones, and reapplies configs, the theme and the login screen.
+2. Reruns every step with the new scripts: installs new packages, removes dropped ones, and reapplies configs, the theme and the login screen. Leftovers of older versions go too: links to configs the repo no longer ships (an app's own settings in them are kept), and the data of removed apps once they're uninstalled: Firefox's profiles in `~/.mozilla` (bookmarks, passwords, history). Export anything you want to keep first.
 3. Reloads the running desktop (Hyprland, Waybar, notifications, kitty), so there's no need to log out.
 
 | Reset to the repo version | Kept as you set it |
@@ -372,7 +372,7 @@ Drivers and audio/Bluetooth packages are chosen in `scripts/drivers.sh` and `scr
 | `theme` | Installs `arch-theme` and applies your color theme; GTK theme, icons, fonts, login screen + wallpaper sync |
 | `default-apps` | Sets which app opens each file type |
 | `services` | NetworkManager, SDDM, Tailscale, firewall (ufw: deny incoming except Tailscale), zram, SSD trim, package cache cleanup, power profiles |
-| `removals` | Uninstalls packages listed in `packages/removed.txt` |
+| `removals` | Uninstalls packages listed in `packages/removed.txt`, then deletes Firefox's data once it's uninstalled |
 | `reload` | Reloads Hyprland, Waybar, mako and kitty when run inside the desktop |
 
 ## Repository layout
