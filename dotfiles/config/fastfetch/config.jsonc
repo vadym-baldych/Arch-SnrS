@@ -14,22 +14,27 @@
     "key": { "width": 4 }
   },
   "modules": [
-    { "type": "custom", "format": "╭──────────────────────────────────────╮" },
+    { "type": "custom", "format": "╭──────────────────────────────────────────────╮" },
     { "type": "title", "key": " \uf007 ", "format": "{user-name}@{host-name}" },
     { "type": "os", "key": " \uf303 " },
     { "type": "kernel", "key": " \uf17c " },
     { "type": "packages", "key": " 󰏖 " },
     { "type": "uptime", "key": " 󰅐 " },
-    { "type": "custom", "format": "├──────────────────────────────────────┤" },
-    { "type": "cpu", "key": " \uf2db ", "temp": true },
-    { "type": "gpu", "key": " 󰢮 ", "hideType": "integrated" },
+    { "type": "custom", "format": "├──────────────────────────────────────────────┤" },
+    // Name, top speed and temperature (each part only when known). The box is
+    // sized for the longest line: widen all four borders together.
+    { "type": "cpu", "key": " \uf2db ", "temp": true,
+      "format": "{name}{?freq-max} @ {freq-max}{?}{?temperature} - {temperature}{?}" },
+    // driverSpecific: NVIDIA's temperature comes from its driver library.
+    { "type": "gpu", "key": " 󰢮 ", "hideType": "integrated", "temp": true, "driverSpecific": true,
+      "format": "{vendor} {name}{?temperature} - {temperature}{?}" },
     { "type": "memory", "key": " 󰍛 " },
     { "type": "disk", "key": " 󰋊 ", "folders": "/" },
-    { "type": "custom", "format": "├──────────────────────────────────────┤" },
+    { "type": "custom", "format": "├──────────────────────────────────────────────┤" },
     { "type": "wm", "key": " \uf2d2 " },
     { "type": "terminal", "key": " \uf120 " },
     { "type": "shell", "key": " \uf489 " },
-    { "type": "custom", "format": "╰──────────────────────────────────────╯" },
+    { "type": "custom", "format": "╰──────────────────────────────────────────────╯" },
     { "type": "colors", "symbol": "circle", "paddingLeft": 2 }
   ]
 }

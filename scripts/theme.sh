@@ -7,18 +7,8 @@ CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}"
 # arch-theme renders themes/templates/* with the chosen palette into ~/.config.
 sudo ln -sfn "$ROOT/themes/arch-theme" /usr/local/bin/arch-theme
 
-# Older installs linked these folders from the repo; they are generated now.
-for app in mako cava starship btop; do
-  dir="$CONFIG/$app"
-  if [[ -L "$dir" ]]; then
-    target="$(readlink "$dir")"
-    rm -f -- "$dir"
-    mkdir -p "$dir"
-    # keep btop's own settings file
-    [[ -f "$target/btop.conf" ]] && cp -- "$target/btop.conf" "$dir/btop.conf"
-  fi
-done
-rm -rf -- "$ROOT/dotfiles/config/btop"
+# (Older installs linked mako, cava, starship and btop from the repo: the
+# dotfiles step, which runs first, replaces those links with real folders.)
 
 GTK_ACCENT="$("$ROOT/themes/arch-theme" palette | python3 -c 'import json,sys; print(json.load(sys.stdin)["gtk_accent"])')"
 GSETTINGS='

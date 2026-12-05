@@ -43,5 +43,6 @@ remove_app_data() {
 remove_app_data firefox "$HOME/.mozilla" \
   "${XDG_CONFIG_HOME:-$HOME/.config}/mozilla/firefox" "${XDG_CACHE_HOME:-$HOME/.cache}/mozilla/firefox"
 for d in "${XDG_CONFIG_HOME:-$HOME/.config}/mozilla" "${XDG_CACHE_HOME:-$HOME/.cache}/mozilla"; do
-  [[ -d "$d" ]] && rmdir --ignore-fail-on-non-empty -- "$d"
+  # (an if, not `[[ ]] &&`: a false test as a step's last command would stop the update)
+  if [[ -d "$d" ]]; then rmdir --ignore-fail-on-non-empty -- "$d"; fi
 done
