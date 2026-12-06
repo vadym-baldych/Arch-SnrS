@@ -51,7 +51,8 @@ on() {
   fi
   : > "$FLAG"
   hyprctl reload >/dev/null 2>&1 || true
-  # Said before notifications are hidden, or it would be hidden too.
+  # mako's do-not-disturb mode lets this app's notifications through
+  # (themes/templates/mako.conf); the others are hidden from here on.
   note "Gaming mode on" "Effects off, notifications hidden, no screen lock. SUPER + G turns it off."
   has makoctl && makoctl mode -a do-not-disturb >/dev/null 2>&1
   bar
