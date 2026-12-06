@@ -211,7 +211,7 @@ The top bar (Waybar) is a row of "islands". From left to right:
 - **Tabs in Thunar:** `Ctrl + T` new tab, middle-click a folder to open it in a new tab, `Ctrl + Page Up/Down` to switch, `Ctrl + W` to close, `F3` for two folders side by side.
 - **Phones and drives:** Android phones, iPhones, USB drives and Windows shares appear in Thunar's sidebar.
 - **Disks and partitions:** **Disks** (GNOME Disks) formats drives, checks their health and makes or restores disk images. **GParted** creates, deletes, resizes and moves partitions, like Disk Management on Windows; it asks for your password. Both are in the app launcher.
-- **Windows (NTFS) drives:** click one in the file manager's sidebar (or in Disks) to mount it at `/run/media/<you>/<label>`, readable and writable by you. It uses the fast `ntfs3` kernel driver with UTF-8 file names, so Ukrainian names show correctly (`/etc/udisks2/mount_options.conf`); internal drives ask for your password. To mount one at boot on a fixed path, see *Games on an NTFS drive* under Gaming.
+- **Windows (NTFS) drives:** click one in the file manager's sidebar (or in Disks) to mount it at `/run/media/<you>/<label>`, readable and writable by you. It uses the fast `ntfs3` kernel driver with UTF-8 file names, so Ukrainian names show correctly (`/etc/udisks2/mount_options.conf`); internal drives ask for your password. To mount one at boot on a fixed path, see [Games on an NTFS drive](GAMING.md#games-on-an-ntfs-drive).
 - **Clipboard:** everything you copy, text and images, is remembered; `SUPER + SHIFT + V` brings it back. Images show a thumbnail; search until only a few entries are left to see one large.
 - **Notifications** appear top-right and disappear after 5 seconds; critical ones stay until clicked.
 - **Night light / dark style / Wi-Fi / Bluetooth** are switches in Settings.
@@ -329,17 +329,7 @@ sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/ember
 
 ## Gaming
 
-- **Steam:** set each game's launch options to `gamemoderun mangohud %command%` for the performance mode and FPS overlay.
-- **Proton:** install GE-Proton through **ProtonUp-Qt** for games that need it.
-- **Other stores:** **Heroic** (Epic, GOG, Amazon) and **Lutris**.
-- **Adaptive sync** (G-Sync/FreeSync) is on for fullscreen games only. Browsers, video players and chat apps never switch it (or HDR) on, so fullscreen YouTube doesn't blank the screen while the monitor changes mode. Change it per monitor in Settings → Displays, and enable it in your monitor's own menu too. If VRR ever gets stuck on outside a game (the screen flickers or dims), a notification tells you; logging out and back in fixes it.
-- **Memory:** swap is compressed RAM (zram). The biggest RAM users are apps left open in the background: quit Discord and Steam's background mode when you game, stop containers you don't need (`docker compose down`), and keep Chrome's Memory Saver on.
-- **Games on an NTFS drive:** Steam and Heroic can install games there, but mount it at boot on a fixed path so the library is always found. Get its UUID with `lsblk -f`, then add a line to `/etc/fstab` (`nofail` lets the PC boot without it):
-  ```
-  UUID=<uuid>  /mnt/games  ntfs3  uid=1000,gid=1000,iocharset=utf8,prealloc,nofail,x-gvfs-show  0 0
-  ```
-  (`uid`/`gid`: your `id -u` and `id -g`), then `sudo mkdir -p /mnt/games && sudo systemctl daemon-reload && sudo mount /mnt/games` and add `/mnt/games/SteamLibrary` in Steam → Settings → Storage. Proton's per-game Windows folders (`steamapps/compatdata`) don't work well on NTFS: move that folder to your Linux drive and leave a link in its place, e.g. `mv /mnt/games/SteamLibrary/steamapps/compatdata ~/.local/share/Steam/compatdata-ntfs && ln -s ~/.local/share/Steam/compatdata-ntfs /mnt/games/SteamLibrary/steamapps/compatdata` (with Steam closed).
-- **NVIDIA:** RTX 50-series cards need the open kernel modules, which the `drivers` step installs: Arch's prebuilt `nvidia-open` for the `linux` kernel (`nvidia-open-lts` for `linux-lts`). With any other kernel (`linux-zen`...) it uses `nvidia-open-dkms`, compiled on your PC, plus each kernel's `-headers`, and swaps between them by itself.
+Steam and Proton, other stores, games on an NTFS drive, adaptive sync, NVIDIA, and what to do when a game won't start: see [GAMING.md](GAMING.md).
 
 ## What gets installed
 
@@ -370,7 +360,7 @@ Drivers and audio/Bluetooth packages are chosen in `scripts/drivers.sh` and `scr
 | `audio-bluetooth` | PipeWire + WirePlumber, BlueZ + Blueman (replaces jack2 and PulseAudio if present) |
 | `packages` | `packages/pacman.txt` + `packages/aur.txt`; picks fuzzel or fuzzel-git |
 | `hyprland` | Hyprland ecosystem + fonts |
-| `gaming` | Gaming packages, GameMode group |
+| `gaming` | Gaming packages, GameMode group, keeps Proton prefixes of Steam libraries on NTFS/exFAT drives on the Linux drive (`arch-snrs-steam-prefixes`) |
 | `dotfiles` | Symlinks `dotfiles/config/*` into `~/.config`, `dotfiles/home/*` into `~` and the files in `dotfiles/local/share` into `~/.local/share`; zsh as login shell |
 | `settings-app` | Installs the Settings app and the wallpaper picker config |
 | `theme` | Installs `arch-theme` and applies your color theme; GTK theme, icons, fonts, login screen + wallpaper sync |
@@ -392,9 +382,10 @@ dotfiles/local/share/      files linked one by one into ~/.local/share (tray ico
 themes/                    color themes: palettes, templates, arch-theme
 dotfiles/optional/         files enabled per machine (NVIDIA env)
 settings/                  Settings app + display layout logic and tests
-tests/                     repo checks (SOFTWARE-LIST.md in sync with the package lists; network/Bluetooth tray icons start once, side by side; Docker gets the GPU on NVIDIA PCs only; the kitty logo of `ff` moves with the text on resize)
+tests/                     repo checks (SOFTWARE-LIST.md in sync with the package lists; network/Bluetooth tray icons start once, side by side; Docker gets the GPU on NVIDIA PCs only; the kitty logo of `ff` moves with the text on resize; Proton prefixes of NTFS libraries move to the Linux drive)
 sddm/                      login screen theme and wallpaper sync
 boot/                      GRUB menu order and rebuild (script, helper, pacman hook)
+gaming/                    arch-snrs-steam-prefixes and its user units (Proton prefixes off NTFS drives)
 ```
 
 **Hyprland config:** Hyprland 0.55+ reads `~/.config/hypr/hyprland.lua`; `.conf` files are unsupported since 0.57. `hyprland.lua` loads:

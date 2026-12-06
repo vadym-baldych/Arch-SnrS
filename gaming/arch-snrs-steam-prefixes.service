@@ -1,0 +1,9 @@
+[Unit]
+Description=Keep Proton prefixes of Steam libraries on NTFS/exFAT drives on the Linux drive
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/arch-snrs-steam-prefixes
+
+[Install]
+WantedBy=default.target

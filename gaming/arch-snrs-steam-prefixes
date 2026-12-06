@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+# Keep Proton's per-game Windows folders (steamapps/compatdata) of Steam
+# libraries on NTFS, exFAT or FAT drives on your Linux drive instead.
+# Proton prefixes rely on symlinks, case-sensitive names and Unix permissions,
+# which those file systems don't handle well (Valve doesn't support them), so
+# games there can fail to start or break after an update.
+#
+# For each such library, steamapps/compatdata becomes a link to
+# ~/.local/share/Steam/compatdata-<drive UUID>:
+#   - no compatdata yet: the link is made right away (even with Steam open);
+#   - a real compatdata folder: its prefixes are moved over and the link put
+#     in its place, only while Steam is closed (Steam may be writing to them);
+#     with Steam open it is left for the next login.
+# Libraries on Linux file systems are left alone.
+#
+# Run at login and whenever Steam's library list changes, by
+# arch-snrs-steam-prefixes.{service,path} (user units, installed by
+# scripts/gaming.sh). Safe to run by hand any time.
+set -uo pipefail
+
+STEAM="${ARCH_SNRS_STEAM_DIR:-$HOME/.local/share/Steam}"
+VDF="$STEAM/steamapps/libraryfolders.vdf"
+[[ -f "$VDF" ]] || exit 0
+
+say() { printf '%s\n' "$*"; }
+steam_running() { pgrep -x steam >/dev/null 2>&1 || pgrep -x steam.sh >/dev/null 2>&1; }
+
+# Library paths: lines like  "path"		"/mnt/games/SteamLibrary"
+mapfile -t libraries < <(sed -n 's/^[[:space:]]*"path"[[:space:]]*"\(.*\)"[[:space:]]*$/\1/p' "$VDF" | sed 's/\\\\/\\/g')
+
+status=0
+for lib in "${libraries[@]}"; do
+  [[ -d "$lib/steamapps" ]] || continue          # drive not mounted
+  fstype="$(findmnt -no FSTYPE -T "$lib" 2>/dev/null)"
+  case "$fstype" in
+    ntfs|ntfs3|fuseblk|exfat|vfat|msdos) ;;      # fuseblk: ntfs-3g / exfat-fuse
+    *) continue ;;
+  esac
+
+  compat="$lib/steamapps/compatdata"
+  [[ -L "$compat" ]] && continue                 # already a link
+
+  id="$(findmnt -no UUID -T "$lib" 2>/dev/null)"
+  [[ -n "$id" ]] || id="$(printf '%s' "$lib" | tr -c 'A-Za-z0-9._-' '_')"
+  target="$STEAM/compatdata-$id"
+
+  if [[ ! -e "$compat" ]]; then
+    mkdir -p "$target" && ln -s "$target" "$compat" \
+      && say "Linked $compat -> $target" \
+      || { say "Could not link $compat" >&2; status=1; }
+    continue
+  fi
+
+  if steam_running; then
+    say "Steam is open: $compat stays on $fstype until the next login (or run this again with Steam closed)"
+    continue
+  fi
+
+  # Move each prefix over; refuse to overwrite one already there.
+  mkdir -p "$target"
+  clash=0
+  for entry in "$compat"/* "$compat"/.[!.]*; do
+    [[ -e "$entry" || -L "$entry" ]] || continue
+    name="$(basename "$entry")"
+    if [[ -e "$target/$name" || -L "$target/$name" ]]; then
+      say "Both $entry and $target/$name exist: keep one and run this again" >&2
+      clash=1
+      continue
+    fi
+    # Copy then rename, so an interrupted copy never looks like a finished one.
+    rm -rf -- "$target/.$name.partial"
+    if cp -a -- "$entry" "$target/.$name.partial" && mv -- "$target/.$name.partial" "$target/$name"; then
+      rm -rf -- "$entry"
+    else
+      say "Could not move $entry to $target" >&2
+      rm -rf -- "$target/.$name.partial"
+      clash=1
+    fi
+  done
+  if (( clash )); then status=1; continue; fi
+  rmdir -- "$compat" && ln -s "$target" "$compat" \
+    && say "Moved $compat to $target and linked it" \
+    || { say "Could not replace $compat with a link" >&2; status=1; }
+done
+exit "$status"

@@ -1,0 +1,10 @@
+[Unit]
+Description=Check new Steam libraries for Proton prefixes on NTFS/exFAT drives
+
+[Path]
+# Steam rewrites this when a library is added in Settings -> Storage.
+PathChanged=%h/.local/share/Steam/steamapps/libraryfolders.vdf
+Unit=arch-snrs-steam-prefixes.service
+
+[Install]
+WantedBy=default.target
