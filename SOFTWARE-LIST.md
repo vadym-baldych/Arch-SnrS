@@ -221,7 +221,7 @@ English (system language) and Ukrainian. Keyboard: `SUPER + Space` or the EN/UA 
 | `starship` | Prompt | `packages/pacman.txt` |
 | `tmux` | Terminal multiplexer | `packages/pacman.txt` |
 | `fastfetch` | System info (`ff`; in kitty with the Arch logo as a picture in the theme colors) | `packages/pacman.txt` |
-| `librsvg` | `rsvg-convert`: draws the fastfetch logo picture when the theme changes | `packages/pacman.txt` |
+| `librsvg` | `rsvg-convert`: draws the fastfetch logo picture when the theme changes, and the clipboard picker's small icons | `packages/pacman.txt` |
 
 ## Command-line tools
 
@@ -383,7 +383,7 @@ Not packages: tools from this repo that the installer puts on the PC.
 | Ember login screen | SDDM theme: wallpaper behind frosted glass | `sddm/ember/` |
 | `ember-login-wallpaper` | Copies your wallpaper to the login screen | `sddm/ember-login-wallpaper` |
 | GRUB theme | Boot menu in the desktop's theme colors (GRUB only); `arch-snrs-grub-sync` copies it to `/boot` | `themes/templates/grub-theme.txt`, `themes/grub/` |
-| GRUB menu order | This system, other Linux systems, Windows, then UEFI Firmware Settings; no USB sticks. `arch-snrs-grub-update` rebuilds the menu on updates and from a pacman hook | `boot/` |
+| GRUB menu order | This system, other Linux systems, Windows, then UEFI Firmware Settings; no USB sticks and no second entry for this system's GRUB. `arch-snrs-grub-update` rebuilds the menu on updates and from a pacman hook | `boot/` |
 | `arch-snrs-thunderbird-sync` | Points Thunderbird's root-owned policy file at the theme `arch-theme` renders (run by a root path unit) | `themes/thunderbird/` |
 | Gaming mode | `SUPER + G`: effects and notifications off, no screen lock, performance power profile | `dotfiles/config/hypr/scripts/gaming-mode`, `conf/gamemode.lua` |
 | `arch-snrs-steam-prefixes` | Keeps Proton prefixes of Steam libraries on NTFS/exFAT drives on the Linux drive | `gaming/` |

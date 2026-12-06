@@ -9,7 +9,12 @@
 #   - puts other Linux systems first, then Windows and anything else;
 #   - leaves out USB sticks and other removable drives (the firmware keeps
 #     their entries after the stick is gone), network (PXE/HTTP) boot, old
-#     BIOS-mode (BBS) entries and firmware updaters.
+#     BIOS-mode (BBS) entries and firmware updaters;
+#   - leaves out entries for the fallback loader (\EFI\BOOT\BOOTX64.EFI) on
+#     this system's own EFI partition: the firmware often adds one ("UEFI OS")
+#     that loads this same GRUB, and 31_efi_bootnext only recognizes its own
+#     \EFI\<distro>\ folder. If Windows put its copy there, its own
+#     "Windows Boot Manager" entry is still listed.
 # Both lists come from `efibootmgr -v`, matched by boot number.
 set -e
 
@@ -19,17 +24,26 @@ BOOTNEXT=/etc/grub.d/31_efi_bootnext
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 efibootmgr -v >"$tmp/firmware" 2>/dev/null || exit 0
+# PARTUUIDs of this system's EFI partition(s).
+self=""
+for mp in /boot /efi /boot/efi; do
+  [ "$(findmnt -no FSTYPE --mountpoint "$mp" 2>/dev/null)" = vfat ] || continue
+  self="$self $(findmnt -no PARTUUID --mountpoint "$mp" 2>/dev/null | tr 'A-Z' 'a-z')"
+done
 GRUB_DISABLE_BOOTNEXT=false "$BOOTNEXT" >"$tmp/entries" 2>"$tmp/log" || { cat "$tmp/log" >&2; exit 0; }
 # Its own "Adding ..." lines would name entries left out here; the os-prober
 # warning is about filtering that this script does by itself.
 grep -v -e 'Adding boot menu entry for EFI BootNext' -e 'os-prober is not installed' "$tmp/log" >&2 || true
 
-awk '
+awk -v self="$self" '
+  BEGIN { n = split(self, list, " "); for (i = 1; i <= n; i++) own[list[i]] = 1 }
   # efibootmgr -v: "Boot0001* Label<TAB>device path" -> kind of each entry
   FNR == NR {
     if ($0 ~ /^Boot[0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f]/) {
       num = toupper(substr($0, 5, 4)); line = tolower($0)
       if (line ~ /usb\(|usbclass\(|usbwwid\(|\/sd\(|cdrom\(|mac\(|ipv4\(|ipv6\(|uri\(|bbs\(|fwupd/)
+        kind[num] = "skip"
+      else if (index(line, "\\efi\\boot\\boot") && own_esp(line))
         kind[num] = "skip"
       else if (line ~ /microsoft|windows/)
         kind[num] = "other"
@@ -52,6 +66,12 @@ awk '
     next
   }
   { rest = rest $0 "\n" }
+  # Is the entry on an EFI partition of this system (HD(n,GPT,<PARTUUID>,...))?
+  function own_esp(line,    u) {
+    if (!match(line, /hd\([0-9]+,gpt,[0-9a-f-]+,/)) return 0
+    u = substr(line, RSTART, RLENGTH); sub(/^hd\([0-9]+,gpt,/, "", u); sub(/,$/, "", u)
+    return (u in own)
+  }
   END {
     printf "%s%s%s", out["linux"], out["other"], rest
     printf "%s%s", names["linux"], names["other"] | "sed \"/^$/d; s/^/Adding boot menu entry for /\" >&2"

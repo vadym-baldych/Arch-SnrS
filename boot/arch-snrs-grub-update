@@ -25,7 +25,9 @@ for dir in /boot/grub/*/; do
 
   echo "arch-snrs-grub-update: GRUB $installed is installed, but the boot partition still has $on_boot." >&2
   echo "  The boot menu was NOT updated (a new menu can fail with the old GRUB). Reinstall GRUB first:" >&2
-  esp="" id=""
+  # GRUB's folder on the EFI partition: \EFI\<id>\grubx64.efi, or only the
+  # fallback loader \EFI\BOOT\BOOTX64.EFI (installed with --removable).
+  esp="" id="" removable=""
   for mp in /boot /efi /boot/efi; do
     [[ "$(findmnt -n -o FSTYPE --target "$mp" 2>/dev/null)" == vfat && -d "$mp/EFI" ]] || continue
     for d in "$mp"/EFI/*/; do
@@ -33,8 +35,15 @@ for dir in /boot/grub/*/; do
       [[ "${name^^}" != BOOT && -f "$d/grubx64.efi" ]] && { esp="$mp"; id="$name"; break; }
     done
     [[ -n "$esp" ]] && break
+    for f in "$mp"/EFI/*/*; do
+      [[ "${f^^}" == "${mp^^}/EFI/BOOT/BOOTX64.EFI" ]] && grep -aq 'GRUB' "$f" 2>/dev/null \
+        && { esp="$mp"; removable=1; break; }
+    done
+    [[ -n "$esp" ]] && break
   done
-  if [[ "$platform" == x86_64-efi && -n "$esp" ]]; then
+  if [[ "$platform" == x86_64-efi && -n "$removable" ]]; then
+    echo "    sudo grub-install --target=x86_64-efi --efi-directory=$esp --removable" >&2
+  elif [[ "$platform" == x86_64-efi && -n "$esp" ]]; then
     echo "    sudo grub-install --target=x86_64-efi --efi-directory=$esp --bootloader-id=$id" >&2
   else
     echo "    see https://wiki.archlinux.org/title/GRUB#Installation" >&2
