@@ -35,7 +35,9 @@ Use the game's own display setting, **Fullscreen** or **Borderless (windowed ful
 
 With two monitors, a game goes fullscreen on the monitor it opened on. Set it to that monitor's resolution, or move it first (`SUPER + SHIFT + 1…0` to its workspace).
 
-**The picture is the size of your other monitor** (e.g. a 1920×1080 picture in the corner of a 2560×1440 screen, the rest black, in a game set to the big monitor's resolution): Windows games take the size of XWayland's *main* monitor. `xwayland-primary` (started with Hyprland) makes that your **Primary display** from Settings → Displays, or without one the monitor with the most pixels. Pick the gaming monitor as Primary display there, then restart the game. Check with `xrandr --listmonitors`: the main one has a `*`.
+**The picture is the size of your other monitor** (e.g. a 1920×1080 picture in the corner of a 2560×1440 screen, the rest black, in a game set to the big monitor's resolution): Windows games take the size of XWayland's *main* monitor. `xwayland-primary` (started with Hyprland) makes that your **Primary display** from Settings → Displays, or without one the monitor with the most pixels. Pick the gaming monitor as Primary display there, then restart the game. Check with `xrandr --listmonitors`: the main one has a `*`. If a game still uses the other monitor's size, pick the monitor again in its video settings, or set its fullscreen once with `SUPER + F` and restart it: games save the monitor as a *number* in this list, and the main monitor always comes first, so a saved "monitor 1" can now mean the other screen.
+
+**Fullscreen or borderless:** at your monitor's own resolution, the game's **Fullscreen** works and Hyprland makes the window fullscreen by itself. **Borderless** opens as an ordinary tile in many games; press `SUPER + F` once on it. Lower resolutions in Fullscreen are what goes wrong (picture cropped or in a corner): see the next section.
 
 ### Playing at a lower resolution
 
