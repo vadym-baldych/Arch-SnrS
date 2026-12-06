@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+"""stretch: play a game at another aspect ratio, stretched to fill the screen.
+
+Steam -> the game -> Properties -> Launch options:
+
+    stretch 4:3 %command%              4:3 at the monitor's height (1920x1440 on 1440p)
+    stretch 1280x960 %command%         an exact resolution
+    gamemoderun stretch 4:3 mangohud %command%
+
+Runs the game in Gamescope at that resolution and stretches the picture to
+the whole monitor, so a 4:3 game fills a 16:9 or 21:9 screen with no black
+bars. The monitor is the focused one when the game starts (where its window
+opens), with its own resolution and refresh rate. In the game, pick
+Fullscreen at that resolution (usually the only one offered).
+
+`mangohud` right before the game becomes Gamescope's --mangoapp (MangoHud
+inside Gamescope). Extra Gamescope options go before the ratio, e.g.
+`stretch --force-grab-cursor 4:3 %command%` if the mouse escapes the game.
+Without Gamescope or Hyprland the game starts as usual.
+Installed to /usr/local/bin by scripts/gaming.sh (Steam's PATH has no
+~/.local/bin); edit gaming/stretch in the repo. See GAMING.md.
+"""
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+USAGE = "usage: stretch [gamescope options] RATIO|WIDTHxHEIGHT command...   (e.g. stretch 4:3 %command%)"
+RATIO = re.compile(r"^(\d+(?:\.\d+)?):(\d+(?:\.\d+)?)$")
+SIZE = re.compile(r"^(\d+)[xX](\d+)$")
+
+
+def warn(msg):
+    print(f"stretch: {msg}", file=sys.stderr)
+
+
+def focused_monitor():
+    """(width, height, refresh) of Hyprland's focused monitor, or None."""
+    try:
+        out = subprocess.run(["hyprctl", "monitors", "-j"], capture_output=True, text=True, timeout=3).stdout
+        monitors = [m for m in json.loads(out) if not m.get("disabled")]
+    except (OSError, subprocess.SubprocessError, ValueError):
+        return None
+    if not monitors:
+        return None
+    m = next((m for m in monitors if m.get("focused")), monitors[0])
+    return int(m["width"]), int(m["height"]), round(m.get("refreshRate", 60))
+
+
+def game_size(spec, monitor_h):
+    """WxH for `spec` (a ratio at the monitor's height, or an exact size)."""
+    m = SIZE.match(spec)
+    if m:
+        return int(m.group(1)), int(m.group(2))
+    m = RATIO.match(spec)
+    if m:
+        a, b = float(m.group(1)), float(m.group(2))
+        if a > 0 and b > 0:
+            w = round(monitor_h * a / b / 2) * 2  # even width
+            return w, monitor_h
+    return None
+
+
+def build(argv, monitor):
+    """Command line to run, or None when argv has no ratio/size."""
+    opts, i = [], 0
+    while i < len(argv) and not (RATIO.match(argv[i]) or SIZE.match(argv[i])):
+        opts.append(argv[i])
+        i += 1
+    if i >= len(argv) - 1:
+        return None
+    spec, cmd = argv[i], argv[i + 1:]
+    W, H, hz = monitor
+    size = game_size(spec, H)
+    if not size:
+        return None
+    w, h = size
+    if cmd and cmd[0] == "--":
+        cmd = cmd[1:]
+    if cmd and cmd[0] == "mangohud":
+        cmd = cmd[1:]
+        opts.append("--mangoapp")
+    return (["gamescope", "-W", str(W), "-H", str(H), "-w", str(w), "-h", str(h),
+             "-r", str(hz), "-f", "-S", "stretch"] + opts + ["--"] + cmd)
+
+
+def without_stretch(argv):
+    """The game's own command, for starting it without Gamescope."""
+    for i, a in enumerate(argv):
+        if RATIO.match(a) or SIZE.match(a):
+            return argv[i + 1:]
+    return argv
+
+
+def main():
+    argv = sys.argv[1:]
+    if not argv or argv[0] in ("-h", "--help"):
+        print(USAGE)
+        return 0 if argv else 2
+    monitor = focused_monitor()
+    cmd = build(argv, monitor) if monitor else None
+    if cmd and not shutil.which("gamescope"):
+        warn("gamescope isn't installed; starting the game without stretching")
+        cmd = None
+    if cmd is None:
+        if monitor and not build(argv, monitor):
+            warn(USAGE)
+        cmd = without_stretch(argv)
+        if cmd and cmd[0] == "--":
+            cmd = cmd[1:]
+        if not cmd:
+            warn(USAGE)
+            return 2
+    os.execvp(cmd[0], cmd)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

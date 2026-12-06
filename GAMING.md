@@ -5,6 +5,7 @@ Steam with Proton, Heroic, Lutris, GameMode, MangoHud and Gamescope, installed b
 - [Steam and other stores](#steam-and-other-stores)
 - [Gaming mode](#gaming-mode)
 - [Fullscreen, resolution and flicker](#fullscreen-resolution-and-flicker)
+  - [Stretched 4:3 (other aspect ratios)](#stretched-43-other-aspect-ratios)
 - [Games on an NTFS drive](#games-on-an-ntfs-drive)
 - [Dual-booting with Windows](#dual-booting-with-windows)
 - [Display, memory and drivers](#display-memory-and-drivers)
@@ -47,7 +48,25 @@ A game can't change the monitor's resolution on Wayland: at a lower setting it g
   ```
   gamescope -W 2560 -H 1440 -w 1920 -h 1080 -r 165 -f -F fsr -- %command%
   ```
-  `-W/-H`: your monitor's resolution, `-w/-h`: the game's, `-r`: refresh rate; `-F fsr` sharpens the upscale (`-S stretch` instead fills a 16:9 screen with a 4:3 picture). With GameMode and MangoHud: `gamemoderun gamescope … --mangoapp -- %command%`.
+  `-W/-H`: your monitor's resolution, `-w/-h`: the game's, `-r`: refresh rate; `-F fsr` sharpens the upscale. With GameMode and MangoHud: `gamemoderun gamescope … --mangoapp -- %command%`.
+
+### Stretched 4:3 (other aspect ratios)
+
+To play at 4:3 (or 5:4, 16:10…) with the picture **stretched to fill the screen** instead of black bars at the sides, put `stretch` and the ratio in the game's launch options (Steam → the game → Properties → Launch options):
+
+```
+stretch 4:3 %command%
+```
+
+- The game then runs in Gamescope at that ratio and the monitor's height (4:3 on a 2560×1440 screen: 1920×1440), and the picture is stretched to the whole monitor, at its refresh rate.
+- An exact resolution instead of a ratio, e.g. a lower one for more FPS: `stretch 1280x960 %command%` or `stretch 1440x1080 %command%`.
+- In the game, pick **Fullscreen** at that resolution; it's usually the only one offered.
+- It opens on the monitor that has focus when the game starts, and uses that monitor's resolution.
+- With GameMode and MangoHud: `gamemoderun stretch 4:3 mangohud %command%` (MangoHud then runs as Gamescope's overlay).
+- More Gamescope options go before the ratio. If the mouse leaves the game or the camera spins in a shooter: `stretch --force-grab-cursor 4:3 %command%`.
+- Back to normal: remove `stretch 4:3` from the launch options.
+
+Hyprland itself can't stretch a game: a game at a lower Fullscreen resolution is scaled up keeping its shape, with black bars. `stretch` is in `gaming/stretch` (installed to `/usr/local/bin`).
 
 ### Screen flickers in games
 

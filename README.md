@@ -362,7 +362,7 @@ Drivers and audio/Bluetooth packages are chosen in `scripts/drivers.sh` and `scr
 | `audio-bluetooth` | PipeWire + WirePlumber, BlueZ + Blueman (replaces jack2 and PulseAudio if present) |
 | `packages` | `packages/pacman.txt` + `packages/aur.txt`; picks fuzzel or fuzzel-git |
 | `hyprland` | Hyprland ecosystem + fonts |
-| `gaming` | Gaming packages, GameMode group, keeps Proton prefixes of Steam libraries on NTFS/exFAT drives on the Linux drive (`arch-snrs-steam-prefixes`) |
+| `gaming` | Gaming packages, GameMode group, keeps Proton prefixes of Steam libraries on NTFS/exFAT drives on the Linux drive (`arch-snrs-steam-prefixes`), `stretch` (games at another aspect ratio, stretched to the screen) |
 | `dotfiles` | Symlinks `dotfiles/config/*` into `~/.config`, `dotfiles/home/*` into `~` and the files in `dotfiles/local/share` into `~/.local/share`; zsh as login shell |
 | `settings-app` | Installs the Settings app and the wallpaper picker config |
 | `theme` | Installs `arch-theme` and applies your color theme; GTK theme, icons, fonts, login screen + wallpaper sync |
@@ -387,7 +387,7 @@ settings/                  Settings app + display layout logic and tests
 tests/                     repo checks (SOFTWARE-LIST.md in sync with the package lists; network/Bluetooth tray icons start once, side by side; Docker gets the GPU on NVIDIA PCs only; the kitty logo of `ff` moves with the text on resize; Proton prefixes of NTFS libraries move to the Linux drive; XWayland's main monitor is the Primary display)
 sddm/                      login screen theme and wallpaper sync
 boot/                      GRUB menu order and rebuild (script, helper, pacman hook)
-gaming/                    arch-snrs-steam-prefixes and its user units (Proton prefixes off NTFS drives)
+gaming/                    arch-snrs-steam-prefixes and its user units (Proton prefixes off NTFS drives), stretch
 ```
 
 **Hyprland config:** Hyprland 0.55+ reads `~/.config/hypr/hyprland.lua`; `.conf` files are unsupported since 0.57. `hyprland.lua` loads:
