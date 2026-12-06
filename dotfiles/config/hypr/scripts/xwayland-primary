@@ -11,7 +11,9 @@ The main monitor is the Primary display from Settings > Displays (the
 monitor workspace 1 opens on, in ~/.config/hypr/monitors.lua); without one,
 the monitor with the most pixels (then the highest refresh rate). Set at
 Hyprland start and again whenever a monitor is plugged in or the config is
-reloaded (XWayland forgets it then). Games read it when they start.
+reloaded (XWayland forgets it then), and checked every 30 seconds in case
+XWayland restarted (Hyprland sends no event for that). Games read it when
+they start.
 """
 import json
 import os
@@ -21,6 +23,17 @@ import subprocess
 import time
 
 EVENTS = ("monitoradded", "monitoraddedv2", "configreloaded")
+CHECK_EVERY = 30  # seconds between checks that XWayland still has a primary
+
+
+def has_primary():
+    """False when XWayland is up without a primary monitor (e.g. it restarted)."""
+    try:
+        r = subprocess.run(["xrandr", "--listmonitors"], capture_output=True, text=True, timeout=5)
+    except (OSError, subprocess.SubprocessError):
+        return True
+    # " 0: +*DP-3 ...": the * marks the primary.
+    return r.returncode != 0 or "+*" in r.stdout
 
 
 def settings_primary():
@@ -77,9 +90,14 @@ def events():
         try:
             with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as sock:
                 sock.connect(path)
+                sock.settimeout(CHECK_EVERY)
                 buf = b""
                 while True:
-                    data = sock.recv(4096)
+                    try:
+                        data = sock.recv(4096)
+                    except socket.timeout:
+                        yield "check"
+                        continue
                     if not data:
                         break
                     buf += data
@@ -93,9 +111,16 @@ def events():
 
 def main():
     apply_soon()
+    last_check = time.monotonic()
+    # "check" comes after CHECK_EVERY seconds without events; on a busy
+    # desktop the check runs with the next event instead.
     for event in events():
         if event in EVENTS:
             apply_soon()
+        elif time.monotonic() - last_check >= CHECK_EVERY:
+            last_check = time.monotonic()
+            if not has_primary():
+                apply_soon()
 
 
 if __name__ == "__main__":

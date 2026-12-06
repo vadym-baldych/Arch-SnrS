@@ -7,6 +7,7 @@
   most pixels, then the highest refresh rate;
 - disabled and mirroring monitors are never picked;
 - monitors.lua as Settings writes it is read back correctly;
+- a missing primary (XWayland restarted) is noticed in xrandr's list;
 - conf/main.lua starts the script at Hyprland start.
 Run: python3 tests/check_xwayland_primary.py   (exit code 1 on a problem)
 """
@@ -76,6 +77,26 @@ try:
                 os.environ["XDG_CONFIG_HOME"] = old
 except ImportError as e:
     problems.append(f"settings/display_layout.py not importable: {e}")
+
+# has_primary: XWayland that restarted has no primary ("+" without "*").
+class Done:
+    def __init__(self, out, rc=0):
+        self.stdout, self.returncode = out, rc
+
+
+real_run = xp.subprocess.run
+try:
+    for out, rc, want, msg in [
+        ("Monitors: 2\n 0: +*DP-3 2560/700x1440/390+1920+0  DP-3\n 1: +HDMI-A-1 1920/360x1080/200+0+0  HDMI-A-1\n",
+         0, True, "a primary monitor wasn't seen"),
+        ("Monitors: 2\n 0: +DP-3 2560/700x1440/390+1920+0  DP-3\n 1: +HDMI-A-1 1920/360x1080/200+0+0  HDMI-A-1\n",
+         0, False, "a missing primary (XWayland restarted) wasn't seen"),
+        ("", 1, True, "no XWayland (xrandr fails) should not count as missing a primary"),
+    ]:
+        xp.subprocess.run = lambda *a, out=out, rc=rc, **k: Done(out, rc)
+        check(xp.has_primary() is want, msg)
+finally:
+    xp.subprocess.run = real_run
 
 with open(os.path.join(ROOT, "dotfiles", "config", "hypr", "conf", "main.lua")) as fh:
     main = fh.read()
