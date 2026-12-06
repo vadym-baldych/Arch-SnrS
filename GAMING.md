@@ -4,6 +4,7 @@ Steam with Proton, Heroic, Lutris, GameMode, MangoHud and Gamescope, installed b
 
 - [Steam and other stores](#steam-and-other-stores)
 - [Games on an NTFS drive](#games-on-an-ntfs-drive)
+- [Dual-booting with Windows](#dual-booting-with-windows)
 - [Display, memory and drivers](#display-memory-and-drivers)
 - [Troubleshooting](#troubleshooting)
 
@@ -28,6 +29,15 @@ UUID=<uuid>  /mnt/games  ntfs3  uid=1000,gid=1000,iocharset=utf8,prealloc,nofail
 - A library with no prefixes yet is linked right away. Prefixes already on the drive are moved only while Steam is closed (with Steam open they're moved at the next login). To move them now, quit Steam and run `arch-snrs-steam-prefixes`.
 - It never overwrites a prefix: if a game has one in both places, it says so and leaves both; delete the one you don't need and run it again.
 - To see what it did: `journalctl --user -u arch-snrs-steam-prefixes`.
+
+## Dual-booting with Windows
+
+If Windows is on the same PC and uses the same NTFS drive, turn off **Fast Startup** in Windows **before** Linux writes to that drive. With it on, "Shut down" in Windows is really a hibernation: Windows keeps its own snapshot of every NTFS drive's folder structure and trusts it over the disk when it starts again. Whatever Linux wrote in between is lost: folders vanish (a whole Steam library, games Linux installed), while their space stays marked as used.
+- **Turn it off** in Windows: run `powercfg /h off` in an admin terminal (also turns off hibernation), or Control Panel → Power Options → Choose what the power buttons do → uncheck *Turn on fast startup*. Windows updates sometimes turn it back on; check after big ones.
+- **Restarting** from Windows into Linux is always a full shutdown; only *Shut down* hibernates.
+- **Signs it already happened:** a Steam library on that drive suddenly empty ("Disk write error" when installing to it: its `steamapps` folder is gone), or `df -h` showing far more space used than `du -sh <drive>/*` adds up to. Then, in Windows, run `chkdsk <letter>: /f` on that drive (an admin terminal) to repair it and free the lost space. Pieces it recovers land in a `found.000` folder; they're safe to delete. Only then install games there from Linux again, and if Steam still says "Disk write error", make the library's empty `steamapps` folder (`mkdir -p <library>/steamapps/common`) and restart Steam.
+- If Linux refuses to mount the drive, or mounts it read-only, see *NTFS drive won't mount* in the README's [Troubleshooting](README.md#troubleshooting).
+- **Safest:** an NTFS drive shared by two systems stays fragile. If you game mostly on Linux, give its Steam library a Linux (ext4 or btrfs) partition; Windows keeps its own library on NTFS.
 
 ## Display, memory and drivers
 
