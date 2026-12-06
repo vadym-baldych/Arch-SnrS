@@ -6,6 +6,7 @@
 
 require("conf.main")
 require("conf.theme")   -- look & feel (warm "Ember" palette)
+pcall(require, "conf.gamemode") -- gaming mode (SUPER + F1): effects off while it is on
 require("conf.binds")
 
 -- Optional modules (load only if the file exists):

@@ -3,6 +3,8 @@
 Steam with Proton, Heroic, Lutris, GameMode, MangoHud and Gamescope, installed by the `gaming` step (`./install.sh gaming`). Back to the [README](README.md).
 
 - [Steam and other stores](#steam-and-other-stores)
+- [Gaming mode](#gaming-mode)
+- [Fullscreen, resolution and flicker](#fullscreen-resolution-and-flicker)
 - [Games on an NTFS drive](#games-on-an-ntfs-drive)
 - [Dual-booting with Windows](#dual-booting-with-windows)
 - [Display, memory and drivers](#display-memory-and-drivers)
@@ -13,6 +15,44 @@ Steam with Proton, Heroic, Lutris, GameMode, MangoHud and Gamescope, installed b
 - **Steam:** set each game's launch options to `gamemoderun mangohud %command%` for the performance mode and FPS overlay.
 - **Proton:** install GE-Proton through **ProtonUp-Qt** for games that need it.
 - **Other stores:** **Heroic** (Epic, GOG, Amazon) and **Lutris**.
+
+## Gaming mode
+
+**`SUPER + F1`** turns gaming mode on, and again off. While it's on:
+- window animations, blur, shadows, gaps and rounded corners are off, so the GPU only works on the game;
+- notifications are hidden (critical ones, like a low battery, still show);
+- the screen doesn't lock or turn off, even if you play with a controller and don't touch the keyboard;
+- the power profile is **performance**; the one you had comes back when you turn it off;
+- a gamepad icon shows in the bar, next to the ☕ button; click it to turn gaming mode off.
+
+It stays on until you turn it off, and a new login always starts with it off. The parts: `dotfiles/config/hypr/scripts/gaming-mode` (`on`, `off`, `toggle`) and `dotfiles/config/hypr/conf/gamemode.lua` (the look). It's separate from GameMode (`gamemoderun` in launch options), which tunes the CPU for one game while it runs; use both.
+
+## Fullscreen, resolution and flicker
+
+### Black bars around a game
+
+Use the game's own display setting, **Fullscreen** or **Borderless (windowed fullscreen)**, not `SUPER + F`. `SUPER + F` only stretches the game's *window* to the screen; the game keeps drawing at the size it had (as a tile, or the windowed resolution set in the game), and Hyprland fills the rest with black. That happens at the native resolution too. If a game opens as a window: press `SUPER + F` to leave Hyprland's fullscreen, then switch the game's setting to Fullscreen or Borderless at your monitor's resolution.
+
+With two monitors, a game goes fullscreen on the monitor it opened on. Set it to that monitor's resolution, or move it first (`SUPER + SHIFT + 1…0` to its workspace).
+
+### Playing at a lower resolution
+
+A game can't change the monitor's resolution on Wayland: at a lower setting it gets a smaller picture, scaled up or with black bars depending on the game. Better ways to get more FPS:
+- **The game's own upscaler:** keep the resolution at your monitor's and lower the render scale, or turn on DLSS / FSR / XeSS in the game's video settings. Sharper than a lower resolution, and no black bars.
+- **Gamescope** scales any game to fill the screen. Set the game to Fullscreen at the lower resolution, and in Steam → the game → Properties → Launch options:
+  ```
+  gamescope -W 2560 -H 1440 -w 1920 -h 1080 -r 165 -f -F fsr -- %command%
+  ```
+  `-W/-H`: your monitor's resolution, `-w/-h`: the game's, `-r`: refresh rate; `-F fsr` sharpens the upscale (`-S stretch` instead fills a 16:9 screen with a 4:3 picture). With GameMode and MangoHud: `gamemoderun gamescope … --mangoapp -- %command%`.
+
+### Screen flickers in games
+
+Most likely adaptive sync (VRR), which turns on for fullscreen windows (`SUPER + F` counts too). On VA monitors (most curved ones), brightness changes a little with the refresh rate, so when the FPS jumps (menus, loading screens, FPS above the monitor's refresh rate and back) the picture flickers.
+1. **Check:** Settings → Displays → that monitor → Adaptive sync → **Off**. If the flicker is gone, it was VRR.
+2. **Keep VRR, steady the FPS:** cap it a few frames below the refresh rate (e.g. 160 on a 165 Hz monitor) with the game's own FPS limit, or with MangoHud: launch options `MANGOHUD_CONFIG=fps_limit=160 mangohud %command%`. Flicker that's left is mostly in menus and loading screens.
+3. **Or leave VRR off** for that monitor: no flicker, a little tearing or stutter when the FPS drops below the refresh rate.
+
+If it flickers outside games, VRR is stuck on: a notification says so, and logging out and back in fixes it.
 
 ## Games on an NTFS drive
 

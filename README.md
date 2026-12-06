@@ -101,13 +101,14 @@ An update:
 | `SUPER + Space` | Switch keyboard layout: English / Ukrainian (or click EN/UA in the bar) |
 | `SUPER + L` | Lock the screen |
 | `SUPER + SHIFT + E` | Power menu: lock, sleep, log out, restart, shut down; press again or Esc to close |
+| `SUPER + F1` | Gaming mode on/off: effects and notifications off, no screen lock, performance power profile ([GAMING.md](GAMING.md#gaming-mode)) |
 
 ### Windows
 
 | Shortcut | Action |
 |---|---|
 | `SUPER + Q` | Close the window |
-| `SUPER + F` | Fullscreen on/off |
+| `SUPER + F` | Fullscreen on/off (for games, use the game's own fullscreen setting instead: [GAMING.md](GAMING.md#black-bars-around-a-game)) |
 | `SUPER + V` | Floating on/off |
 | `SUPER + P` | Pseudo-tile: keep the window's own size inside its tile |
 | `SUPER + J` | Switch the split direction (side by side ↔ stacked) |
@@ -194,6 +195,7 @@ The top bar (Waybar) is a row of "islands". From left to right:
 | Volume | Open the sound mixer (pavucontrol) | Right-click: mute. Scroll: volume |
 | Microphone | Mute/unmute | |
 | ☕ Coffee | Stay awake: no auto-lock or screen-off | Click again to turn off |
+| 🎮 Gamepad | Turn gaming mode off | Shown only while gaming mode is on (`SUPER + F1`) |
 | Clock (center) | Switch between time and date | Hover: calendar |
 | Now playing | Play/pause | Scroll: previous/next track. Hidden when nothing plays |
 | ⌨ EN / UA | Switch keyboard layout | Current keyboard layout; `SUPER + Space` switches too |

@@ -12,7 +12,7 @@
   "margin-right": 12,
   "spacing": 6,
 
-  "modules-left": ["custom/logo", "hyprland/workspaces", "group/audio", "idle_inhibitor"],
+  "modules-left": ["custom/logo", "hyprland/workspaces", "group/audio", "idle_inhibitor", "custom/gaming"],
   "modules-center": ["custom/clock"],
   "modules-right": ["mpris", "custom/language", "battery", "group/hw", "tray", "custom/settings", "custom/power"],
 
@@ -52,6 +52,15 @@
     "format-icons": { "activated": "\uf0f4", "deactivated": "\uf0f4" },
     "tooltip-format-activated": "Staying awake",
     "tooltip-format-deactivated": "Idle lock on"
+  },
+  "custom/gaming": {
+    // Gaming mode (SUPER + F1): a gamepad while it's on, hidden while off.
+    // hypr/scripts/gaming-mode refreshes it with signal 9 (WAYBAR_SIGNAL there).
+    "exec": "~/.config/hypr/scripts/gaming-mode status",
+    "return-type": "json",
+    "interval": "once",
+    "signal": 9,
+    "on-click": "~/.config/hypr/scripts/gaming-mode off"
   },
 
 

@@ -1,0 +1,93 @@
+#!/usr/bin/env bash
+# Gaming mode (SUPER + F1): fewer distractions and less work for the GPU.
+#   - window animations, blur, shadows, gaps and rounded corners off
+#     (conf/gamemode.lua, which reads the flag file below);
+#   - notifications hidden (mako's do-not-disturb mode; critical ones still show);
+#   - the screen doesn't lock or turn off (an idle inhibitor hypridle respects);
+#   - power profile "performance" (the previous one comes back afterwards);
+#   - a gamepad icon in the bar while it's on (click it to turn it off).
+# Usage: gaming-mode [toggle|on|off|status|login]
+#   login: run at Hyprland start; clears what a session ended in gaming mode left.
+set -uo pipefail
+
+RUN="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/arch-snrs"
+FLAG="$RUN/gaming-mode"              # exists while on (read by conf/gamemode.lua)
+INHIBIT_PID="$RUN/gaming-mode.inhibit"
+# Kept across reboots: the power profile to go back to.
+STATE="${XDG_STATE_HOME:-$HOME/.local/state}/arch-snrs"
+PROFILE_FILE="$STATE/gaming-mode.profile"
+WAYBAR_SIGNAL=9                      # "signal" of custom/gaming in waybar/config.jsonc
+
+is_on() { [[ -f "$FLAG" ]]; }
+bar() { pkill -RTMIN+"$WAYBAR_SIGNAL" -x waybar 2>/dev/null || true; }
+note() { notify-send -a "Gaming mode" -i input-gaming -h string:x-canonical-private-synchronous:gaming-mode "$@" 2>/dev/null || true; }
+has() { command -v "$1" >/dev/null 2>&1; }
+
+restore_profile() {
+  [[ -f "$PROFILE_FILE" ]] || return 0
+  local p; p="$(<"$PROFILE_FILE")"
+  if [[ -n "$p" ]] && has powerprofilesctl; then
+    powerprofilesctl set "$p" 2>/dev/null || true
+  fi
+  rm -f -- "$PROFILE_FILE"
+}
+
+on() {
+  is_on && return 0
+  mkdir -p "$RUN" "$STATE"
+  # Power profile: remember the current one, then go full speed.
+  if has powerprofilesctl; then
+    local current; current="$(powerprofilesctl get 2>/dev/null)"
+    if [[ -n "$current" && "$current" != performance ]]; then
+      printf '%s\n' "$current" > "$PROFILE_FILE"
+      powerprofilesctl set performance 2>/dev/null || rm -f -- "$PROFILE_FILE"
+    fi
+  fi
+  # No screen lock / screen off while on.
+  if has systemd-inhibit; then
+    setsid systemd-inhibit --what=idle --who="Gaming mode" --why="Gaming mode is on" \
+      sleep infinity >/dev/null 2>&1 < /dev/null &
+    echo $! > "$INHIBIT_PID"
+  fi
+  : > "$FLAG"
+  hyprctl reload >/dev/null 2>&1 || true
+  # Said before notifications are hidden, or it would be hidden too.
+  note "Gaming mode on" "Effects off, notifications hidden, no screen lock. SUPER + F1 turns it off."
+  has makoctl && makoctl mode -a do-not-disturb >/dev/null 2>&1
+  bar
+}
+
+off() {
+  is_on || { restore_profile; return 0; }
+  rm -f -- "$FLAG"
+  if [[ -f "$INHIBIT_PID" ]]; then
+    kill "$(<"$INHIBIT_PID")" 2>/dev/null || true
+    rm -f -- "$INHIBIT_PID"
+  fi
+  restore_profile
+  has makoctl && makoctl mode -r do-not-disturb >/dev/null 2>&1
+  hyprctl reload >/dev/null 2>&1 || true
+  note "Gaming mode off"
+  bar
+}
+
+case "${1:-toggle}" in
+  toggle) if is_on; then off; else on; fi ;;
+  on)     on ;;
+  off)    off ;;
+  login)
+    # A new session starts with gaming mode off: the flag lived in the old
+    # session's runtime folder, but the power profile and mako's mode stay.
+    rm -f -- "$FLAG" "$INHIBIT_PID"
+    restore_profile
+    has makoctl && makoctl mode -r do-not-disturb >/dev/null 2>&1
+    true ;;
+  status)
+    # For the bar: JSON, empty text (module hidden) while off.
+    if is_on; then
+      printf '{"text":"\\uf11b","tooltip":"Gaming mode on: click or SUPER + F1 to turn it off","class":"on"}\n'
+    else
+      printf '{"text":"","class":"off"}\n'
+    fi ;;
+  *) echo "Usage: gaming-mode [toggle|on|off|status|login]" >&2; exit 2 ;;
+esac

@@ -66,6 +66,8 @@ bind("theme",       "Apps", "Pick a theme",        mainMod .. " + SHIFT + T", ex
 bind("colorpicker", "Apps", "Color picker (copies hex)", mainMod .. " + SHIFT + C", exec("hyprpicker --autocopy"))
 bind("layout",      "Apps", "Switch keyboard layout (EN / UA)", mainMod .. " + Space",
      exec("hyprctl switchxkblayout all next"))
+bind("gamingmode",  "Apps", "Gaming mode on / off (effects, notifications, screen lock)", mainMod .. " + F1",
+     exec("~/.config/hypr/scripts/gaming-mode toggle"))
 
 -- Windows
 bind("close",       "Windows", "Close window",      mainMod .. " + Q", hl.dsp.window.close())

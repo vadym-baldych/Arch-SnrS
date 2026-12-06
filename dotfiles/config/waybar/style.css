@@ -28,6 +28,7 @@ tooltip label { color: @fg; }
 #workspaces,
 #audio,
 #idle_inhibitor,
+#custom-gaming,
 #custom-clock,
 #mpris,
 #custom-language,
@@ -55,6 +56,7 @@ tooltip label { color: @fg; }
    (the regular variant pads icons to the text cell width). */
 #custom-logo,
 #idle_inhibitor,
+#custom-gaming,
 #custom-settings,
 #custom-power {
   font-family: "JetBrainsMono Nerd Font Propo";
@@ -95,6 +97,8 @@ tooltip label { color: @fg; }
 #pulseaudio.mic.source-muted { color: @dim; }
 
 #idle_inhibitor.activated { color: @accent; }
+#custom-gaming { color: @accent; }
+#custom-gaming.off { background: transparent; border: none; padding: 0; min-width: 0; }
 
 #battery.warning { color: @accent; }
 #battery.critical:not(.charging),
