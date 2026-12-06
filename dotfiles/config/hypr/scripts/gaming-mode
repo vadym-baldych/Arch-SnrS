@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Gaming mode (SUPER + F1): fewer distractions and less work for the GPU.
+# Gaming mode (SUPER + G): fewer distractions and less work for the GPU.
 #   - window animations, blur, shadows, gaps and rounded corners off
 #     (conf/gamemode.lua, which reads the flag file below);
 #   - notifications hidden (mako's do-not-disturb mode; critical ones still show);
@@ -52,7 +52,7 @@ on() {
   : > "$FLAG"
   hyprctl reload >/dev/null 2>&1 || true
   # Said before notifications are hidden, or it would be hidden too.
-  note "Gaming mode on" "Effects off, notifications hidden, no screen lock. SUPER + F1 turns it off."
+  note "Gaming mode on" "Effects off, notifications hidden, no screen lock. SUPER + G turns it off."
   has makoctl && makoctl mode -a do-not-disturb >/dev/null 2>&1
   bar
 }
@@ -85,7 +85,7 @@ case "${1:-toggle}" in
   status)
     # For the bar: JSON, empty text (module hidden) while off.
     if is_on; then
-      printf '{"text":"\\uf11b","tooltip":"Gaming mode on: click or SUPER + F1 to turn it off","class":"on"}\n'
+      printf '{"text":"\\uf11b","tooltip":"Gaming mode on: click or SUPER + G to turn it off","class":"on"}\n'
     else
       printf '{"text":"","class":"off"}\n'
     fi ;;

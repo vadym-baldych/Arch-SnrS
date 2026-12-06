@@ -18,7 +18,7 @@ Steam with Proton, Heroic, Lutris, GameMode, MangoHud and Gamescope, installed b
 
 ## Gaming mode
 
-**`SUPER + F1`** turns gaming mode on, and again off. While it's on:
+**`SUPER + G`** turns gaming mode on, and again off. While it's on:
 - window animations, blur, shadows, gaps and rounded corners are off, so the GPU only works on the game;
 - notifications are hidden (critical ones, like a low battery, still show);
 - the screen doesn't lock or turn off, even if you play with a controller and don't touch the keyboard;

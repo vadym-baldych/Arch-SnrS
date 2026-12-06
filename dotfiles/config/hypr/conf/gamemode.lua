@@ -1,4 +1,4 @@
--- Gaming mode (SUPER + F1, scripts/gaming-mode): while its flag file exists,
+-- Gaming mode (SUPER + G, scripts/gaming-mode): while its flag file exists,
 -- the desktop drops its effects so the GPU only works on the game and nothing
 -- moves on screen. Loaded after conf/theme.lua, so these win; every
 -- `hyprctl reload` (Settings, arch-theme) reads the flag again, so the mode

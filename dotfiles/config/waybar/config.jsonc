@@ -54,7 +54,7 @@
     "tooltip-format-deactivated": "Idle lock on"
   },
   "custom/gaming": {
-    // Gaming mode (SUPER + F1): a gamepad while it's on, hidden while off.
+    // Gaming mode (SUPER + G): a gamepad while it's on, hidden while off.
     // hypr/scripts/gaming-mode refreshes it with signal 9 (WAYBAR_SIGNAL there).
     "exec": "~/.config/hypr/scripts/gaming-mode status",
     "return-type": "json",
