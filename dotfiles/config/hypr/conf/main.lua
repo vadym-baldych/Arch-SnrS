@@ -29,6 +29,8 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("wl-paste --type image --watch cliphist store")
     -- A new session starts with gaming mode off (restores the power profile).
     hl.exec_cmd("~/.config/hypr/scripts/gaming-mode login")
+    -- Main monitor for XWayland, so games render at its resolution (see the script).
+    hl.exec_cmd("uwsm app -- ~/.config/hypr/scripts/xwayland-primary")
     -- Warns if adaptive sync gets stuck on outside games (see the script).
     hl.exec_cmd("uwsm app -- ~/.config/hypr/scripts/vrr-watch")
     -- Wallpaper: awww daemon, then the last wallpaper picked in Settings > Wallpaper

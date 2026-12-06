@@ -35,6 +35,8 @@ Use the game's own display setting, **Fullscreen** or **Borderless (windowed ful
 
 With two monitors, a game goes fullscreen on the monitor it opened on. Set it to that monitor's resolution, or move it first (`SUPER + SHIFT + 1…0` to its workspace).
 
+**The picture is the size of your other monitor** (e.g. a 1920×1080 picture in the corner of a 2560×1440 screen, the rest black, in a game set to the big monitor's resolution): Windows games take the size of XWayland's *main* monitor. `xwayland-primary` (started with Hyprland) makes that your **Primary display** from Settings → Displays, or without one the monitor with the most pixels. Pick the gaming monitor as Primary display there, then restart the game. Check with `xrandr --listmonitors`: the main one has a `*`.
+
 ### Playing at a lower resolution
 
 A game can't change the monitor's resolution on Wayland: at a lower setting it gets a smaller picture, scaled up or with black bars depending on the game. Better ways to get more FPS:

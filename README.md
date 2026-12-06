@@ -242,7 +242,7 @@ Open with `SUPER + ,`, the ⚙ in the bar, or "Settings" in the launcher. It's a
 - **Default:** every monitor starts at its highest resolution and, at that resolution, its highest refresh rate. Anything you set here overrides that for that monitor.
 - **Arrange:** drag monitors on the map; they snap edge-to-edge and can't overlap. You can also type exact X/Y positions.
 - **Per monitor:** resolution and refresh rate, scale, rotation (including portrait and flipped), adaptive sync (VRR), mirroring, on/off.
-- **Primary display:** workspace 1 opens there. The bar can show on all displays or the primary only.
+- **Primary display:** workspace 1 opens there, and Windows games (Proton) take it as the main monitor, rendering at its resolution. The bar can show on all displays or the primary only.
 - **Apply:** changes take effect immediately and revert after 15 seconds unless you click **Keep changes**, so a bad mode can't leave you with a black screen.
 
 **Theme & accent color:** click a theme to switch the whole desktop to it. Below that, two color buttons set a custom main and secondary accent; **Pick from screen** takes the accent from any pixel (say, your wallpaper); **Reset accent** goes back to the theme's own. See [Themes](#themes-and-accent-color).
@@ -384,7 +384,7 @@ dotfiles/local/share/      files linked one by one into ~/.local/share (tray ico
 themes/                    color themes: palettes, templates, arch-theme
 dotfiles/optional/         files enabled per machine (NVIDIA env)
 settings/                  Settings app + display layout logic and tests
-tests/                     repo checks (SOFTWARE-LIST.md in sync with the package lists; network/Bluetooth tray icons start once, side by side; Docker gets the GPU on NVIDIA PCs only; the kitty logo of `ff` moves with the text on resize; Proton prefixes of NTFS libraries move to the Linux drive)
+tests/                     repo checks (SOFTWARE-LIST.md in sync with the package lists; network/Bluetooth tray icons start once, side by side; Docker gets the GPU on NVIDIA PCs only; the kitty logo of `ff` moves with the text on resize; Proton prefixes of NTFS libraries move to the Linux drive; XWayland's main monitor is the Primary display)
 sddm/                      login screen theme and wallpaper sync
 boot/                      GRUB menu order and rebuild (script, helper, pacman hook)
 gaming/                    arch-snrs-steam-prefixes and its user units (Proton prefixes off NTFS drives)

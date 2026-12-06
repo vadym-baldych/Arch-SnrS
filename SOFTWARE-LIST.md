@@ -130,6 +130,7 @@ Sources: official repos (pacman) unless marked **AUR**. Drivers marked *Intel*, 
 | `hyprsunset` | Night light | `packages/hyprland.txt` |
 | `xdg-desktop-portal-hyprland` | Screen sharing, screenshots for apps | `packages/hyprland.txt` |
 | `xdg-desktop-portal-gtk` | File chooser dialogs for apps | `packages/hyprland.txt` |
+| `xorg-xrandr` | Tells XWayland which monitor is the main one, so Windows games render at its resolution | `packages/hyprland.txt` |
 | `polkit` | Permission system for admin actions | `packages/pacman.txt` |
 | `sddm` | Login screen | `packages/pacman.txt` |
 | `xdg-user-dirs` | Creates Documents, Downloads, Pictures... | `packages/pacman.txt` |
@@ -384,6 +385,9 @@ Not packages: tools from this repo that the installer puts on the PC.
 | GRUB theme | Boot menu in the desktop's theme colors (GRUB only); `arch-snrs-grub-sync` copies it to `/boot` | `themes/templates/grub-theme.txt`, `themes/grub/` |
 | GRUB menu order | This system, other Linux systems, Windows, then UEFI Firmware Settings; no USB sticks. `arch-snrs-grub-update` rebuilds the menu on updates and from a pacman hook | `boot/` |
 | `arch-snrs-thunderbird-sync` | Points Thunderbird's root-owned policy file at the theme `arch-theme` renders (run by a root path unit) | `themes/thunderbird/` |
+| Gaming mode | `SUPER + G`: effects and notifications off, no screen lock, performance power profile | `dotfiles/config/hypr/scripts/gaming-mode`, `conf/gamemode.lua` |
+| `arch-snrs-steam-prefixes` | Keeps Proton prefixes of Steam libraries on NTFS/exFAT drives on the Linux drive | `gaming/` |
+| `xwayland-primary` | Makes the Primary display (or the biggest monitor) XWayland's main monitor, so games don't render at a smaller screen's resolution | `dotfiles/config/hypr/scripts/xwayland-primary` |
 | `install.sh`, `update.sh` | Installer and updater | repo root |
 
 ## Removed

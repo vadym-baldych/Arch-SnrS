@@ -9,6 +9,7 @@ hyprpolkitagent
 xdg-desktop-portal-hyprland
 xdg-desktop-portal-gtk
 uwsm
+xorg-xrandr         # sets XWayland's main monitor for games (hypr/scripts/xwayland-primary)
 
 # Bar / launcher / notifications
 waybar
