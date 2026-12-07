@@ -653,6 +653,9 @@ def reload_apps(p):
     run(["pkill", "-SIGUSR1", "-x", "kitty"])
     if os.environ.get("DBUS_SESSION_BUS_ADDRESS"):
         run(["gsettings", "set", "org.gnome.desktop.interface", "accent-color", p["gtk_accent"]])
+        # Apps' file chooser dialogs (xdg-desktop-portal-gtk) read gtk.css only
+        # when the service starts: restart it so they get the new colors.
+        run(["systemctl", "--user", "try-restart", "xdg-desktop-portal-gtk.service"])
         run(["notify-send", "-a", "Theme", "-t", "2500", f"Theme: {p['name']}",
              "Open apps pick up GTK colors after a restart."])
 

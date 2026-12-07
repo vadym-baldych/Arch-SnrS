@@ -56,6 +56,10 @@ sudo ln -sfn "$HOME/.config/gtk-3.0/gtk.css" /root/.config/gtk-3.0/gtk.css
 if $gtk_theme_known || [[ ! -f "${XDG_CONFIG_HOME:-$HOME/.config}/gtk-3.0/settings.ini" ]]; then
   python3 "$ROOT/settings/gtk_settings.py" "$GTK_THEME_NAME" || warn "Could not write ~/.config/gtk-3.0/settings.ini"
 fi
+# The file chooser apps ask for (SourceGit's folder picker...) is drawn by
+# xdg-desktop-portal-gtk, which runs all session long and reads GTK's
+# settings and gtk.css only when it starts: restart it (if it runs) to apply.
+systemctl --user try-restart xdg-desktop-portal-gtk.service 2>/dev/null || true
 
 # Qt apps (OBS...) get their icon theme from qt6ct: use Papirus-Dark
 # there too, so they find the same icons (OBS's tray icon is then one that
