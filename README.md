@@ -432,7 +432,7 @@ hypridle and hyprlock still use their own `.conf` files.
 - **Keyboard layouts:** English and Ukrainian by default; `SUPER + Space` or the bar's EN / UA button switches. Change `kb_layout` in `dotfiles/config/hypr/conf/main.lua` (e.g. `"us,ua,de"`), and add the short name the bar shows to `SHORT` in `dotfiles/config/waybar/scripts/language` (e.g. `"German": "DE"`).
 - **Old NVIDIA cards** (before RTX 20 / GTX 16): swap the open kernel modules (`nvidia_pkgs` in `scripts/drivers.sh`) for a legacy driver from the AUR.
 - **Another app's tray icon in full color:** map its tray ID to a one-color (`-symbolic`) icon under `"icons"` in the tray section of `dotfiles/config/waybar/config.jsonc` (Electron apps use IDs like `Name_status_icon_1`; put new icons in `dotfiles/local/share/icons/hicolor/scalable/apps/`).
-- **Intel CPU temperature in the bar:** replace the `hwmon-path-abs` lines in `dotfiles/config/waybar/config.jsonc` with `"thermal-zone": 0`.
+- **CPU temperature in the bar** comes from AMD's `k10temp` or Intel's `coretemp` sensor, whichever the PC has (else the first thermal zone). For another sensor, add its folder to `hwmon-path-abs` in `dotfiles/config/waybar/config.jsonc`.
 
 ## Troubleshooting
 

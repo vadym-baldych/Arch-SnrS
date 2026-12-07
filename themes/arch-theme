@@ -38,8 +38,8 @@ STATE = os.path.expanduser("~/.local/state/arch-snrs/theme.json")
 GRUB_DIR = os.path.expanduser("~/.local/state/arch-snrs/grub")
 GRUB_SELECT_PARTS = ["c", "n", "s", "e", "w", "ne", "nw", "se", "sw"]
 # Thunderbird: a color theme (add-on) built from the palette. Thunderbird
-# installs it through its policy file in /etc (the install makes that file
-# yours), so it is switched on in every profile. Every render gets a new file
+# installs it through its policy file in /etc (root's; a root path unit points
+# it at the file here), so it is switched on in every profile. Every render gets a new file
 # name, which is how Thunderbird notices new colors (at its next start).
 THUNDERBIRD_LIB = "/usr/lib/thunderbird"
 THUNDERBIRD_DIR = os.path.expanduser("~/.local/state/arch-snrs/thunderbird")

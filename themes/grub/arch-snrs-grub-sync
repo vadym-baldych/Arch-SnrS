@@ -8,10 +8,17 @@ set -euo pipefail
 SRC="${1:?usage: arch-snrs-grub-sync SOURCE_DIR}"
 DEST=/boot/grub/themes/arch-snrs
 [[ -d "$DEST" ]] || { echo "arch-snrs-grub-sync: $DEST missing (run install.sh theme)" >&2; exit 1; }
+# Files are read as the folder's owner, never as root: one swapped for a link
+# to a root-only file (/etc/shadow...) after the checks below can then only
+# fail to read, not end up in /boot. A FIFO can't hold the service up either.
+owner="$(stat -c %U -- "$SRC")"
+tmp="$(mktemp)"
+trap 'rm -f -- "$tmp"' EXIT
 for f in "$SRC"/theme.txt "$SRC"/select_*.png; do
   [[ -f "$f" && ! -L "$f" ]] || continue
   name="$(basename "$f")"
   [[ "$name" =~ ^(theme\.txt|select_[a-z]{1,2}\.png)$ ]] || continue
-  (( $(stat -c %s "$f") < 65536 )) || continue
-  install -m644 "$f" "$DEST/$name"
+  timeout 5 runuser -u "$owner" -- head -c 65536 -- "$f" >"$tmp" 2>/dev/null || continue
+  (( $(stat -c %s "$tmp") < 65536 )) || continue
+  install -m644 "$tmp" "$DEST/$name"
 done
