@@ -1,3 +1,2 @@
 # Gaming (AUR)
 protonup-qt          # install GE-Proton / custom Proton builds
-heroic-games-launcher-bin  # Epic / GOG / Amazon

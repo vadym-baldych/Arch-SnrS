@@ -15,3 +15,5 @@ wofi        # archinstall's Hyprland profile; replaced by fuzzel
 qt5ct       # no Qt 5 app is installed (all use Qt 6: qt6ct sets their look)
 qt5-wayland # same: Wayland support for Qt 5 apps, which nothing installed uses
 otf-font-awesome # the bar's JetBrainsMono Nerd Font already has these icons
+lutris      # dropped: game launcher for other stores, not used
+heroic-games-launcher-bin # dropped: Epic / GOG / Amazon launcher, not used

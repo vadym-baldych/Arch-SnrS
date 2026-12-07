@@ -361,8 +361,6 @@ AI coding agents, and what they need.
 | Package | What it is | Source |
 |---|---|---|
 | `steam` | Steam (with Proton for Windows games) | `packages/gaming.txt` |
-| `lutris` | Launcher for games from any source | `packages/gaming.txt` |
-| `heroic-games-launcher-bin` | Epic, GOG and Amazon games (**AUR**) | `packages/gaming-aur.txt` |
 | `protonup-qt` | Installs GE-Proton and other Proton builds (**AUR**) | `packages/gaming-aur.txt` |
 | `wine-staging` | Runs Windows programs | `packages/gaming.txt` |
 | `winetricks` | Wine helper for extra Windows libraries | `packages/gaming.txt` |
@@ -410,5 +408,7 @@ Packages archinstall can install that this setup replaces, and ones this repo dr
 | `qt5ct` | Dropped: no installed app uses Qt 5 (all use Qt 6; `qt6ct` sets their look) | `packages/removed.txt` |
 | `qt5-wayland` | Dropped: Wayland support for Qt 5 apps, which nothing installed uses | `packages/removed.txt` |
 | `otf-font-awesome` | Dropped: nothing used it; the bar's JetBrainsMono Nerd Font already has the Font Awesome icons | `packages/removed.txt` |
+| `lutris` | Dropped: launcher for games from other stores, not used | `packages/removed.txt` |
+| `heroic-games-launcher-bin` | Dropped: Epic, GOG and Amazon launcher, not used | `packages/removed.txt` |
 | `pulseaudio` | archinstall's PulseAudio audio choice. Replaced by PipeWire | `scripts/audio-bluetooth.sh` |
 | `pulseaudio-bluetooth` | archinstall's PulseAudio audio choice. Replaced by PipeWire | `scripts/audio-bluetooth.sh` |

@@ -6,7 +6,7 @@ Turns a fresh Arch Linux install into a complete, themed **Hyprland** desktop wi
 - **Look:** 9 color themes (Ember by default, Catppuccin, Gruvbox, Tokyo Night, Nord, Rosé Pine, Dracula, Everforest, Kanagawa) plus a custom accent color; one palette and font across every app
 - **Hardware:** NVIDIA / AMD / Intel GPU drivers auto-detected, PipeWire audio, Bluetooth
 - **Apps:** file manager, image/video/music/PDF/office apps that open on click, browsers, Discord, Telegram, dev tools
-- **Gaming:** Steam, Proton, Lutris, Heroic, GameMode, MangoHud, Gamescope
+- **Gaming:** Steam, Proton, GameMode, MangoHud, Gamescope
 - **Settings app:** wallpaper, displays (drag-and-drop), Wi-Fi, Bluetooth, sound, users, power
 - **Updatable:** `./update.sh` pulls this repo and re-applies it
 - **Software list:** [SOFTWARE-LIST.md](SOFTWARE-LIST.md), everything installed, by category
@@ -201,7 +201,7 @@ The top bar (Waybar) is a row of "islands". From left to right:
 | ⌨ EN / UA | Switch keyboard layout | Current keyboard layout; `SUPER + Space` switches too |
 | Battery (laptops only) | | Hover: time left. Accent below 30%, red below 15% |
 | CPU load + temp │ GPU load + temp, VRAM used/total │ RAM used/total | CPU, RAM: open btop. GPU: open nvtop | Hover: details (GPU model, VRAM, swap). Turns red at 85°C |
-| Tray | App tray icons, all in the theme's text color like the rest of the bar (network, Bluetooth, Steam, Telegram, Discord, OBS, Heroic, Lutris, Chrome; red/yellow/accent for warnings and alerts) | |
+| Tray | App tray icons, all in the theme's text color like the rest of the bar (network, Bluetooth, Steam, Telegram, Discord, OBS, Chrome; red/yellow/accent for warnings and alerts) | |
 | ⚙ | Settings | |
 | ⏻ | Power menu | |
 
@@ -351,7 +351,7 @@ sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/ember
 
 ## Gaming
 
-Steam and Proton, other stores, games on an NTFS drive, adaptive sync, NVIDIA, and what to do when a game won't start: see [GAMING.md](GAMING.md).
+Steam and Proton, games on an NTFS drive, adaptive sync, NVIDIA, and what to do when a game won't start: see [GAMING.md](GAMING.md).
 
 ## What gets installed
 
@@ -364,8 +364,8 @@ The package lists are plain text, one package per line:
 | `packages/pacman.txt` | CLI tools, system services, file manager, apps, dev tools |
 | `packages/hyprland.txt` | Hyprland ecosystem, bar, launcher, screenshots, clipboard, theme, Settings app libraries |
 | `packages/fonts.txt` | JetBrainsMono Nerd Font, Noto (incl. CJK and emoji), Liberation |
-| `packages/gaming.txt` | Steam, Wine, GameMode, MangoHud, Gamescope, Lutris, 32-bit libraries |
-| `packages/aur.txt`, `gaming-aur.txt` | VS Code, Google Chrome, SourceGit, Claude Code, waypaper, fuzzel-git (until the official fuzzel is fixed), Ukrainian dictionary, papirus-folders, ProtonUp-Qt, Heroic |
+| `packages/gaming.txt` | Steam, Wine, GameMode, MangoHud, Gamescope, 32-bit libraries |
+| `packages/aur.txt`, `gaming-aur.txt` | VS Code, Google Chrome, SourceGit, Claude Code, waypaper, fuzzel-git (until the official fuzzel is fixed), Ukrainian dictionary, papirus-folders, ProtonUp-Qt |
 | `packages/removed.txt` | Packages to uninstall (dropped from the lists) |
 
 Drivers and audio/Bluetooth packages are chosen in `scripts/drivers.sh` and `scripts/audio-bluetooth.sh`: microcode, NVIDIA/AMD/Intel GPU drivers, PipeWire, BlueZ.

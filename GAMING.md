@@ -1,8 +1,8 @@
 # Gaming
 
-Steam with Proton, Heroic, Lutris, GameMode, MangoHud and Gamescope, installed by the `gaming` step (`./install.sh gaming`). Back to the [README](README.md).
+Steam with Proton, GameMode, MangoHud and Gamescope, installed by the `gaming` step (`./install.sh gaming`). Back to the [README](README.md).
 
-- [Steam and other stores](#steam-and-other-stores)
+- [Steam](#steam)
 - [Gaming mode](#gaming-mode)
 - [Fullscreen, resolution and flicker](#fullscreen-resolution-and-flicker)
   - [Stretched 4:3 (other aspect ratios)](#stretched-43-other-aspect-ratios)
@@ -11,11 +11,10 @@ Steam with Proton, Heroic, Lutris, GameMode, MangoHud and Gamescope, installed b
 - [Display, memory and drivers](#display-memory-and-drivers)
 - [Troubleshooting](#troubleshooting)
 
-## Steam and other stores
+## Steam
 
 - **Steam:** set each game's launch options to `gamemoderun mangohud %command%` for the performance mode and FPS overlay.
 - **Proton:** install GE-Proton through **ProtonUp-Qt** for games that need it.
-- **Other stores:** **Heroic** (Epic, GOG, Amazon) and **Lutris**.
 
 ## Gaming mode
 
@@ -79,7 +78,7 @@ If it flickers outside games, VRR is stuck on: a notification says so, and loggi
 
 ## Games on an NTFS drive
 
-Steam and Heroic can install games on a Windows (NTFS) drive, but mount it at boot on a fixed path so the library is always found. Get its UUID with `lsblk -f`, then add a line to `/etc/fstab` (`nofail` lets the PC boot without it):
+Steam can install games on a Windows (NTFS) drive, but mount it at boot on a fixed path so the library is always found. Get its UUID with `lsblk -f`, then add a line to `/etc/fstab` (`nofail` lets the PC boot without it):
 
 ```
 UUID=<uuid>  /mnt/games  ntfs3  uid=1000,gid=1000,iocharset=utf8,prealloc,nofail,x-gvfs-show  0 0

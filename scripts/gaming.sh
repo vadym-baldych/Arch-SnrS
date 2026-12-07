@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Gaming: Steam/Proton, Lutris, Heroic, GameMode, MangoHud, Gamescope.
+# Gaming: Steam/Proton, GameMode, MangoHud, Gamescope.
 
 # wine-staging (in the list) conflicts with plain wine, which you may have
 # installed; pacman --noconfirm won't swap them, so the install would stop.

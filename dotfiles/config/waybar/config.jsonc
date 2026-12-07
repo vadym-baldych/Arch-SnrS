@@ -138,11 +138,8 @@
     "icons": {
       "discord_status_icon_*": "arch-snrs-discord-symbolic",
       "Discord_status_icon_*": "arch-snrs-discord-symbolic",
-      "Heroic_status_icon_*": "arch-snrs-heroic-symbolic",
-      "heroic_status_icon_*": "arch-snrs-heroic-symbolic",
       "chrome_status_icon_*": "arch-snrs-chrome-symbolic",
-      "steam": "arch-snrs-steam-symbolic",
-      "net.lutris.Lutris": "arch-snrs-lutris-symbolic"
+      "steam": "arch-snrs-steam-symbolic"
     }
   },
   "custom/settings": {
