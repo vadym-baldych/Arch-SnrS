@@ -316,7 +316,10 @@ Set as the default for their file types by `scripts/default-apps.sh`.
 | Package | What it is | Source |
 |---|---|---|
 | `visual-studio-code-bin` | VS Code, Microsoft's build with its extension marketplace (**AUR**; Microsoft's official release repackaged) | `packages/aur.txt` |
-| `gitkraken` | Git GUI: history graph, branches, merges (**AUR**; free for public repos, paid plan for private ones) | `packages/aur.txt` |
+| `sourcegit-bin` | SourceGit: Git GUI with a commit graph, staging by line or hunk, merge, rebase, cherry-pick, stash, worktrees, blame (**AUR**; free and open source, MIT; the project's own release build) | `packages/aur.txt` |
+| `lazygit` | Git in the terminal: staging, rebase, cherry-pick, branches by keyboard (`lazygit`; `<space>gg` in LazyVim) | `packages/pacman.txt` |
+| `neovim` | Neovim (`nvim`), set up as LazyVim: a starter config copied once into `~/.config/nvim` | `packages/pacman.txt` |
+| `tree-sitter-cli` | Builds Neovim's syntax parsers (LazyVim needs it) | `packages/pacman.txt` |
 | `cmake` | C/C++ build system | `packages/pacman.txt` |
 | `python` | Python | `packages/pacman.txt` |
 | `python-pip` | Python package installer | `packages/pacman.txt` |
@@ -335,6 +338,7 @@ AI coding agents, and what they need.
 | Package | What it is | Source |
 |---|---|---|
 | `claude-code` | Claude Code: Anthropic's AI coding agent in the terminal (`claude`) (**AUR**; Anthropic's official build, updated with the system instead of by itself) | `packages/aur.txt` |
+| `opencode` | OpenCode: open-source AI coding agent in the terminal (`opencode`); connects to any model provider, including models you run yourself (Ollama, llama.cpp, LM Studio, vLLM: anything with an OpenAI-compatible API) | `packages/pacman.txt` |
 | `bubblewrap` | Sandbox (`bwrap`) that AI coding agents run their commands in: writes only in the project, network only to allowed sites (Claude Code's `/sandbox`, VS Code's agent sandbox); unused until you turn one on | `packages/pacman.txt` |
 | `socat` | Relays a sandboxed command's allowed network traffic to the agent's filtering proxy (needed with `bubblewrap`) | `packages/pacman.txt` |
 
@@ -379,7 +383,8 @@ Not packages: tools from this repo that the installer puts on the PC.
 | Tool | What it is | Where |
 |---|---|---|
 | `hypr-settings` | The Settings app | `settings/hypr-settings.py` |
-| `arch-theme` | Color theme and accent switcher: the desktop's config colors, plus Thunderbird, GitKraken, the Godot editor, the login screen, the GRUB menu, Papirus folder colors, the tray icons, the power menu icons and the fastfetch logo | `themes/arch-theme` |
+| `arch-theme` | Color theme and accent switcher: the desktop's config colors, plus Neovim, Thunderbird, SourceGit, the Godot editor, the login screen, the GRUB menu, Papirus folder colors, the tray icons, the power menu icons and the fastfetch logo | `themes/arch-theme` |
+| LazyVim starter | Neovim config: LazyVim with lazy.nvim pinned to a release and checked by commit, plugins pinned in `lazy-lock.json`; copied once to `~/.config/nvim` | `dotfiles/starter/nvim/` |
 | Ember login screen | SDDM theme: wallpaper behind frosted glass | `sddm/ember/` |
 | `ember-login-wallpaper` | Copies your wallpaper to the login screen | `sddm/ember-login-wallpaper` |
 | GRUB theme | Boot menu in the desktop's theme colors (GRUB only); `arch-snrs-grub-sync` copies it to `/boot` | `themes/templates/grub-theme.txt`, `themes/grub/` |

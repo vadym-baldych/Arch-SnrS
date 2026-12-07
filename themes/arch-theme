@@ -48,10 +48,17 @@ THUNDERBIRD_THEME_ID = "arch-snrs@themes.arch-snrs"
 # start) gets the "Custom" color preset with the palette's base and accent.
 # Godot rewrites the file when it closes, so close it before switching themes.
 GODOT_DIR = "~/.config/godot"
-# GitKraken: a theme in ~/.gitkraken/themes, selected in each GitKraken
-# profile (restart GitKraken to see new colors). Only once GitKraken has run.
-GITKRAKEN_DIR = "~/.gitkraken"
-GITKRAKEN_THEME = "arch-snrs.jsonc"
+# SourceGit: a "theme overrides" file (templates/sourcegit.json) in its config
+# folder, picked in its preference.json together with the Dark theme. SourceGit
+# reads it when it starts (restart it to see new colors). Its config folder
+# need not exist yet: SourceGit keeps settings already in preference.json.
+SOURCEGIT_DIR = "~/.config/SourceGit"
+SOURCEGIT_THEME = "arch-snrs-theme.json"
+# Neovim (LazyVim): templates/nvim-theme.lua as a plugin spec in your LazyVim
+# config, which gives its tokyonight colorscheme the palette's colors. Only
+# when ~/.config/nvim/lua/plugins exists (the LazyVim starter the install copies).
+NVIM_PLUGINS = "~/.config/nvim/lua/plugins"
+NVIM_THEME = "arch-snrs-theme.lua"
 # Tray icons: the icon theme's panel icons (network, Bluetooth, Steam...) are
 # light gray. Recolored copies go to ~/.local/share/icons/Papirus-Dark, which
 # GTK checks before the system copy, so the bar's tray matches the theme.
@@ -382,26 +389,46 @@ def render_godot(p, dest=None):
         write(path, "\n".join(lines))
 
 
-def render_gitkraken(p, dest=None):
-    """Write the GitKraken theme and select it in every GitKraken profile."""
-    home = os.path.expanduser(GITKRAKEN_DIR)
+def render_sourcegit(p, dest=None):
+    """Write the SourceGit theme overrides and select them in preference.json."""
+    folder = os.path.expanduser(SOURCEGIT_DIR)
     if dest:
-        home = os.path.join(dest, os.path.relpath(home, "/"))
-    elif not os.path.isdir(home):
-        return  # GitKraken never started
-    with open(os.path.join(TEMPLATES, "gitkraken.jsonc"), encoding="utf-8") as fh:
-        write(os.path.join(home, "themes", GITKRAKEN_THEME),
-              render_text(fh.read(), p, "gitkraken.jsonc"))
-    profiles = os.path.join(home, "profiles")
-    for guid in sorted(os.listdir(profiles)) if os.path.isdir(profiles) else []:
-        path = os.path.join(profiles, guid, "profile")
-        try:
-            data = json.load(open(path, encoding="utf-8"))
-        except (OSError, ValueError):
-            continue
-        if data.get("ui", {}).get("theme") != GITKRAKEN_THEME:
-            data.setdefault("ui", {})["theme"] = GITKRAKEN_THEME
-            write(path, json.dumps(data, indent=2))
+        folder = os.path.join(dest, os.path.relpath(folder, "/"))
+    elif not os.path.isdir(folder) and not shutil.which("sourcegit"):
+        return  # SourceGit isn't installed
+    theme = os.path.join(folder, SOURCEGIT_THEME)
+    with open(os.path.join(TEMPLATES, "sourcegit.json"), encoding="utf-8") as fh:
+        write(theme, render_text(fh.read(), p, "sourcegit.json"))
+    # The path SourceGit sees: the real one, also when rendering into --dest.
+    real_theme = os.path.join(os.path.expanduser(SOURCEGIT_DIR), SOURCEGIT_THEME)
+    path = os.path.join(folder, "preference.json")
+    try:
+        with open(path, encoding="utf-8-sig") as fh:
+            data = json.load(fh)
+    except FileNotFoundError:
+        data = {}  # not started yet: SourceGit fills in the rest
+    except (OSError, ValueError):
+        return  # unreadable: leave your settings alone
+    if not isinstance(data, dict):
+        return
+    if data.get("Theme") != "Dark" or data.get("ThemeOverrides") != real_theme:
+        data["Theme"] = "Dark"
+        data["ThemeOverrides"] = real_theme
+        write(path, json.dumps(data, indent=2))
+
+
+def render_nvim(p, dest=None):
+    """Write LazyVim's colorscheme settings in the palette's colors."""
+    folder = os.path.expanduser(NVIM_PLUGINS)
+    if dest:
+        folder = os.path.join(dest, os.path.relpath(folder, "/"))
+    elif not os.path.isdir(folder):
+        return  # no LazyVim config
+    colors = dict(p, nvim_bg_dark1=shade(p["bg"], 0.8),
+                  nvim_accent_dark=shade(p["accent"], 0.55),
+                  nvim_c4_dark=shade(p["c4"], 0.5))
+    with open(os.path.join(TEMPLATES, "nvim-theme.lua"), encoding="utf-8") as fh:
+        write(os.path.join(folder, NVIM_THEME), render_text(fh.read(), colors, "nvim-theme.lua"))
 
 
 def kitty_image(png, cols, rows, image_id):
@@ -700,7 +727,8 @@ def main(argv):
     render_grub(p, dest)
     render_thunderbird(p, dest)
     render_godot(p, dest)
-    render_gitkraken(p, dest)
+    render_sourcegit(p, dest)
+    render_nvim(p, dest)
     render_fastfetch_logo(p, dest)
     render_power_icons(p, dest)
     render_folder_icons(p, dest)

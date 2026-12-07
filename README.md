@@ -224,7 +224,26 @@ The top bar (Waybar) is a row of "islands". From left to right:
 - **Recording and streaming:** OBS Studio. Add a **Screen Capture (PipeWire)** source and pick a screen or window in the dialog; for GPU encoding choose an **NVENC** encoder in Settings → Output.
 - **Docker:** `docker` and `docker compose` in the terminal. The engine starts the first time you use it, not at boot. Your user is in the `docker` group, so no `sudo` is needed (log out and in once after installing); that group is as powerful as root. Published ports (`-p 8080:80`) are reachable from this PC only, since Docker's own firewall rules would bypass ufw; to share one on your network, give the address: `-p 0.0.0.0:8080:80` (or change `"ip"` in `/etc/docker/daemon.json`). On NVIDIA PCs containers can use the GPU (CUDA, AI models): `docker run --gpus all …`, or `gpus: all` under a service in a compose file; check with `docker run --rm --gpus all ubuntu nvidia-smi`.
 - **Notion:** in the launcher, as notion.so in its own Chrome window (Notion has no Linux app).
+- **Git:** **SourceGit** (in the launcher) is the Git window: commit graph, staging by line or hunk, branches, merge, rebase, cherry-pick, stash, worktrees and blame. In the terminal, `lazygit` does the same with the keyboard.
+- **Neovim (LazyVim):** `nvim` opens Neovim set up as [LazyVim](https://lazyvim.org). The first start downloads LazyVim and its plugins (pinned in `~/.config/nvim/lazy-lock.json`); `:Lazy` shows them and `:Lazy update` updates them, `:LazyExtras` adds language support, and `<space>gg` opens lazygit. Its colors follow the desktop theme (arch-theme writes `lua/plugins/arch-snrs-theme.lua`; restart Neovim after switching). To use another colorscheme, set LazyVim's `colorscheme` option in a file of your own in `lua/plugins`. `~/.config/nvim` is yours: the installer copies its starter config there once and never overwrites it (delete the folder to get the starter again at the next update). Nano stays the default `EDITOR`.
 - **Claude Code:** run `claude` in a project folder and sign in once. Type `/sandbox` to turn on its sandbox: the commands it runs can then write only inside the project and reach only websites you allow (it uses `bubblewrap` and `socat`, which are installed), and it asks you less often. Updates come with the system (`paru`).
+- **OpenCode:** `opencode` in a project folder is an AI coding agent like Claude Code that works with models you run yourself. Ollama (`127.0.0.1:11434`) and LM Studio (`127.0.0.1:1234`) on their default ports are found automatically. For another server with an OpenAI-compatible API (llama.cpp's `llama-server`, vLLM...), add it to `~/.config/opencode/opencode.json` with its address and model names:
+
+  ```json
+  {
+    "$schema": "https://opencode.ai/config.json",
+    "providers": {
+      "local": {
+        "name": "Local models",
+        "package": "@opencode/ai/providers/openai-compatible",
+        "settings": { "baseURL": "http://127.0.0.1:8080/v1" },
+        "models": { "qwen3-coder": { "name": "Qwen 3 Coder" } }
+      }
+    }
+  }
+  ```
+
+  In OpenCode, `/models` picks the model and `/connect` adds a provider. See [OpenCode's providers](https://opencode.ai/docs/providers).
 - **Tailscale:** connects this PC to your other devices over a private network. The service runs from the first boot; sign in once with `sudo tailscale up --operator=$USER`, which prints a login link, then `tailscale status` lists your devices. The firewall allows traffic from your tailnet.
 
 ## Settings app
@@ -255,7 +274,7 @@ Open with `SUPER + ,`, the ⚙ in the bar, or "Settings" in the launcher. It's a
 
 ## Themes and accent color
 
-One floating top bar of rounded islands, no bottom bar, **JetBrainsMono Nerd Font** everywhere. The colors come from a theme, and every part of the desktop switches together: window borders, bar, launcher, terminal, notifications, lock screen, power menu, login screen, GTK apps, Papirus folder color, tray icons, prompt, btop, cava, Thunderbird, GitKraken and the Godot editor.
+One floating top bar of rounded islands, no bottom bar, **JetBrainsMono Nerd Font** everywhere. The colors come from a theme, and every part of the desktop switches together: window borders, bar, launcher, terminal, notifications, lock screen, power menu, login screen, GTK apps, Papirus folder color, tray icons, prompt, btop, cava, Neovim, Thunderbird, SourceGit and the Godot editor.
 
 | Theme | Slug | Accent |
 |---|---|---|
@@ -287,7 +306,7 @@ arch-theme accent "#ff8800"
 
 An optional second color sets the other end of the window-border gradient (`arch-theme accent "#ff8800" "#cc4400"`); without it, a darker shade of the first is used. `arch-theme accent reset` goes back to the theme's accent, and switching themes resets it too.
 
-Running apps reload right away. GTK apps that are already open pick up new colors after a restart, and so do Thunderbird, GitKraken and Godot (close Godot before switching: it saves its settings on exit). GitKraken and Godot get their theme once you've opened them once, at the next theme switch or update. Your theme and accent are stored in `~/.local/state/arch-snrs/theme.json` and kept across updates.
+Running apps reload right away. GTK apps that are already open pick up new colors after a restart, and so do Neovim, Thunderbird, SourceGit and Godot (close Godot before switching: it saves its settings on exit). Godot gets its theme once you've opened it once, at the next theme switch or update. Your theme and accent are stored in `~/.local/state/arch-snrs/theme.json` and kept across updates.
 
 **How it works:** `themes/palettes/<slug>.json` holds each theme's colors (plus a 16-color terminal palette). `themes/arch-theme` fills them into the templates in `themes/templates/` and writes the results:
 
@@ -303,10 +322,11 @@ Running apps reload right away. GTK apps that are already open pick up new color
 | GTK3 / GTK4 apps | `gtk3.css`, `gtk4.css` → `~/.config/gtk-*/gtk.css` |
 | Login screen | `sddm-theme.conf.user` → `/usr/share/sddm/themes/ember/theme.conf.user` |
 | Thunderbird | a color theme add-on → `~/.local/state/arch-snrs/thunderbird/`; a root service (`arch-snrs-thunderbird-theme.path`) points `/etc/thunderbird/policies/policies.json` at it, so that file stays root's |
-| GitKraken | `gitkraken.jsonc` → `~/.gitkraken/themes/arch-snrs.jsonc`, selected in each GitKraken profile |
+| SourceGit | `sourcegit.json` → `~/.config/SourceGit/arch-snrs-theme.json` (its theme overrides: window colors, diff colors, commit graph lines), selected with the Dark theme in `~/.config/SourceGit/preference.json` |
 | Tray icons | Papirus's panel icons recolored into `~/.local/share/icons/Papirus-Dark/*/panel` (GTK uses them before the system copy) |
 | Folder icons | the palette's `folder` color: links in `~/.local/share/icons/Papirus-Dark/*/places` to Papirus's colored folders (and their aliases, e.g. Public and Videos), like `papirus-folders` does system-wide (no password needed). Reopen file manager windows to see the new color |
 | `ff` logo | `fastfetch-logo.svg` → `~/.local/state/arch-snrs/fastfetch-logo.png`, and `fastfetch-logo.kitty` / `.kitty-image` next to it: the picture for kitty and placeholder text that shows it, which `ff` prints so the logo moves with the text when the window is resized |
+| Neovim | `nvim-theme.lua` → `~/.config/nvim/lua/plugins/arch-snrs-theme.lua`: LazyVim's tokyonight colorscheme with the palette's colors (a custom tokyonight style), background left to kitty; only if `~/.config/nvim/lua/plugins` exists |
 | Godot editor | "Custom" color preset (base and accent) in `~/.config/godot/editor_settings-*.tres` |
 
 The terminal, file manager, launcher and Settings app are 85% opaque, and Hyprland blurs what's behind them (frosted glass). The bar, notifications and power menu are blurred too.
@@ -345,7 +365,7 @@ The package lists are plain text, one package per line:
 | `packages/hyprland.txt` | Hyprland ecosystem, bar, launcher, screenshots, clipboard, theme, Settings app libraries |
 | `packages/fonts.txt` | JetBrainsMono Nerd Font, Noto (incl. CJK and emoji), Liberation |
 | `packages/gaming.txt` | Steam, Wine, GameMode, MangoHud, Gamescope, Lutris, 32-bit libraries |
-| `packages/aur.txt`, `gaming-aur.txt` | VS Code, Google Chrome, GitKraken, Claude Code, waypaper, fuzzel-git (until the official fuzzel is fixed), Ukrainian dictionary, papirus-folders, ProtonUp-Qt, Heroic |
+| `packages/aur.txt`, `gaming-aur.txt` | VS Code, Google Chrome, SourceGit, Claude Code, waypaper, fuzzel-git (until the official fuzzel is fixed), Ukrainian dictionary, papirus-folders, ProtonUp-Qt, Heroic |
 | `packages/removed.txt` | Packages to uninstall (dropped from the lists) |
 
 Drivers and audio/Bluetooth packages are chosen in `scripts/drivers.sh` and `scripts/audio-bluetooth.sh`: microcode, NVIDIA/AMD/Intel GPU drivers, PipeWire, BlueZ.
@@ -363,7 +383,7 @@ Drivers and audio/Bluetooth packages are chosen in `scripts/drivers.sh` and `scr
 | `packages` | `packages/pacman.txt` + `packages/aur.txt`; picks fuzzel or fuzzel-git |
 | `hyprland` | Hyprland ecosystem + fonts |
 | `gaming` | Gaming packages, GameMode group, keeps Proton prefixes of Steam libraries on NTFS/exFAT drives on the Linux drive (`arch-snrs-steam-prefixes`), `stretch` (games at another aspect ratio, stretched to the screen) |
-| `dotfiles` | Symlinks `dotfiles/config/*` into `~/.config`, `dotfiles/home/*` into `~` and the files in `dotfiles/local/share` into `~/.local/share`; zsh as login shell |
+| `dotfiles` | Symlinks `dotfiles/config/*` into `~/.config`, `dotfiles/home/*` into `~` and the files in `dotfiles/local/share` into `~/.local/share`; copies LazyVim's starter config to `~/.config/nvim` if there's none; zsh as login shell |
 | `settings-app` | Installs the Settings app and the wallpaper picker config |
 | `theme` | Installs `arch-theme` and applies your color theme; GTK theme, icons, fonts, login screen + wallpaper sync |
 | `boot-menu` | GRUB only: menu order (this system, other Linux systems, Windows, UEFI Firmware Settings last; no USB sticks), theme, rebuilds the menu, and a pacman hook that rebuilds it after kernel, microcode and GRUB updates |
@@ -383,6 +403,7 @@ dotfiles/home/             linked to ~ (.zshrc)
 dotfiles/local/share/      files linked one by one into ~/.local/share (tray icons)
 themes/                    color themes: palettes, templates, arch-theme
 dotfiles/optional/         files enabled per machine (NVIDIA env)
+dotfiles/starter/nvim/     LazyVim starter config, copied once to ~/.config/nvim (yours after that)
 settings/                  Settings app + display layout logic and tests
 tests/                     repo checks (SOFTWARE-LIST.md in sync with the package lists; network/Bluetooth tray icons start once, side by side; Docker gets the GPU on NVIDIA PCs only; the kitty logo of `ff` moves with the text on resize; Proton prefixes of NTFS libraries move to the Linux drive; XWayland's main monitor is the Primary display)
 sddm/                      login screen theme and wallpaper sync

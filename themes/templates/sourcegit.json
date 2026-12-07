@@ -1,0 +1,42 @@
+{
+  "BasicColors": {
+    "SystemAccentColor": "{{accent}}",
+    "Window": "{{base}}",
+    "WindowBorder": "{{muted}}",
+    "TitleBar": "{{bg}}",
+    "ToolBar": "{{surface}}",
+    "Popup": "{{surface}}",
+    "PopupBorder": "{{muted}}",
+    "Contents": "{{bg}}",
+    "SubPanel": "{{base}}",
+    "Badge": "{{muted}}",
+    "BadgeFG": "{{fg}}",
+    "Conflict": "{{yellow}}",
+    "Conflict.Foreground": "{{bg}}",
+    "Conflict.MineBG": "#40{{c4.hex}}",
+    "Conflict.TheirsBG": "#40{{accent.hex}}",
+    "Border0": "{{bg}}",
+    "Border1": "{{dim}}",
+    "Border2": "{{muted}}",
+    "FlatButton.Background": "{{surface}}",
+    "FlatButton.BackgroundHovered": "{{muted}}",
+    "FlatButton.FloatingBorder": "{{muted}}",
+    "FG1": "{{fg}}",
+    "FG2": "{{dim}}",
+    "Diff.EmptyBG": "#3c000000",
+    "Diff.AddedBG": "#40{{green.hex}}",
+    "Diff.DeletedBG": "#40{{red.hex}}",
+    "Diff.AddedHighlight": "#80{{green.hex}}",
+    "Diff.DeletedHighlight": "#80{{red.hex}}",
+    "Diff.BlockBorderHighlight": "{{accent}}",
+    "Link": "{{accent}}",
+    "InlineCode": "{{surface}}",
+    "InlineCodeFG": "{{fg}}"
+  },
+  "GraphPenThickness": 2,
+  "OpacityForNotMergedCommits": 0.5,
+  "GraphColors": [
+    "{{accent}}", "{{c2}}", "{{c4}}", "{{c3}}", "{{c5}}", "{{c6}}",
+    "{{c1}}", "{{c12}}", "{{c10}}", "{{c13}}", "{{c11}}", "{{accent2}}"
+  ]
+}

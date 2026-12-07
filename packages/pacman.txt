@@ -105,11 +105,15 @@ nodejs
 npm
 rustup
 go
+neovim              # editor (`nvim`); LazyVim config set up by scripts/dotfiles.sh
+tree-sitter-cli     # builds Neovim's syntax parsers (LazyVim needs it)
+lazygit             # Git in the terminal (also inside LazyVim: <space>gg)
 docker              # containers (starts on first use: docker.socket)
 docker-compose      # `docker compose`
 docker-buildx       # `docker buildx`, the build backend docker build uses
 bubblewrap          # sandbox for AI agents' commands (Claude Code's /sandbox, VS Code agents)
 socat               # carries a sandboxed command's allowed network traffic (with bubblewrap)
+opencode            # OpenCode: AI coding agent in the terminal, works with local models (your own server)
 
 # --- Game development ---
 godot               # 2D/3D game engine and editor

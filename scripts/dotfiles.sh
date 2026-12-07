@@ -76,6 +76,14 @@ printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=Bluetooth (started by H
   'Comment=Arch-SnrS: blueman-applet is started in hypr/conf/main.lua' 'Hidden=true' \
   > "$CONFIG/autostart/blueman.desktop"
 
+# Neovim: LazyVim's starter config, copied (not linked) into ~/.config/nvim
+# once. It is yours to change: LazyVim writes lazy-lock.json there and your
+# plugins go in lua/plugins. An existing ~/.config/nvim is never touched.
+if [[ ! -e "$CONFIG/nvim" && ! -L "$CONFIG/nvim" ]]; then
+  log "Setting up LazyVim in ~/.config/nvim (plugins install on the first nvim start)"
+  cp -r -- "$ROOT/dotfiles/starter/nvim" "$CONFIG/nvim"
+fi
+
 # NVIDIA-specific Hyprland env (only if drivers step detected NVIDIA).
 if [[ -f "$ROOT/.nvidia-detected" ]]; then
   log "Enabling NVIDIA Hyprland env"

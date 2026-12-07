@@ -1,7 +1,7 @@
 # AUR packages (installed with paru).
 visual-studio-code-bin  # VS Code, Microsoft's build (Microsoft's extension marketplace)
 google-chrome       # Chrome web browser, the default
-gitkraken           # Git GUI
+sourcegit-bin       # SourceGit: Git GUI (free and open source, MIT)
 papirus-folders     # sets Papirus's folder color system-wide (arch-theme follows the theme per user)
 hunspell-uk         # Ukrainian spellcheck dictionary
 waypaper            # wallpaper picker used by Settings > Wallpaper
