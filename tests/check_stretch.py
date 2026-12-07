@@ -7,7 +7,8 @@ ratio in Gamescope, stretched to the monitor:
   to even;
 - `mangohud` before the game becomes --mangoapp; options before the ratio go
   to Gamescope;
-- the focused monitor is used;
+- the focused monitor is used, read from Hyprland's socket (hyprctl only as
+  a fallback: Steam's libraries can stop it from running);
 - no ratio, no Hyprland or no Gamescope: the game itself starts;
 - scripts/gaming.sh installs it to /usr/local/bin (Steam's PATH).
 Run: python3 tests/check_stretch.py   (exit code 1 on a problem)
@@ -66,6 +67,35 @@ try:
     check(st.focused_monitor() == (2560, 1440, 165), f"focused monitor wrong: {st.focused_monitor()}")
 finally:
     st.subprocess.run = real
+
+# Focused monitor from Hyprland's socket (no hyprctl: Steam's libraries can
+# stop it from running).
+import socket, tempfile, threading
+with tempfile.TemporaryDirectory(dir="/tmp") as run:
+    os.makedirs(os.path.join(run, "hypr", "sig"))
+    srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    srv.bind(os.path.join(run, "hypr", "sig", ".socket.sock"))
+    srv.listen(1)
+    asked = []
+
+    def serve():
+        conn, _ = srv.accept()
+        asked.append(conn.recv(100))
+        conn.sendall(Done.stdout.encode())
+        conn.close()
+    threading.Thread(target=serve, daemon=True).start()
+    old_env = dict(os.environ)
+    os.environ.update(HYPRLAND_INSTANCE_SIGNATURE="sig", XDG_RUNTIME_DIR=run)
+    st.subprocess.run = lambda *a, **k: (_ for _ in ()).throw(OSError("hyprctl broken"))
+    try:
+        got = st.focused_monitor()
+    finally:
+        st.subprocess.run = real
+        os.environ.clear()
+        os.environ.update(old_env)
+        srv.close()
+    check(got == (2560, 1440, 165), f"focused monitor from the socket wrong: {got}")
+    check(asked == [b"j/monitors"], f"socket asked {asked}")
 
 # Without Hyprland / Gamescope: the game starts on its own.
 ran = []

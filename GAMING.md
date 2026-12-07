@@ -64,6 +64,7 @@ stretch 4:3 %command%
 - With GameMode and MangoHud: `gamemoderun stretch 4:3 mangohud %command%` (MangoHud then runs as Gamescope's overlay).
 - More Gamescope options go before the ratio. If the mouse leaves the game or the camera spins in a shooter: `stretch --force-grab-cursor 4:3 %command%`.
 - Back to normal: remove `stretch 4:3` from the launch options.
+- **Still black bars?** If `stretch` can't stretch (no Hyprland monitor found, no Gamescope), the game starts normally and a "Game not stretched" notification says why. No notification and still bars: check the launch options are saved, and while the game runs, `pgrep -a gamescope` should list it.
 
 Hyprland itself can't stretch a game: a game at a lower Fullscreen resolution is scaled up keeping its shape, with black bars. `stretch` is in `gaming/stretch` (installed to `/usr/local/bin`).
 

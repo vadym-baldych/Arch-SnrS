@@ -24,6 +24,7 @@ import json
 import os
 import re
 import shutil
+import socket
 import subprocess
 import sys
 
@@ -33,15 +34,48 @@ SIZE = re.compile(r"^(\d+)[xX](\d+)$")
 
 
 def warn(msg):
+    """On stderr (Steam's log) and as a notification: a game that starts
+    unstretched should say why."""
     print(f"stretch: {msg}", file=sys.stderr)
+    env = {k: v for k, v in os.environ.items() if k not in ("LD_LIBRARY_PATH", "LD_PRELOAD")}
+    try:
+        subprocess.Popen(["notify-send", "-a", "stretch", "-i", "input-gaming",
+                          "Game not stretched", msg], env=env,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except OSError:
+        pass
+
+
+def hyprland_monitors_json():
+    """`hyprctl monitors -j`, asked on Hyprland's socket. Steam starts launch
+    options with its own libraries (LD_LIBRARY_PATH, LD_PRELOAD), which can
+    stop hyprctl from running: then the game started without stretching and
+    nothing said why. Python's own socket needs nothing from outside."""
+    sig = os.environ.get("HYPRLAND_INSTANCE_SIGNATURE", "")
+    runtime = os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}"
+    if sig:
+        try:
+            with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
+                s.settimeout(3)
+                s.connect(os.path.join(runtime, "hypr", sig, ".socket.sock"))
+                s.sendall(b"j/monitors")
+                chunks = []
+                while chunk := s.recv(65536):
+                    chunks.append(chunk)
+            return b"".join(chunks).decode()
+        except OSError:
+            pass
+    # hyprctl, without Steam's libraries.
+    env = {k: v for k, v in os.environ.items() if k not in ("LD_LIBRARY_PATH", "LD_PRELOAD")}
+    return subprocess.run(["hyprctl", "monitors", "-j"], capture_output=True, text=True,
+                          timeout=3, env=env).stdout
 
 
 def focused_monitor():
     """(width, height, refresh) of Hyprland's focused monitor, or None."""
     try:
-        out = subprocess.run(["hyprctl", "monitors", "-j"], capture_output=True, text=True, timeout=3).stdout
-        monitors = [m for m in json.loads(out) if not m.get("disabled")]
-    except (OSError, subprocess.SubprocessError, ValueError):
+        monitors = [m for m in json.loads(hyprland_monitors_json()) if not m.get("disabled")]
+    except (OSError, subprocess.SubprocessError, ValueError, TypeError):
         return None
     if not monitors:
         return None
@@ -100,6 +134,8 @@ def main():
         print(USAGE)
         return 0 if argv else 2
     monitor = focused_monitor()
+    if not monitor:
+        warn("couldn't read the monitor from Hyprland; starting the game without stretching")
     cmd = build(argv, monitor) if monitor else None
     if cmd and not shutil.which("gamescope"):
         warn("gamescope isn't installed; starting the game without stretching")
