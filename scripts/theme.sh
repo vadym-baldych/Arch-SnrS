@@ -37,15 +37,25 @@ fi || warn "Could not apply gsettings; run ./install.sh theme from inside Hyprla
 # light default theme. Give root the same GTK theme and icons, and link your
 # generated gtk.css so they follow theme changes too.
 GTK_THEME_NAME=adw-gtk3-dark
+gtk_theme_known=false  # the theme you picked could be read (or it's a first install)
 if [[ -n "${DBUS_SESSION_BUS_ADDRESS:-}" ]]; then
   t="$(gsettings get org.gnome.desktop.interface gtk-theme 2>/dev/null | tr -d "'")"
-  [[ -n "$t" ]] && GTK_THEME_NAME="$t"
+  [[ -n "$t" ]] && { GTK_THEME_NAME="$t"; gtk_theme_known=true; }
 fi
+is_update || gtk_theme_known=true
 sudo install -d /root/.config/gtk-3.0
 printf '[Settings]\ngtk-theme-name=%s\ngtk-application-prefer-dark-theme=%s\ngtk-icon-theme-name=Papirus-Dark\ngtk-font-name=Noto Sans 11\n' \
   "$GTK_THEME_NAME" "$([[ "$GTK_THEME_NAME" == *dark* ]] && echo 1 || echo 0)" \
   | sudo tee /root/.config/gtk-3.0/settings.ini >/dev/null
 sudo ln -sfn "$HOME/.config/gtk-3.0/gtk.css" /root/.config/gtk-3.0/gtk.css
+
+# Apps under XWayland (SourceGit's folder picker...) can't read gsettings: GTK
+# reads ~/.config/gtk-3.0/settings.ini there, else it's light. Same theme as
+# above (Settings > Dark style keeps it in step); your nwg-look settings stay.
+# An update run outside the desktop can't read your choice: an existing file is kept.
+if $gtk_theme_known || [[ ! -f "${XDG_CONFIG_HOME:-$HOME/.config}/gtk-3.0/settings.ini" ]]; then
+  python3 "$ROOT/settings/gtk_settings.py" "$GTK_THEME_NAME" || warn "Could not write ~/.config/gtk-3.0/settings.ini"
+fi
 
 # Qt apps (OBS...) get their icon theme from qt6ct: use Papirus-Dark
 # there too, so they find the same icons (OBS's tray icon is then one that

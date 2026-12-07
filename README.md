@@ -445,6 +445,7 @@ hypridle and hyprlock still use their own `.conf` files.
 - **Login screen shows a plain background:** pick a wallpaper in Settings, or run `ember-login-wallpaper`.
 - **Run one part again:** `./install.sh <step>`, e.g. `./install.sh theme`.
 - **Display layout logic:** `python3 settings/test_display_layout.py` runs its tests on any machine.
+- **A dialog of an X11 app is light, or has a pale halo** (folder pickers in SourceGit and other XWayland apps): GTK there reads `~/.config/gtk-3.0/settings.ini`, not your Dark style setting. `./install.sh theme` (or Settings > Dark style) writes it; `python3 settings/test_gtk_settings.py` tests it.
 
 ## License
 

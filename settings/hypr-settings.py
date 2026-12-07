@@ -22,8 +22,9 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
-# display_layout.py sits next to this file (sys.path[0] follows the symlink).
+# display_layout.py and gtk_settings.py sit next to this file (sys.path[0] follows the symlink).
 import display_layout as dl  # noqa: E402
+import gtk_settings  # noqa: E402
 
 APP_ID = "dev.archsnrs.Settings"
 HYPR = os.path.expanduser("~/.config/hypr")
@@ -540,6 +541,10 @@ class SettingsWindow(Adw.ApplicationWindow):
                "prefer-dark" if on else "default"])
         spawn(["gsettings", "set", "org.gnome.desktop.interface", "gtk-theme",
                "adw-gtk3-dark" if on else "adw-gtk3"])
+        try:  # the same for XWayland apps' GTK dialogs
+            gtk_settings.update("adw-gtk3-dark" if on else "adw-gtk3")
+        except OSError:
+            pass
 
     def set_night(self, on):
         if on:
