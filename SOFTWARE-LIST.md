@@ -330,6 +330,7 @@ Set as the default for their file types by `scripts/default-apps.sh`.
 | `docker` | Containers; the engine starts on first use (`docker.socket`), and you're in the `docker` group (no sudo needed); published ports listen on this PC only (`"ip": "127.0.0.1"` in `/etc/docker/daemon.json`) | `packages/pacman.txt` |
 | `docker-compose` | `docker compose`: multi-container apps from a compose file | `packages/pacman.txt` |
 | `docker-buildx` | `docker buildx`: the build backend `docker build` uses | `packages/pacman.txt` |
+| `lazydocker` | Docker in the terminal (`lazydocker`): containers, images, volumes, logs and stats; start, stop, restart and remove by keyboard | `packages/pacman.txt` |
 
 ## AI
 

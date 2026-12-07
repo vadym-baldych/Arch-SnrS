@@ -111,6 +111,7 @@ lazygit             # Git in the terminal (also inside LazyVim: <space>gg)
 docker              # containers (starts on first use: docker.socket)
 docker-compose      # `docker compose`
 docker-buildx       # `docker buildx`, the build backend docker build uses
+lazydocker          # Docker in the terminal: containers, logs, stats
 bubblewrap          # sandbox for AI agents' commands (Claude Code's /sandbox, VS Code agents)
 socat               # carries a sandboxed command's allowed network traffic (with bubblewrap)
 opencode            # OpenCode: AI coding agent in the terminal, works with local models (your own server)
