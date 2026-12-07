@@ -60,6 +60,7 @@ stretch 4:3 %command%
 - The game then runs in Gamescope at that ratio and the monitor's height (4:3 on a 2560×1440 screen: 1920×1440), and the picture is stretched to the whole monitor, at its refresh rate.
 - An exact resolution instead of a ratio, e.g. a lower one for more FPS: `stretch 1280x960 %command%` or `stretch 1440x1080 %command%`.
 - In the game, pick **Fullscreen** at that resolution; it's usually the only one offered.
+- Example, Deadlock at 16:10: launch options `stretch 16:10 %command%`; in its Video settings Window mode **Full Screen**, aspect ratio **16x10**, and the largest 16:10 resolution offered (2304×1440 on a 2560×1440 monitor), then Apply Settings and restart the game.
 - It opens on the monitor that has focus when the game starts, and uses that monitor's resolution.
 - With GameMode and MangoHud: `gamemoderun stretch 4:3 mangohud %command%` (MangoHud then runs as Gamescope's overlay).
 - More Gamescope options go before the ratio. If the mouse leaves the game or the camera spins in a shooter: `stretch --force-grab-cursor 4:3 %command%`.
@@ -67,6 +68,8 @@ stretch 4:3 %command%
 - **Still black bars?** If `stretch` can't stretch (no Hyprland monitor found, no Gamescope), the game starts normally and a "Game not stretched" notification says why. No notification and still bars: check the launch options are saved, and while the game runs, `pgrep -a gamescope` should list it.
 
 Hyprland itself can't stretch a game: a game at a lower Fullscreen resolution is scaled up keeping its shape, with black bars. `stretch` is in `gaming/stretch` (installed to `/usr/local/bin`).
+
+**Why a launch option for each game, not automatic:** to stretch, Gamescope has to give the game a screen in that game's ratio, so it must know the ratio before the game starts. Without it, Proton fits the game's resolution into the monitor keeping its shape: the black bars come from Proton, and Hyprland can't stretch a window. Steam has no launch options for all games, so the only other place to step in is a custom compatibility tool set as the default for every game, which would also run all the other games through one fixed Proton version. The launch option is set once per game: Steam keeps it, and updates don't touch it.
 
 ### Screen flickers in games
 
