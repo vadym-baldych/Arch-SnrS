@@ -17,3 +17,5 @@ qt5-wayland # same: Wayland support for Qt 5 apps, which nothing installed uses
 otf-font-awesome # the bar's JetBrainsMono Nerd Font already has these icons
 lutris      # dropped: game launcher for other stores, not used
 heroic-games-launcher-bin # dropped: Epic / GOG / Amazon launcher, not used
+wine-staging # dropped: only Lutris used it; Steam's Proton has its own Wine
+winetricks  # dropped with wine-staging

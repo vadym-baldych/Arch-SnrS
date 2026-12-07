@@ -362,8 +362,6 @@ AI coding agents, and what they need.
 |---|---|---|
 | `steam` | Steam (with Proton for Windows games) | `packages/gaming.txt` |
 | `protonup-qt` | Installs GE-Proton and other Proton builds (**AUR**) | `packages/gaming-aur.txt` |
-| `wine-staging` | Runs Windows programs | `packages/gaming.txt` |
-| `winetricks` | Wine helper for extra Windows libraries | `packages/gaming.txt` |
 | `gamemode` | CPU/GPU performance mode while gaming | `packages/gaming.txt` |
 | `lib32-gamemode` | 32-bit GameMode | `packages/gaming.txt` |
 | `mangohud` | FPS and hardware overlay | `packages/gaming.txt` |
@@ -410,5 +408,7 @@ Packages archinstall can install that this setup replaces, and ones this repo dr
 | `otf-font-awesome` | Dropped: nothing used it; the bar's JetBrainsMono Nerd Font already has the Font Awesome icons | `packages/removed.txt` |
 | `lutris` | Dropped: launcher for games from other stores, not used | `packages/removed.txt` |
 | `heroic-games-launcher-bin` | Dropped: Epic, GOG and Amazon launcher, not used | `packages/removed.txt` |
+| `wine-staging` | Dropped: only Lutris used it; Steam's Proton brings its own Wine | `packages/removed.txt` |
+| `winetricks` | Dropped with `wine-staging` (Wine helper) | `packages/removed.txt` |
 | `pulseaudio` | archinstall's PulseAudio audio choice. Replaced by PipeWire | `scripts/audio-bluetooth.sh` |
 | `pulseaudio-bluetooth` | archinstall's PulseAudio audio choice. Replaced by PipeWire | `scripts/audio-bluetooth.sh` |

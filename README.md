@@ -364,7 +364,7 @@ The package lists are plain text, one package per line:
 | `packages/pacman.txt` | CLI tools, system services, file manager, apps, dev tools |
 | `packages/hyprland.txt` | Hyprland ecosystem, bar, launcher, screenshots, clipboard, theme, Settings app libraries |
 | `packages/fonts.txt` | JetBrainsMono Nerd Font, Noto (incl. CJK and emoji), Liberation |
-| `packages/gaming.txt` | Steam, Wine, GameMode, MangoHud, Gamescope, 32-bit libraries |
+| `packages/gaming.txt` | Steam, GameMode, MangoHud, Gamescope, 32-bit libraries |
 | `packages/aur.txt`, `gaming-aur.txt` | VS Code, Google Chrome, SourceGit, Claude Code, waypaper, fuzzel-git (until the official fuzzel is fixed), Ukrainian dictionary, papirus-folders, ProtonUp-Qt |
 | `packages/removed.txt` | Packages to uninstall (dropped from the lists) |
 

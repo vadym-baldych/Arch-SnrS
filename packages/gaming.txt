@@ -5,8 +5,6 @@ lib32-gamemode
 mangohud
 lib32-mangohud
 gamescope
-wine-staging
-winetricks
 lib32-pipewire
 lib32-libpulse
 vulkan-icd-loader
