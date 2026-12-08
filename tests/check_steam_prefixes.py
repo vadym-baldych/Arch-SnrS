@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Check gaming/arch-snrs-steam-prefixes, which keeps Proton prefixes
-(steamapps/compatdata) of Steam libraries on NTFS/exFAT drives on the Linux
-drive, and that scripts/gaming.sh installs and enables it.
+(steamapps/compatdata) of Steam libraries on NTFS drives on the Linux drive, and that scripts/gaming.sh installs and enables it.
 
 Runs the script on fake libraries in a temp folder, with `findmnt` and
 `pgrep` replaced by stubs (so no real drives or Steam are needed):
@@ -11,6 +10,8 @@ Runs the script on fake libraries in a temp folder, with `findmnt` and
 - the same with Steam open: nothing moves;
 - a prefix already at the destination: neither copy is touched, exit 1;
 - a library on a Linux file system: left alone;
+- a broken link (drive from another PC, or a reinstall): deleted and made again;
+- a library where no link can be made (exFAT/FAT): a warning, nothing moved;
 - run twice: the second run changes nothing.
 Run: python3 tests/check_steam_prefixes.py   (exit code 1 on a problem)
 """
@@ -70,6 +71,7 @@ def setup(tmp):
     with open(mounts, "w") as fh:
         fh.write(f"{os.path.join(tmp, 'mnt/ntfs')} ntfs3 ABCD1234\n")
         fh.write(f"{os.path.join(tmp, 'mnt/ext4')} ext4 EEEE\n")
+        fh.write(f"{os.path.join(tmp, 'mnt/exfat')} exfat 1A2B-3C4D\n")
     return home, steam, ntfs, ext4, bin_dir, mounts
 
 
@@ -157,7 +159,49 @@ def clash(home, steam, ntfs, ext4, bin_dir, mounts):
     check(not os.path.islink(compat), "clash: compatdata replaced by a link despite the clash")
 
 
+def broken_link(home, steam, ntfs, ext4, bin_dir, mounts):
+    compat = os.path.join(ntfs, "steamapps/compatdata")
+    target = os.path.join(steam, "compatdata-ABCD1234")
+    os.symlink("/home/someone-else/.local/share/Steam/compatdata-ABCD1234", compat)
+    r = run(home, steam, bin_dir, mounts, steam_running=True)
+    check(r.returncode == 0, f"broken link: exit {r.returncode}: {r.stderr}")
+    check(os.path.islink(compat) and os.readlink(compat) == target,
+          "broken link: not replaced by a link to this PC's compatdata-<UUID>")
+    check(os.path.isdir(target), "broken link: link target folder not created")
+    check("Removing broken link" in r.stdout, "broken link: removal not reported")
+    r2 = run(home, steam, bin_dir, mounts)
+    check(r2.returncode == 0 and r2.stdout == "", f"broken link: second run did something: {r2.stdout}{r2.stderr}")
+
+
+def no_links(home, steam, ntfs, ext4, bin_dir, mounts):
+    # A folder no link can be made in stands in for exFAT/FAT.
+    lib = os.path.join(os.path.dirname(os.path.dirname(ntfs)), "exfat/SteamLibrary")
+    steamapps = os.path.join(lib, "steamapps")
+    compat = os.path.join(steamapps, "compatdata")
+    make_prefix(compat, "1422450")
+    vdf = os.path.join(steam, "steamapps/libraryfolders.vdf")
+    with open(vdf) as fh:
+        text = fh.read()
+    with open(vdf, "w") as fh:
+        fh.write(text.replace(f'"{ext4}"', f'"{lib}"'))
+    os.chmod(steamapps, 0o555)
+    try:
+        r = run(home, steam, bin_dir, mounts)
+    finally:
+        os.chmod(steamapps, 0o755)
+    check(r.returncode == 0, f"exFAT: exit {r.returncode}: {r.stderr}")
+    check("can't hold a link" in r.stderr, f"exFAT: no warning: {r.stdout}{r.stderr}")
+    check(os.path.isdir(compat) and not os.path.islink(compat)
+          and os.path.isfile(os.path.join(compat, "1422450/version")),
+          "exFAT: prefixes were moved although no link can be made")
+    check(not os.path.exists(os.path.join(steam, "compatdata-1A2B-3C4D")),
+          "exFAT: a target folder was created")
+
+
 scenario("no compatdata", no_compatdata)
+scenario("broken link", broken_link)
+if os.geteuid() != 0:  # root can write into a read-only folder
+    scenario("exFAT", no_links)
 scenario("move", move_closed)
 scenario("steam open", move_open)
 scenario("clash", clash)
@@ -172,4 +216,4 @@ for needle in ("gaming/arch-snrs-steam-prefixes\"", "arch-snrs-steam-prefixes.{s
 if problems:
     print("\n".join(f"FAIL: {p}" for p in problems))
     sys.exit(1)
-print("OK: Proton prefixes on NTFS/exFAT libraries are kept on the Linux drive")
+print("OK: Proton prefixes on NTFS libraries are kept on the Linux drive")

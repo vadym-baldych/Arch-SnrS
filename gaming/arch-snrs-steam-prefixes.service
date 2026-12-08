@@ -1,5 +1,5 @@
 [Unit]
-Description=Keep Proton prefixes of Steam libraries on NTFS/exFAT drives on the Linux drive
+Description=Keep Proton prefixes of Steam libraries on NTFS drives on the Linux drive
 
 [Service]
 Type=oneshot

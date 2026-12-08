@@ -1,5 +1,5 @@
 [Unit]
-Description=Check new Steam libraries for Proton prefixes on NTFS/exFAT drives
+Description=Check new Steam libraries for Proton prefixes on NTFS drives
 
 [Path]
 # Steam rewrites this when a library is added in Settings -> Storage.

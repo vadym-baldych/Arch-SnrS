@@ -388,7 +388,7 @@ Not packages: tools from this repo that the installer puts on the PC.
 | GRUB menu order | This system, other Linux systems, Windows, then UEFI Firmware Settings; no USB sticks and no second entry for this system's GRUB. `arch-snrs-grub-update` rebuilds the menu on updates and from a pacman hook | `boot/` |
 | `arch-snrs-thunderbird-sync` | Points Thunderbird's root-owned policy file at the theme `arch-theme` renders (run by a root path unit) | `themes/thunderbird/` |
 | Gaming mode | `SUPER + G`: effects and notifications off, no screen lock, performance power profile | `dotfiles/config/hypr/scripts/gaming-mode`, `conf/gamemode.lua` |
-| `arch-snrs-steam-prefixes` | Keeps Proton prefixes of Steam libraries on NTFS/exFAT drives on the Linux drive | `gaming/` |
+| `arch-snrs-steam-prefixes` | Keeps Proton prefixes of Steam libraries on NTFS drives on the Linux drive | `gaming/` |
 | `stretch` | Launch option (`stretch 4:3 %command%`): a game at another aspect ratio, stretched by Gamescope to fill the screen | `gaming/` |
 | `xwayland-primary` | Makes the Primary display (or the biggest monitor) XWayland's main monitor, so games don't render at a smaller screen's resolution | `dotfiles/config/hypr/scripts/xwayland-primary` |
 | `install.sh`, `update.sh` | Installer and updater | repo root |

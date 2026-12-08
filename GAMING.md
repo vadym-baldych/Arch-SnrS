@@ -90,10 +90,12 @@ UUID=<uuid>  /mnt/games  ntfs3  uid=1000,gid=1000,iocharset=utf8,prealloc,nofail
 
 (`uid`/`gid`: your `id -u` and `id -g`), then `sudo mkdir -p /mnt/games && sudo systemctl daemon-reload && sudo mount /mnt/games` and add `/mnt/games/SteamLibrary` in Steam → Settings → Storage.
 
-**Proton's Windows folders stay on your Linux drive by themselves.** Proton keeps a Windows folder ("prefix") per game in the library's `steamapps/compatdata`. Prefixes need symlinks, case-sensitive file names and Linux permissions, which NTFS, exFAT and FAT don't handle well (Valve doesn't support them there), so games can fail to start or break after an update. `arch-snrs-steam-prefixes` makes `steamapps/compatdata` of each library on such a drive a link to `~/.local/share/Steam/compatdata-<drive UUID>`; the game files themselves stay on the drive.
+**Proton's Windows folders stay on your Linux drive by themselves.** Proton keeps a Windows folder ("prefix") per game in the library's `steamapps/compatdata`. Prefixes need symlinks, case-sensitive file names and Linux permissions, which NTFS doesn't handle well (Valve doesn't support it), so games can fail to start or break after an update. `arch-snrs-steam-prefixes` makes `steamapps/compatdata` of each library on an NTFS drive a link to `~/.local/share/Steam/compatdata-<drive UUID>`; the game files themselves stay on the drive.
 - It runs at login and whenever Steam's library list changes (`~/.config/systemd/user/arch-snrs-steam-prefixes.{service,path}`), so a library you add later is covered too.
 - A library with no prefixes yet is linked right away. Prefixes already on the drive are moved only while Steam is closed (with Steam open they're moved at the next login). To move them now, quit Steam and run `arch-snrs-steam-prefixes`.
 - It never overwrites a prefix: if a game has one in both places, it says so and leaves both; delete the one you don't need and run it again.
+- If the link is broken (the drive comes from another PC or user, or this PC was reinstalled and its prefixes are gone), it is deleted and made again, with new empty prefixes: games set themselves up again at the next launch, and Steam Cloud saves come back.
+- **exFAT and FAT drives can't hold the link**, so it only warns and moves nothing. Proton prefixes there often break: move the library to an NTFS or Linux drive (Steam → Settings → Storage → the drive → Move).
 - To see what it did: `journalctl --user -u arch-snrs-steam-prefixes`.
 
 ## Dual-booting with Windows

@@ -11,10 +11,10 @@ aur_install_each "${aur[@]}"
 # GameMode needs the user in the gamemode group to change CPU governor / priority.
 sudo usermod -aG gamemode "$USER" || true
 
-# Proton prefixes of Steam libraries on NTFS/exFAT drives live on the Linux
+# Proton prefixes of Steam libraries on NTFS drives live on the Linux
 # drive instead (see GAMING.md): checked at login and whenever a library is
 # added. A user tool on user files, so it stays in ~/.local/bin.
-log "Keeping Proton prefixes off NTFS/exFAT drives"
+log "Keeping Proton prefixes off NTFS drives"
 install -Dm755 "$ROOT/gaming/arch-snrs-steam-prefixes" "$HOME/.local/bin/arch-snrs-steam-prefixes"
 USER_UNITS="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
 mkdir -p "$USER_UNITS/default.target.wants"
@@ -22,7 +22,7 @@ install -m644 "$ROOT"/gaming/arch-snrs-steam-prefixes.{service,path} "$USER_UNIT
 ln -sfn ../arch-snrs-steam-prefixes.service "$USER_UNITS/default.target.wants/arch-snrs-steam-prefixes.service"
 ln -sfn ../arch-snrs-steam-prefixes.path "$USER_UNITS/default.target.wants/arch-snrs-steam-prefixes.path"
 systemctl --user daemon-reload 2>/dev/null && systemctl --user restart arch-snrs-steam-prefixes.path 2>/dev/null || true
-"$HOME/.local/bin/arch-snrs-steam-prefixes" || warn "Some Proton prefixes on NTFS/exFAT drives were not moved (see above)"
+"$HOME/.local/bin/arch-snrs-steam-prefixes" || warn "Some Proton prefixes on NTFS drives were not moved (see above)"
 
 # `stretch 4:3 %command%` in launch options: another aspect ratio, stretched
 # to fill the screen (Gamescope). In /usr/local/bin because Steam's PATH has

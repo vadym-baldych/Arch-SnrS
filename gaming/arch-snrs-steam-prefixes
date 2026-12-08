@@ -1,16 +1,20 @@
 #!/usr/bin/env bash
 # Keep Proton's per-game Windows folders (steamapps/compatdata) of Steam
-# libraries on NTFS, exFAT or FAT drives on your Linux drive instead.
+# libraries on NTFS drives on your Linux drive instead.
 # Proton prefixes rely on symlinks, case-sensitive names and Unix permissions,
-# which those file systems don't handle well (Valve doesn't support them), so
-# games there can fail to start or break after an update.
+# which NTFS doesn't handle well (Valve doesn't support it), so games there
+# can fail to start or break after an update.
 #
 # For each such library, steamapps/compatdata becomes a link to
 # ~/.local/share/Steam/compatdata-<drive UUID>:
 #   - no compatdata yet: the link is made right away (even with Steam open);
+#   - a broken link (its folder is gone: the drive came from another PC or
+#     user, or this PC was reinstalled): it is deleted and made again;
 #   - a real compatdata folder: its prefixes are moved over and the link put
 #     in its place, only while Steam is closed (Steam may be writing to them);
 #     with Steam open it is left for the next login.
+# exFAT and FAT can't hold a link at all, so libraries there (or on a drive
+# mounted read-only) only get a warning: nothing is moved.
 # Libraries on Linux file systems are left alone.
 #
 # Run at login and whenever Steam's library list changes, by
@@ -38,7 +42,22 @@ for lib in "${libraries[@]}"; do
   esac
 
   compat="$lib/steamapps/compatdata"
-  [[ -L "$compat" ]] && continue                 # already a link
+  if [[ -L "$compat" ]]; then
+    [[ -e "$compat" ]] && continue               # already a working link
+    # Broken: it points to a folder that's gone. Delete it, then link anew.
+    say "Removing broken link $compat -> $(readlink -- "$compat")"
+    rm -f -- "$compat" || { say "Could not remove the broken link $compat" >&2; status=1; continue; }
+  fi
+
+  # exFAT/FAT (and read-only mounts) can't hold a link: warn, move nothing.
+  probe="$lib/steamapps/.arch-snrs-link-test"
+  rm -f -- "$probe" 2>/dev/null
+  if ! ln -s . "$probe" 2>/dev/null; then
+    say "$lib ($fstype) can't hold a link, so its Proton prefixes stay there and games may not start." \
+        "Move the library to an NTFS or Linux drive (Steam -> Settings -> Storage)." >&2
+    continue
+  fi
+  rm -f -- "$probe"
 
   id="$(findmnt -no UUID -T "$lib" 2>/dev/null)"
   [[ -n "$id" ]] || id="$(printf '%s' "$lib" | tr -c 'A-Za-z0-9._-' '_')"
