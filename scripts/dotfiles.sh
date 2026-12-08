@@ -92,6 +92,14 @@ else
   rm -f "$ROOT/dotfiles/config/hypr/conf/nvidia.lua"
 fi
 
+# Git: remember HTTPS credentials after the first login, with no time limit
+# (saved in plain text in ~/.git-credentials, readable only by you). Set only
+# when no credential helper is configured, so your own choice is kept.
+if command -v git >/dev/null && ! git config --global --get credential.helper >/dev/null; then
+  log "Git: saving credentials (credential.helper store)"
+  git config --global credential.helper store
+fi
+
 # Default shell
 zsh_path="$(grep -m1 '/zsh$' /etc/shells 2>/dev/null || true)"  # a path chsh accepts
 if [[ -n "$zsh_path" && "$(getent passwd "$USER" | cut -d: -f7)" != */zsh ]]; then
