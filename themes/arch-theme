@@ -109,6 +109,7 @@ PLACEHOLDER = re.compile(r"\{\{\s*([a-z0-9_]+)(?:\.(hex|rgb))?\s*\}\}")
 TARGETS = [
     ("hypr-colors.lua",     "~/.config/hypr/colors.lua"),
     ("hyprlock-colors.conf", "~/.config/hypr/colors.conf"),
+    ("hyprtoolkit.conf",    "~/.config/hypr/hyprtoolkit.conf"),
     ("waybar-colors.css",   "~/.config/waybar/colors.css"),
     ("waybar-theme.jsonc",  "~/.config/waybar/theme.jsonc"),
     ("fuzzel.ini",          "~/.config/fuzzel/fuzzel.ini"),
@@ -650,6 +651,8 @@ def reload_apps(p):
         run(["hyprctl", "reload"])
     run(["pkill", "-SIGUSR2", "-x", "waybar"])
     run(["makoctl", "reload"])
+    # The admin password prompt reads hyprtoolkit.conf only when it starts.
+    run(["systemctl", "--user", "try-restart", "hyprpolkitagent.service"])
     run(["pkill", "-SIGUSR1", "-x", "kitty"])
     if os.environ.get("DBUS_SESSION_BUS_ADDRESS"):
         run(["gsettings", "set", "org.gnome.desktop.interface", "accent-color", p["gtk_accent"]])

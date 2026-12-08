@@ -159,6 +159,8 @@ fi
 
 log "Applying color theme"
 "$ROOT/themes/arch-theme" apply --no-reload || warn "arch-theme apply failed"
+# The admin password prompt (hyprpolkitagent) reads hyprtoolkit.conf only when it starts.
+systemctl --user try-restart hyprpolkitagent.service 2>/dev/null || true
 # Thunderbird: set the policy now too (later theme changes are picked up automatically).
 if systemctl is-enabled arch-snrs-thunderbird-theme.path &>/dev/null; then
   sudo systemctl start arch-snrs-thunderbird-theme.service || warn "Could not point Thunderbird at its theme"

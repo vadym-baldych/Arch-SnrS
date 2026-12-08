@@ -217,6 +217,7 @@ The top bar (Waybar) is a row of "islands". From left to right:
 - **Clipboard:** everything you copy, text and images, is remembered; `SUPER + SHIFT + V` brings it back. Images show a thumbnail; search until only a few entries are left to see one large.
 - **Notifications** appear top-right and disappear after 5 seconds; critical ones stay until clicked.
 - **Night light / dark style / Wi-Fi / Bluetooth** are switches in Settings.
+- **SSH into this PC:** turn on **Settings → SSH** (it runs `systemctl enable --now sshd` and asks for your password); the switch shows the `ssh user@host` to use. The firewall lets it in over Tailscale only; to allow it from your local network too, run `sudo ufw allow ssh`.
 - **Wallpaper:** put images in `~/Pictures/Wallpapers`, then pick one in Settings → Wallpaper. The login screen follows automatically.
 - **Languages:** the system is in English, and you can type in English or Ukrainian: `SUPER + Space` or a click on EN/UA in the bar switches the layout. Both locales are installed, with spellchecking in LibreOffice and the browsers, and LibreOffice's Ukrainian language pack.
 - **Default browser:** Chrome (LibreWolf is installed too). Pick another in Settings → Default browser; updates keep your choice.
@@ -253,7 +254,7 @@ Open with `SUPER + ,`, the ⚙ in the bar, or "Settings" in the launcher. It's a
 | Section | What's inside |
 |---|---|
 | Personalization | Wallpaper picker, **Theme & accent color**, **Default browser**, GTK theme/icons/cursor/fonts, Qt theme, **Dark style** switch, **Night light** switch |
-| Connectivity | **Wi-Fi** and **Bluetooth** switches, network connections (Wi-Fi, Ethernet, VPN), Bluetooth pairing |
+| Connectivity | **Wi-Fi**, **Bluetooth** and **SSH** switches, network connections (Wi-Fi, Ethernet, VPN), Bluetooth pairing |
 | Devices | **Displays**, volume slider, sound devices, **Mouse & touchpad**, keyboard config, **Keyboard shortcuts** |
 | System | **Users**, power mode (performance / balanced / power saver), package updates, **Update desktop config**, About this PC |
 
@@ -274,7 +275,7 @@ Open with `SUPER + ,`, the ⚙ in the bar, or "Settings" in the launcher. It's a
 
 ## Themes and accent color
 
-One floating top bar of rounded islands, no bottom bar, **JetBrainsMono Nerd Font** everywhere. The colors come from a theme, and every part of the desktop switches together: window borders, bar, launcher, terminal, notifications, lock screen, power menu, login screen, GTK apps, Papirus folder color, tray icons, prompt, btop, cava, Neovim, Thunderbird, SourceGit and the Godot editor.
+One floating top bar of rounded islands, no bottom bar, **JetBrainsMono Nerd Font** everywhere. The colors come from a theme, and every part of the desktop switches together: window borders, bar, launcher, terminal, notifications, lock screen, password prompts, power menu, login screen, GTK apps, Papirus folder color, tray icons, prompt, btop, cava, Neovim, Thunderbird, SourceGit and the Godot editor.
 
 | Theme | Slug | Accent |
 |---|---|---|
@@ -314,6 +315,7 @@ Running apps reload right away. GTK apps that are already open pick up new color
 |---|---|
 | Window borders | `hypr-colors.lua` → `~/.config/hypr/colors.lua` (used by `hypr/conf/theme.lua`) |
 | Lock screen | `hyprlock-colors.conf` → `~/.config/hypr/colors.conf` |
+| Password prompts (hyprpolkitagent) | `hyprtoolkit.conf` → `~/.config/hypr/hyprtoolkit.conf` |
 | Top bar | `waybar-colors.css`, `waybar-theme.jsonc` (clock calendar) → `~/.config/waybar/` |
 | Launcher | `fuzzel.ini` → `~/.config/fuzzel/fuzzel.ini` |
 | Power menu | `fuzzel-power.ini` → `~/.config/fuzzel/power.ini` (the launcher's look; the highlighted row is a muted tile with accent text), icons `power/*.svg` → `~/.local/state/arch-snrs/power-icons/` in the accent color |

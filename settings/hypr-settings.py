@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Settings: a System Preferences-style control panel for this Hyprland setup.
 
-Quick toggles (dark style, night light, Wi-Fi, Bluetooth, volume, power mode)
+Quick toggles (dark style, night light, Wi-Fi, Bluetooth, SSH, volume, power mode)
 are handled here directly; everything else opens a dedicated tool.
 Edit the build_main() rows to add or change entries.
 """
@@ -324,6 +324,7 @@ class SettingsWindow(Adw.ApplicationWindow):
                          default_width=720, default_height=780)
         self._loading = True
         self.profiles = []
+        self._ssh_busy = False  # a pkexec systemctl for the SSH switch is running
         self.palette = load_palette()
         self.css = Gtk.CssProvider()
         Gtk.StyleContext.add_provider_for_display(
@@ -363,13 +364,15 @@ class SettingsWindow(Adw.ApplicationWindow):
             english_layout()
         spawn(cmd)
 
-    def privileged(self, argv, on_ok):
+    def privileged(self, argv, on_ok, on_fail=None):
         """Run argv (starting with pkexec) without blocking the UI."""
         english_layout()
         try:
             proc = Gio.Subprocess.new(argv, Gio.SubprocessFlags.NONE)
         except GLib.Error as e:
             self.toast(e.message)
+            if on_fail:
+                on_fail()
             return
 
         def done(p, res):
@@ -378,6 +381,8 @@ class SettingsWindow(Adw.ApplicationWindow):
                 on_ok()
             except GLib.Error:
                 self.toast("Cancelled or failed")
+                if on_fail:
+                    on_fail()
 
         proc.wait_check_async(None, done)
 
@@ -434,6 +439,9 @@ class SettingsWindow(Adw.ApplicationWindow):
         self.bt = self.switch_row(g, "bluetooth-active-symbolic", "Bluetooth", None, self.set_bt)
         self.launch_row(g, "bluetooth-active-symbolic", "Bluetooth devices",
                         "Pair headphones, controllers, mice", ["blueman-manager"])
+        self.ssh = self.switch_row(g, "network-server-symbolic", "SSH",
+                                   "Remote login to this PC", self.set_ssh)
+        self.ssh.set_visible(os.path.exists("/usr/lib/systemd/system/sshd.service"))
 
         g = Adw.PreferencesGroup(title="Devices")
         page.add(g)
@@ -525,6 +533,7 @@ class SettingsWindow(Adw.ApplicationWindow):
             self.night.set_active(bool(out(["pgrep", "-x", "hyprsunset"])))
             self.wifi.set_active(out(["nmcli", "radio", "wifi"]) == "enabled")
             self.bt.set_active("Powered: yes" in out(["bluetoothctl", "show"]))
+            self.refresh_ssh()
             m = re.search(r"[\d.]+", out(["wpctl", "get-volume", "@DEFAULT_AUDIO_SINK@"]))
             if m:
                 self.vol.set_value(float(m.group()) * 100)
@@ -557,6 +566,32 @@ class SettingsWindow(Adw.ApplicationWindow):
 
     def set_bt(self, on):
         spawn(["bluetoothctl", "power", "on" if on else "off"])
+
+    def refresh_ssh(self):
+        """Switch on only when sshd is both enabled at boot and running."""
+        if self._ssh_busy:  # focus comes back when the password prompt closes, before systemctl ends
+            return
+        on = (out(["systemctl", "is-enabled", "sshd"]) == "enabled"
+              and out(["systemctl", "is-active", "sshd"]) == "active")
+        loading, self._loading = self._loading, True
+        try:
+            self.ssh.set_active(on)
+        finally:
+            self._loading = loading
+        self.ssh.set_subtitle(f"On: ssh {pwd.getpwuid(os.getuid()).pw_name}@{socket.gethostname()}"
+                              if on else "Remote login to this PC")
+
+    def set_ssh(self, on):
+        # Same as `sudo systemctl enable --now sshd` (disable --now to turn off).
+        def finish(ok):
+            self._ssh_busy = False
+            self.refresh_ssh()
+            if ok:
+                self.toast("SSH server on" if on else "SSH server off")
+
+        self._ssh_busy = True
+        self.privileged(["pkexec", "systemctl", "enable" if on else "disable", "--now", "sshd"],
+                        lambda: finish(True), lambda: finish(False))
 
     def set_volume(self, scale):
         if not self._loading:
