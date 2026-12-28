@@ -3,7 +3,7 @@
 Turns a fresh Arch Linux install into a complete, themed **Hyprland** desktop with one command, and keeps it in sync with this repo afterwards.
 
 - **Desktop:** Hyprland (Lua config), one floating top bar, launcher, notifications, lock screen, power menu, login screen
-- **Look:** 10 color themes (Ember by default, Catppuccin, Gruvbox, Tokyo Night, Nord, Rosé Pine, Dracula, Everforest, Kanagawa, and the light Vellum) plus a custom accent color; one palette and font across every app
+- **Look:** 11 color themes (Ember by default, Catppuccin, Gruvbox, Tokyo Night, Nord, Rosé Pine, Dracula, Everforest, Kanagawa, Vellum Night, and the light Vellum) plus a custom accent color; one palette and font across every app
 - **Hardware:** NVIDIA / AMD / Intel GPU drivers auto-detected, PipeWire audio, Bluetooth
 - **Apps:** file manager, image/video/music/PDF/office apps that open on click, browsers, Discord, Telegram, dev tools
 - **Gaming:** Steam, Proton, GameMode, MangoHud, Gamescope
@@ -289,6 +289,7 @@ One floating top bar of rounded islands, no bottom bar, **JetBrainsMono Nerd Fon
 | Everforest | `everforest` | green |
 | Kanagawa | `kanagawa` | wave blue |
 | Vellum (light): iron-gall ink on parchment | `vellum` | dark sepia |
+| Vellum Night: parchment on iron-gall ink | `vellum-night` | parchment |
 
 **Switching:** Settings → Theme & accent color, `SUPER + SHIFT + T`, or the terminal:
 
@@ -300,7 +301,7 @@ arch-theme list
 arch-theme set nord
 ```
 
-**Vellum** is the one light theme, based on OldJobobo's [Vellum for Omarchy](https://github.com/OldJobobo/omarchy-vellum-theme) (MIT). The terminal colors are its sepia inks; the red and green used for errors and diffs are tinted a little so they can be told apart. Its wallpapers aren't included: they're in that repo's `backgrounds/` folder. Switching to a light theme turns **Dark style** off, and switching back to a dark one turns it on; between two dark themes your choice stays. Apps run as root (GParted) follow at the next `./update.sh`.
+**Vellum Night** is this repo's own dark counterpart of Vellum, in the same sepia tones. **Vellum** is the one light theme, based on OldJobobo's [Vellum for Omarchy](https://github.com/OldJobobo/omarchy-vellum-theme) (MIT). The terminal colors are its sepia inks; the red and green used for errors and diffs are tinted a little so they can be told apart. Its wallpapers aren't included: they're in that repo's `backgrounds/` folder. Switching to a light theme turns **Dark style** off, and switching back to a dark one turns it on; between two dark themes your choice stays. Apps run as root (GParted) follow at the next `./update.sh`.
 
 **Custom accent color:** choose it in Settings (color buttons or **Pick from screen**), or:
 
