@@ -1,0 +1,294 @@
+#!/usr/bin/env python3
+"""The ALT + Tab overlay: a grid of open windows with a picture of each.
+
+Only a picture of the switcher: conf/switcher.lua decides everything inside
+Hyprland, writes what to show to $XDG_RUNTIME_DIR/arch-snrs-switcher (an empty
+file = closed) and switches windows even if this isn't running. A card
+the mouse points at or clicks is reported back to it.
+
+Stays in the background so the overlay opens at once. Hyprland starts it at
+login, and again whenever the overlay opens; a second copy exits right away.
+After an update it restarts itself (the config reload writes the file too).
+
+The pictures are taken by grim when the overlay opens (it can capture windows
+on hidden workspaces too) and only kept in memory. Until a new one is ready,
+the window's last picture is shown.
+"""
+import fcntl
+import math
+import os
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+
+RUN = os.environ.get("XDG_RUNTIME_DIR", "/tmp")
+STATE = os.path.join(RUN, "arch-snrs-switcher")
+SCRIPT = os.path.abspath(__file__)
+VERSION = os.stat(SCRIPT).st_mtime_ns
+
+# Before GTK is loaded, so a copy that isn't needed costs almost nothing.
+lock = open(STATE + ".lock", "w")
+try:
+    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+except OSError:
+    sys.exit(0)
+
+os.environ["GDK_BACKEND"] = "wayland"
+os.environ["NO_AT_BRIDGE"] = "1"
+
+import gi  # noqa: E402
+
+gi.require_version("Gdk", "3.0")
+gi.require_version("Gtk", "3.0")
+gi.require_version("GtkLayerShell", "0.1")
+gi.require_version("PangoCairo", "1.0")
+from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk, GtkLayerShell, Pango, PangoCairo  # noqa: E402
+
+PIC_W, PIC_H = 272, 170        # largest picture
+PAD, GAP, EDGE = 10, 8, 16     # inside a card, between cards, around the grid
+TEXT = 46                      # the two lines under the picture
+CARD_W, CARD_H = PIC_W + 2 * PAD, PIC_H + TEXT + 2 * PAD
+MAX_COLUMNS = 5
+FONT = "JetBrainsMono Nerd Font"
+
+
+def read_state():
+    """(settings, windows), or None when the switcher is closed."""
+    try:
+        with open(STATE, encoding="utf-8", errors="replace") as f:
+            lines = f.read().split("\n")
+    except OSError:
+        return None
+    if not lines[0]:
+        return None
+    settings = dict(part.split("=", 1) for part in lines[0].split("\t"))
+    keys = ("address", "id", "width", "height", "workspace", "name", "title")
+    return settings, [dict(zip(keys, line.split("\t"))) for line in lines[1:] if line]
+
+
+def take_picture(window, scale):
+    """The window as a pixbuf at most PIC_W x PIC_H (times scale), or None."""
+    w, h = float(window["width"]), float(window["height"])
+    if w < 1 or h < 1:
+        return None
+    factor = min(PIC_W * scale / w, PIC_H * scale / h, 1)
+    try:
+        ppm = subprocess.run(["grim", "-T", window["id"], "-s", f"{factor:.4f}", "-t", "ppm", "-"],
+                             capture_output=True, timeout=2, check=True).stdout
+        kind, size, _depth, pixels = ppm.split(b"\n", 3)
+        width, height = map(int, size.split())
+        if kind != b"P6" or len(pixels) != width * height * 3:
+            return None
+        return GdkPixbuf.Pixbuf.new_from_bytes(GLib.Bytes.new(pixels), GdkPixbuf.Colorspace.RGB,
+                                               False, 8, width, height, width * 3)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return None
+
+
+class Switcher:
+    def __init__(self):
+        self.settings, self.windows = {}, []
+        self.pictures = {}    # window address -> its last picture
+        self.opened = 0       # counts openings, so late pictures of an old one are dropped
+        self.open = False
+        self.columns = self.rows = 1
+        self.first = 0        # first row on screen
+        self.pointer = None   # where the mouse was when the overlay opened; None = not seen yet
+        self.pointed = None   # the card the mouse is on
+        self.pool = ThreadPoolExecutor(4)
+
+        self.area = Gtk.DrawingArea()
+        self.area.add_events(Gdk.EventMask.BUTTON_PRESS_MASK | Gdk.EventMask.POINTER_MOTION_MASK
+                             | Gdk.EventMask.ENTER_NOTIFY_MASK)
+        self.area.connect("draw", self.draw)
+        self.area.connect("button-press-event", self.click)
+        self.area.connect("enter-notify-event", self.move)
+        self.area.connect("motion-notify-event", self.move)
+        self.area.show()
+        self.win = Gtk.Window()
+        self.win.set_app_paintable(True)
+        self.win.set_visual(self.win.get_screen().get_rgba_visual())
+        GtkLayerShell.init_for_window(self.win)
+        GtkLayerShell.set_namespace(self.win, "arch-snrs-switcher")
+        GtkLayerShell.set_layer(self.win, GtkLayerShell.Layer.OVERLAY)
+        GtkLayerShell.set_exclusive_zone(self.win, -1)
+        self.win.add(self.area)
+
+        # The file is replaced as a whole each time, which arrives as one event.
+        self.monitor = Gio.File.new_for_path(RUN).monitor_directory(Gio.FileMonitorFlags.WATCH_MOVES, None)
+        self.monitor.connect("changed", self.file_changed)
+        self.update()
+
+    def file_changed(self, _monitor, file, other, _event):
+        if STATE in (file.get_path(), other and other.get_path()):
+            self.update()
+
+    def update(self):
+        state = read_state()
+        if state is None:
+            if self.open:
+                self.open = False
+                self.win.hide()
+            self.restart_if_updated()
+            return
+        self.settings, self.windows = state
+        if not self.open:
+            self.start()
+        # Slide only when the chosen row is out of sight, so the grid stays still
+        # under the mouse.
+        row = int(self.settings["index"]) // self.columns
+        self.first = max(row - self.rows + 1, min(self.first, row))
+        self.area.queue_draw()
+
+    @staticmethod
+    def restart_if_updated():
+        try:
+            if os.stat(SCRIPT).st_mtime_ns != VERSION:
+                os.execv(SCRIPT, [SCRIPT])    # also lets go of the lock
+        except OSError:
+            pass    # being replaced right now
+
+    def start(self):
+        self.open = True
+        self.opened += 1
+        self.first, self.pointer, self.pointed = 0, None, None
+        n = max(1, len(self.windows))
+        width, height = float(self.settings["width"]), float(self.settings["height"])
+        fit = max(1, min(MAX_COLUMNS, int((width * 0.94 - 2 * EDGE + GAP) // (CARD_W + GAP))))
+        self.columns = math.ceil(n / math.ceil(n / fit))    # even rows: 6 windows are 3 + 3
+        self.rows = min(math.ceil(n / self.columns),
+                        max(1, int((height * 0.9 - 2 * EDGE + GAP) // (CARD_H + GAP))))
+        self.area.set_size_request(2 * EDGE + self.columns * (CARD_W + GAP) - GAP,
+                                   2 * EDGE + self.rows * (CARD_H + GAP) - GAP)
+        self.win.resize(1, 1)    # shrink to the grid
+        self.win.show()
+
+        here = {w["address"] for w in self.windows}
+        self.pictures = {a: p for a, p in self.pictures.items() if a in here}
+        scale = math.ceil(float(self.settings["scale"]))
+        for w in self.windows:
+            self.pool.submit(self.picture, w, scale, self.opened)
+
+    def picture(self, window, scale, opened):    # in a worker thread
+        if opened == self.opened and self.open:
+            picture = take_picture(window, scale)
+            if picture:
+                GLib.idle_add(self.picture_ready, window["address"], picture)
+
+    def picture_ready(self, address, picture):
+        self.pictures[address] = picture
+        self.area.queue_draw()
+
+    def cards(self):
+        """(position in the list, x, y) of the cards on screen; the grid slides by rows."""
+        first = self.first
+        for i in range(first * self.columns, min(len(self.windows), (first + self.rows) * self.columns)):
+            yield (i, EDGE + (i % self.columns) * (CARD_W + GAP),
+                   EDGE + (i // self.columns - first) * (CARD_H + GAP))
+
+    def card_at(self, event):
+        for i, x, y in self.cards():
+            if x <= event.x < x + CARD_W and y <= event.y < y + CARD_H:
+                return self.windows[i]["address"]
+        return None
+
+    @staticmethod
+    def tell(action, address):
+        try:
+            subprocess.run(["hyprctl", "eval", f'require("conf.switcher").{action}("{address}")'],
+                           stdout=subprocess.DEVNULL, timeout=2)
+        except (OSError, subprocess.SubprocessError):
+            pass
+
+    def click(self, _area, event):
+        address = self.card_at(event)
+        if self.open and address and event.button == 1:
+            self.tell("pick", address)
+        return True
+
+    def move(self, _area, event):
+        # The overlay opens under a resting mouse: only a real move chooses.
+        if self.pointer is None:
+            self.pointer = (event.x, event.y)
+        if self.pointer and math.dist(self.pointer, (event.x, event.y)) < 6:
+            return True
+        self.pointer = ()    # moved: from now on every card it reaches counts
+        address = self.card_at(event)
+        if self.open and address and address != self.pointed:
+            self.tell("point", address)
+        self.pointed = address
+        return True
+
+    def color(self, cr, name, alpha=1.0):
+        c = self.settings[name]
+        cr.set_source_rgba(*(int(c[i:i + 2], 16) / 255 for i in (0, 2, 4)), alpha)
+
+    def text(self, cr, text, x, y, width, size, bold=False, right=False):
+        layout = PangoCairo.create_layout(cr)
+        layout.set_font_description(Pango.FontDescription(f"{FONT} {'Bold ' if bold else ''}{size}"))
+        layout.set_text(text, -1)
+        layout.set_single_paragraph_mode(True)
+        layout.set_ellipsize(Pango.EllipsizeMode.END)
+        layout.set_width(int(width * Pango.SCALE))
+        if right:
+            layout.set_alignment(Pango.Alignment.RIGHT)
+        layout.set_auto_dir(False)
+        cr.move_to(x, y)
+        PangoCairo.show_layout(cr, layout)
+
+    @staticmethod
+    def rounded(cr, x, y, w, h, r):
+        cr.new_sub_path()
+        cr.arc(x + w - r, y + r, r, -math.pi / 2, 0)
+        cr.arc(x + w - r, y + h - r, r, 0, math.pi / 2)
+        cr.arc(x + r, y + h - r, r, math.pi / 2, math.pi)
+        cr.arc(x + r, y + r, r, math.pi, 3 * math.pi / 2)
+        cr.close_path()
+
+    def draw(self, area, cr):
+        if not self.windows:
+            return
+        w, h = area.get_allocated_width(), area.get_allocated_height()
+        self.rounded(cr, 1, 1, w - 2, h - 2, 14)
+        self.color(cr, "bg", 0.92)
+        cr.fill_preserve()
+        self.color(cr, "muted")
+        cr.set_line_width(2)
+        cr.stroke()
+        for i, x, y in self.cards():
+            self.card(cr, self.windows[i], x, y, i == int(self.settings["index"]))
+
+    def card(self, cr, window, x, y, selected):
+        if selected:
+            self.rounded(cr, x, y, CARD_W, CARD_H, 10)
+            self.color(cr, "accent")
+            cr.fill()
+        # The picture, centered in its box; a plain box until there is one.
+        picture = self.pictures.get(window["address"])
+        w, h = PIC_W, PIC_H
+        if picture:
+            fit = min(PIC_W / picture.get_width(), PIC_H / picture.get_height())
+            w, h = picture.get_width() * fit, picture.get_height() * fit
+        px, py = x + PAD + (PIC_W - w) / 2, y + PAD + (PIC_H - h) / 2
+        cr.save()
+        self.rounded(cr, px, py, w, h, min(6, w / 2, h / 2))
+        self.color(cr, "surface")
+        cr.fill_preserve()
+        if picture:
+            cr.clip()
+            cr.translate(px, py)
+            cr.scale(fit, fit)
+            Gdk.cairo_set_source_pixbuf(cr, picture, 0, 0)
+            cr.paint()
+        cr.restore()
+
+        ty = y + PAD + PIC_H + 7
+        self.color(cr, "bg" if selected else "fg")
+        self.text(cr, window["name"], x + PAD, ty, PIC_W - 50, 10.5, bold=True)
+        self.text(cr, window["workspace"], x + PAD + PIC_W - 45, ty, 45, 10.5, bold=True, right=True)
+        self.color(cr, "bg" if selected else "fg", 0.85 if selected else 0.7)
+        self.text(cr, window["title"], x + PAD, ty + 20, PIC_W, 9.5)
+
+
+switcher = Switcher()
+Gtk.main()

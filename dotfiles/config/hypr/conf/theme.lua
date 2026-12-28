@@ -82,11 +82,12 @@ hl.animation({ leaf = "layersOut",     enabled = true, speed = 1.5, bezier = "ea
 hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 1.5, bezier = "easeInQuad" })
 hl.animation({ leaf = "workspaces",    enabled = true, speed = 2,   bezier = "almostLinear", style = "fade" })
 
--- Frosted glass behind the bar, launcher (fuzzel's layer is "launcher"), notifications and logout menu.
+-- Frosted glass behind the bar, launcher (fuzzel's layer is "launcher"), notifications, logout menu
+-- and window switcher.
 -- (Lua key names follow the hyprlang ones; verify with `hyprctl configerrors`.)
 hl.layer_rule({
     name  = "blur-shell-surfaces",
-    match = { namespace = "^(waybar|launcher|notifications|logout_dialog)$" },
+    match = { namespace = "^(waybar|launcher|notifications|logout_dialog|arch-snrs-switcher)$" },
     blur         = true,
     ignore_alpha = 0.3,
 })

@@ -30,6 +30,7 @@ nwg-look
 # Wayland toolkit support
 qt6-wayland
 gtk3
+gtk-layer-shell     # ALT + Tab overlay (hypr/scripts/window-switcher)
 gtk4
 qt6ct
 adwaita-icon-theme

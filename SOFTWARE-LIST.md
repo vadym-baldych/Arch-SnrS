@@ -205,6 +205,7 @@ English (system language) and Ukrainian. Keyboard: `SUPER + Space` or the EN/UA 
 | Package | What it is | Source |
 |---|---|---|
 | `gtk3` | GTK 3 toolkit | `packages/hyprland.txt` |
+| `gtk-layer-shell` | Lets a GTK 3 program draw over the desktop (the `ALT + Tab` overlay) | `packages/hyprland.txt` |
 | `gtk4` | GTK 4 toolkit | `packages/hyprland.txt` |
 | `libadwaita` | GNOME-style widgets (Settings app) | `packages/hyprland.txt` |
 | `qt6-wayland` | Wayland support for Qt 6 apps | `packages/hyprland.txt` |

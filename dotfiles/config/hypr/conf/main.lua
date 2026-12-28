@@ -33,6 +33,8 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("uwsm app -- ~/.config/hypr/scripts/xwayland-primary")
     -- Warns if adaptive sync gets stuck on outside games (see the script).
     hl.exec_cmd("uwsm app -- ~/.config/hypr/scripts/vrr-watch")
+    -- The ALT + Tab overlay, kept ready so it opens at once (conf/switcher.lua).
+    hl.exec_cmd("uwsm app -- ~/.config/hypr/scripts/window-switcher")
     -- Wallpaper: awww daemon, then the last wallpaper picked in Settings > Wallpaper
     -- (waits up to 10 s for the daemon so the restore isn't lost).
     hl.exec_cmd("uwsm app -- awww-daemon")

@@ -78,6 +78,15 @@ bind("float",       "Windows", "Float / tile",      mainMod .. " + V", hl.dsp.wi
 bind("pseudo",      "Windows", "Pseudo-tile",       mainMod .. " + P", hl.dsp.window.pseudo())
 bind("split",       "Windows", "Swap split direction", mainMod .. " + J", hl.dsp.layout("togglesplit"))
 
+-- The window switcher works while its modifier is held (conf/switcher.lua).
+local switcher = require("conf.switcher")
+local switchKeys = "ALT + Tab"
+bind("switcher",     "Windows", "Switch windows on all workspaces (hold, let go to pick)", switchKeys,
+     switcher.next, { repeating = true })
+bind("switcherback", "Windows", "Switch windows, backwards", "ALT + SHIFT + Tab",
+     switcher.previous, { repeating = true })
+switcher.setup((type(user.switcher) == "string" and user.switcher ~= "") and user.switcher or switchKeys)
+
 local focusKeys, moveKeys = {}, {}
 for _, dir in ipairs({ "left", "right", "up", "down" }) do
     focusKeys[#focusKeys + 1] = { dir, hl.dsp.focus({ direction = dir }) }

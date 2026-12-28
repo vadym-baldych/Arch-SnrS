@@ -113,6 +113,7 @@ An update:
 | `SUPER + V` | Floating on/off |
 | `SUPER + P` | Pseudo-tile: keep the window's own size inside its tile |
 | `SUPER + J` | Switch the split direction (side by side ↔ stacked) |
+| `ALT + Tab` | Switch between open windows on every workspace, most recently used first: hold `ALT`, press `Tab` to move through the previews, let go to switch. The mouse works too: point at one and let go, or click it. `SHIFT` goes back, `Esc` cancels. A quick press goes to the previous window |
 | `SUPER + ← → ↑ ↓` | Focus the window in that direction |
 | `SUPER + SHIFT + ← → ↑ ↓` | Move the window in that direction |
 | `SUPER + left-drag` | Move a window with the mouse |
@@ -435,6 +436,7 @@ gaming/                    arch-snrs-steam-prefixes and its user units (Proton p
 - `conf/main.lua`: monitors fallback, autostart, environment, layout, input, window rules
 - `conf/theme.lua`: the look
 - `conf/binds.lua`: shortcuts
+- `conf/switcher.lua`: the `ALT + Tab` window switcher (`scripts/window-switcher` draws its previews)
 - `conf/nvidia.lua`: NVIDIA machines only
 - `monitors.lua`: written by Settings → Displays
 - `input.lua`: written by Settings → Mouse & touchpad
