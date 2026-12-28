@@ -12,9 +12,12 @@
   "margin-right": 12,
   "spacing": 6,
 
-  "modules-left": ["custom/logo", "hyprland/workspaces", "group/audio", "idle_inhibitor", "custom/gaming"],
+  // The clock stays centered only while each side fits in its half of the bar.
+  // So the media title is on the left, where there's room for it: on a 1920 px
+  // screen the right side has little to spare.
+  "modules-left": ["custom/logo", "hyprland/workspaces", "group/audio", "idle_inhibitor", "custom/gaming", "mpris"],
   "modules-center": ["custom/clock"],
-  "modules-right": ["mpris", "custom/language", "battery", "group/hw", "tray", "custom/settings", "custom/power"],
+  "modules-right": ["custom/language", "battery", "group/hw", "tray", "custom/settings", "custom/power"],
 
   // ---------- left ----------
   "custom/logo": {
@@ -67,9 +70,13 @@
 
   // ---------- right ----------
   "mpris": {
-    "format": "{status_icon}  {title} - {artist}",
+    // Up to 32 characters: a long title is shortened and shown without the artist
+    "format": "{status_icon}  {dynamic}",
+    "dynamic-order": ["title", "artist"],
+    "dynamic-separator": " - ",
+    "dynamic-len": 32,
     "format-stopped": "",
-    "title-len": 22,
+    "title-len": 28,
     "artist-len": 14,
     "status-icons": { "playing": "\uf04b", "paused": "\uf04c" },
     "tooltip-format": "{player}: {title} - {artist}",

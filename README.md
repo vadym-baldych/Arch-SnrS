@@ -196,8 +196,8 @@ The top bar (Waybar) is a row of "islands". From left to right:
 | Microphone | Mute/unmute | |
 | ☕ Coffee | Stay awake: no auto-lock or screen-off | Click again to turn off |
 | 🎮 Gamepad | Turn gaming mode off | Shown only while gaming mode is on (`SUPER + G`) |
+| Now playing | Play/pause | Scroll: previous/next track. Long titles are shortened, so the clock stays centered. Hidden when nothing plays |
 | Clock (center) | Switch between time and date | Hover: calendar |
-| Now playing | Play/pause | Scroll: previous/next track. Hidden when nothing plays |
 | ⌨ EN / UA | Switch keyboard layout | Current keyboard layout; `SUPER + Space` switches too |
 | Battery (laptops only) | | Hover: time left. Accent below 30%, red below 15% |
 | CPU load + temp │ GPU load + temp, VRAM used/total │ RAM used/total | CPU, RAM: open btop. GPU: open nvtop | Hover: details (GPU model, VRAM, swap). Turns red at 85°C |

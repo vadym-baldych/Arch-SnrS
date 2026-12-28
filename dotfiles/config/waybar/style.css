@@ -92,6 +92,8 @@ tooltip label { color: @fg; }
 
 #mpris { color: @dim; }
 #mpris.playing { color: @fg; }
+/* Before anything has played, Waybar shows the empty label: no island for it */
+#mpris:not(.playing):not(.paused) { background: transparent; border-color: transparent; padding: 0; }
 
 #pulseaudio.muted,
 #pulseaudio.mic.source-muted { color: @dim; }
