@@ -1,0 +1,28 @@
+#! /bin/sh
+# Arch-SnrS: "Snapshots" in the GRUB menu, before "UEFI Firmware Settings".
+# Installed to /etc/grub.d by ./install.sh (boot-menu step); edit
+# boot/29_arch-snrs-snapshots in the repo.
+#
+# The snapshots themselves are listed in a file next to them, which
+# arch-snrs-snapshot rewrites whenever one is made or deleted, so this menu
+# doesn't have to be rebuilt then. Without snapshots the entry isn't shown.
+set -e
+
+[ "$(findmnt -no FSTYPE /)" = btrfs ] && [ -x /usr/local/bin/arch-snrs-snapshot ] || exit 0
+. /usr/share/grub/grub-mkconfig_lib
+device="$(findmnt -nvo SOURCE /)"
+access="$(prepare_grub_to_access_device "$device")"
+list='/@arch-snrs-snapshots/grub.cfg'
+
+echo "Adding boot menu entry for snapshots" >&2
+cat <<EOT
+set arch_snrs_root="\$root"
+$access
+if [ -s "$list" ]; then
+  submenu 'Snapshots' --id arch-snrs-snapshots {
+$(echo "$access" | sed 's/^/    /')
+    source "$list"
+  }
+fi
+set root="\$arch_snrs_root"
+EOT

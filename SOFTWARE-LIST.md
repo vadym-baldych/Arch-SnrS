@@ -381,13 +381,13 @@ Not packages: tools from this repo that the installer puts on the PC.
 | Tool | What it is | Where |
 |---|---|---|
 | `hypr-settings` | The Settings app | `settings/hypr-settings.py` |
-| `arch-snrs-snapshot` | Creates, deletes and rolls back system snapshots on Btrfs, for Settings → System snapshots or the terminal; never by itself | `snapshots/` |
+| `arch-snrs-snapshot` | Creates, deletes and rolls back system snapshots on Btrfs, for Settings → System snapshots, the terminal or the GRUB menu; never by itself | `snapshots/` |
 | `arch-theme` | Color theme and accent switcher: the desktop's config colors, plus Neovim, Thunderbird, Chrome, SourceGit, the Godot editor, the login screen, the GRUB menu, Papirus folder colors, the tray icons, the power menu icons and the fastfetch logo | `themes/arch-theme` |
 | LazyVim starter | Neovim config: LazyVim with lazy.nvim pinned to a release and checked by commit, plugins pinned in `lazy-lock.json`; copied once to `~/.config/nvim` | `dotfiles/starter/nvim/` |
 | Ember login screen | SDDM theme: wallpaper behind frosted glass | `sddm/ember/` |
 | `ember-login-wallpaper` | Copies your wallpaper to the login screen | `sddm/ember-login-wallpaper` |
 | GRUB theme | Boot menu in the desktop's theme colors (GRUB only); `arch-snrs-grub-sync` copies it to `/boot` | `themes/templates/grub-theme.txt`, `themes/grub/` |
-| GRUB menu order | This system, other Linux systems, Windows, then UEFI Firmware Settings; no USB sticks and no second entry for this system's GRUB. `arch-snrs-grub-update` rebuilds the menu on updates and from a pacman hook | `boot/` |
+| GRUB menu order | This system, other Linux systems, Windows, system snapshots, then UEFI Firmware Settings; no USB sticks and no second entry for this system's GRUB. `arch-snrs-grub-update` rebuilds the menu on updates and from a pacman hook | `boot/` |
 | `arch-snrs-thunderbird-sync` | Points Thunderbird's root-owned policy file at the theme `arch-theme` renders (run by a root path unit) | `themes/thunderbird/` |
 | `arch-snrs-chrome-sync` | Puts the theme's color into Chrome's root-owned policy file (run by a root path unit) | `themes/chrome/` |
 | Gaming mode | `SUPER + G`: effects and notifications off, no screen lock, performance power profile | `dotfiles/config/hypr/scripts/gaming-mode`, `conf/gamemode.lua` |

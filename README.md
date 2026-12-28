@@ -278,7 +278,8 @@ Open with `SUPER + ,`, the ⚙ in the bar, or "Settings" in the launcher. It's a
 - **Roll back** swaps the system and restarts the PC right away. The system you had stays in the list as "Before rollback to ...": roll back to it to undo, or delete it to free its space.
 - **Space:** a new snapshot takes little (mostly the kernel files), and grows as the system changes. Delete old ones.
 - **Not a backup:** snapshots are on the same drive, so they don't help if it fails.
-- **If the desktop doesn't start:** press `Ctrl + Alt + F3`, log in, run `sudo arch-snrs-snapshot list`, then `sudo arch-snrs-snapshot rollback ID`. If the PC doesn't get as far as a login, there's no boot menu entry for snapshots.
+- **If the desktop doesn't start:** press `Ctrl + Alt + F3`, log in, run `sudo arch-snrs-snapshot list`, then `sudo arch-snrs-snapshot rollback ID`. If the PC doesn't get that far, use the boot menu.
+- **From the boot menu (GRUB only):** choose **Snapshots**, pick one, then type `y` and press Enter. It rolls back and restarts, the same as in Settings, and works even if the installed system is broken: the snapshot starts with its own kernel. Any other answer, or none for 60 seconds, restarts and changes nothing. The entry is there only while you have snapshots.
 
 ## Themes and accent color
 
@@ -355,7 +356,7 @@ No wallpaper is included; warm pixel art fits the theme best.
 
 **Boot menu (GRUB):** if GRUB is your bootloader, its menu uses the current theme's colors and font (no wallpaper). Switching themes updates it too: `arch-theme` writes the theme to `~/.local/state/arch-snrs/grub/` and a system service copies it to `/boot/grub/themes/arch-snrs/`.
 
-The menu lists this system first, then other Linux systems, then Windows, with **UEFI Firmware Settings** last. Other systems come from the firmware's boot entries; USB sticks, network boot, old BIOS-mode entries and the firmware's own entry for this system's GRUB (often "UEFI OS", which would only open this menu again) are left out, so a stick you booted from once doesn't stay in the menu (boot from one with the firmware's boot menu key, usually `F8`, `F11` or `F12`). The menu is rebuilt on every `./update.sh` and after kernel, microcode and GRUB updates (`sudo arch-snrs-grub-update` does it by hand). After a GRUB package update it waits until GRUB is reinstalled to the boot partition, and prints the `grub-install` command for it (with `--removable` when GRUB is only the firmware's fallback loader, `\EFI\BOOT\BOOTX64.EFI`).
+The menu lists this system first, then other Linux systems, then Windows and your [system snapshots](#settings-app), with **UEFI Firmware Settings** last. Other systems come from the firmware's boot entries; USB sticks, network boot, old BIOS-mode entries and the firmware's own entry for this system's GRUB (often "UEFI OS", which would only open this menu again) are left out, so a stick you booted from once doesn't stay in the menu (boot from one with the firmware's boot menu key, usually `F8`, `F11` or `F12`). The menu is rebuilt on every `./update.sh` and after kernel, microcode and GRUB updates (`sudo arch-snrs-grub-update` does it by hand). After a GRUB package update it waits until GRUB is reinstalled to the boot partition, and prints the `grub-install` command for it (with `--removable` when GRUB is only the firmware's fallback loader, `\EFI\BOOT\BOOTX64.EFI`).
 
 **Login screen:** shows your desktop wallpaper with a single frosted-glass panel holding the clock, password, session and power buttons. When you change the wallpaper, `ember-login-wallpaper` (run by a systemd user path unit) copies it to the login screen, since SDDM can't read your home folder. Preview it without logging out:
 
@@ -401,7 +402,7 @@ Drivers and audio/Bluetooth packages are chosen in `scripts/drivers.sh` and `scr
 | `dotfiles` | Symlinks `dotfiles/config/*` into `~/.config`, `dotfiles/home/*` into `~` and the files in `dotfiles/local/share` into `~/.local/share`; copies LazyVim's starter config to `~/.config/nvim` if there's none; git's `credential.helper store` if none is set; zsh as login shell |
 | `settings-app` | Installs the Settings app, its system snapshot helper and the wallpaper picker config |
 | `theme` | Installs `arch-theme` and applies your color theme; GTK theme, icons, fonts, login screen + wallpaper sync |
-| `boot-menu` | GRUB only: menu order (this system, other Linux systems, Windows, UEFI Firmware Settings last; no USB sticks), theme, rebuilds the menu, and a pacman hook that rebuilds it after kernel, microcode and GRUB updates |
+| `boot-menu` | GRUB only: menu order (this system, other Linux systems, Windows, system snapshots, UEFI Firmware Settings last; no USB sticks), theme, rebuilds the menu, and a pacman hook that rebuilds it after kernel, microcode and GRUB updates |
 | `default-apps` | Sets which app opens each file type |
 | `services` | NetworkManager, SDDM, Tailscale, firewall (ufw: deny incoming except Tailscale), zram, SSD trim, package cache cleanup, power profiles, Docker (on first use) |
 | `removals` | Uninstalls packages listed in `packages/removed.txt` (ones archinstall can install that this setup replaces) |
