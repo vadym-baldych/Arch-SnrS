@@ -14,24 +14,62 @@ log "Installing official repo packages"
 mapfile -t pkgs < <(read_list "$ROOT/packages/pacman.txt")
 pacman_install "${pkgs[@]}"
 
-# The launcher: fuzzel 1.15.0's mouse wheel scrolling is broken, so the latest
-# code (fuzzel-git, AUR) is used until the official repos have a newer fuzzel;
-# then it switches back to that by itself. The two conflict, so swap them here.
-FUZZEL_BROKEN=1.15.0
-fuzzel_repo="$(LC_ALL=C pacman -Si fuzzel 2>/dev/null | sed -n 's/^Version *: *//p' | head -n1)"
-if [[ -n "$fuzzel_repo" ]] && (( $(vercmp "${fuzzel_repo%-*}" "$FUZZEL_BROKEN") > 0 )); then
-  use_fuzzel_git=false
-  if pacman -Qq fuzzel-git &>/dev/null; then
-    log "Replacing fuzzel-git with fuzzel $fuzzel_repo from the official repos"
-    sudo pacman -Rdd --noconfirm fuzzel-git
+# The launcher: fuzzel with our mouse patch (packages/fuzzel-arch-snrs; why and
+# how to update it: MAINTAINING.md). Built here when its version changes, or
+# when a library update broke the installed build. It conflicts with fuzzel and
+# fuzzel-git (installed by earlier versions), which are removed only once the
+# new package is built: without it the PC keeps the launcher it has.
+launcher_pkgs=(fuzzel-arch-snrs)
+# Codeberg (fuzzel's site) often drops downloads: retry, continuing where it
+# stopped, and keep the file for later builds. makepkg checks its SHA-256.
+fetch_launcher_source() {
+  local url="$1" file="$2" try
+  [[ -s "$file" ]] && return 0
+  mkdir -p "$(dirname "$file")"
+  for try in 1 2 3 4 5 6; do
+    if curl -fL --connect-timeout 20 --speed-limit 500 --speed-time 30 -C - -o "$file.part" "$url"; then
+      mv -- "$file.part" "$file"
+      return 0
+    else
+      # 33, 36: the server can't continue a download, so start over
+      case $? in 33|36) rm -f -- "$file.part" ;; esac
+    fi
+    warn "Download failed (try $try of 6)"
+    sleep 5
+  done
+  return 1
+}
+build_launcher() {
+  local src="$ROOT/packages/${launcher_pkgs[0]}" tmp want have old pkg url file
+  want="$(. "$src/PKGBUILD"; echo "$pkgver-$pkgrel")"
+  have="$(pacman -Q "${launcher_pkgs[0]}" 2>/dev/null | cut -d' ' -f2)"
+  [[ "$have" == "$want" ]] && fuzzel --version &>/dev/null && return 0
+  log "Building the launcher (${launcher_pkgs[0]} $want)"
+  url="$(. "$src/PKGBUILD"; echo "${source[0]}")"
+  file="${XDG_CACHE_HOME:-$HOME/.cache}/arch-snrs/${url##*/}"
+  fetch_launcher_source "$url" "$file" || return 1
+  tmp="$(mktemp -d)"
+  cp "$src"/* "$file" "$tmp/"
+  if (cd "$tmp" && env -u BUILDDIR -u SRCDEST PKGDEST="$tmp/out" makepkg -s --noconfirm --needed); then
+    pkg="$(find "$tmp/out" -name '*.pkg.tar*' ! -name '*.sig' | head -n1)"
+    mapfile -t old < <(installed_exact fuzzel fuzzel-git)
+    [[ ${#old[@]} -eq 0 ]] || sudo pacman -Rdd --noconfirm "${old[@]}"
+    [[ -n "$pkg" ]] && sudo pacman -U --noconfirm "$pkg"
+  else
+    rm -f -- "$file"  # in case it was the download that was bad
+    false
   fi
+  local status=$?
+  rm -rf -- "$tmp"
+  return $status
+}
+build_launcher || warn "The patched launcher didn't install (see above); retry with: ./install.sh packages"
+# Never leave the desktop without a launcher
+if ! fuzzel --version &>/dev/null; then
+  warn "Installing the official fuzzel instead"
+  mapfile -t broken < <(installed_exact fuzzel-arch-snrs fuzzel-git)
+  [[ ${#broken[@]} -eq 0 ]] || sudo pacman -Rdd --noconfirm "${broken[@]}"
   pacman_install fuzzel
-else
-  use_fuzzel_git=true
-  if pacman -Qq fuzzel &>/dev/null && ! pacman -Qq fuzzel-git &>/dev/null; then
-    log "Replacing fuzzel with fuzzel-git (fixes mouse wheel scrolling)"
-    sudo pacman -Rdd --noconfirm fuzzel
-  fi
 fi
 
 # rustup (Rust for development) supplies the `cargo` that AUR builds written
@@ -52,16 +90,5 @@ if pacman -Qq code &>/dev/null && ! pacman -Qq visual-studio-code-bin &>/dev/nul
 fi
 
 log "Installing AUR packages"
-aur=()
-while IFS= read -r p; do
-  [[ "$p" == fuzzel-git ]] && ! $use_fuzzel_git && continue
-  aur+=("$p")
-done < <(read_list "$ROOT/packages/aur.txt")
+mapfile -t aur < <(read_list "$ROOT/packages/aur.txt")
 aur_install_each "${aur[@]}"
-
-# Never leave the desktop without a launcher: if fuzzel-git didn't build,
-# install the official fuzzel (scrolling with the mouse wheel is then broken).
-if ! command -v fuzzel >/dev/null; then
-  warn "fuzzel-git failed to build; installing fuzzel from the official repos instead"
-  pacman_install fuzzel
-fi

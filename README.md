@@ -91,7 +91,7 @@ An update:
 | Shortcut | Action |
 |---|---|
 | `SUPER + Enter` | Terminal (kitty) |
-| `SUPER + D` | App launcher (fuzzel); press again to close |
+| `SUPER + D` | App launcher (fuzzel); press again to close. The mouse wheel scrolls the list |
 | `SUPER + E` | File manager (Thunar) |
 | `SUPER + I` | Shortcut cheat sheet; press again or Esc to close |
 | `SUPER + ,` | Settings |
@@ -370,7 +370,8 @@ The package lists are plain text, one package per line:
 | `packages/hyprland.txt` | Hyprland ecosystem, bar, launcher, screenshots, clipboard, theme, Settings app libraries |
 | `packages/fonts.txt` | JetBrainsMono Nerd Font, Noto (incl. CJK and emoji), Liberation |
 | `packages/gaming.txt` | Steam, GameMode, MangoHud, Gamescope, 32-bit libraries |
-| `packages/aur.txt`, `gaming-aur.txt` | VS Code, Google Chrome, SourceGit, Claude Code, waypaper, fuzzel-git (until the official fuzzel is fixed), Ukrainian dictionary, papirus-folders, ProtonUp-Qt |
+| `packages/aur.txt`, `gaming-aur.txt` | VS Code, Google Chrome, SourceGit, Claude Code, waypaper, Ukrainian dictionary, papirus-folders, ProtonUp-Qt |
+| `packages/fuzzel-arch-snrs/` | The launcher: fuzzel built with a small mouse patch ([MAINTAINING.md](MAINTAINING.md)) |
 | `packages/removed.txt` | Packages to uninstall (dropped from the lists) |
 
 Drivers and audio/Bluetooth packages are chosen in `scripts/drivers.sh` and `scripts/audio-bluetooth.sh`: microcode, NVIDIA/AMD/Intel GPU drivers, PipeWire, BlueZ.
@@ -385,7 +386,7 @@ Drivers and audio/Bluetooth packages are chosen in `scripts/drivers.sh` and `scr
 | `aur` | Installs `paru` (AUR helper) |
 | `drivers` | CPU microcode, GPU drivers by vendor; NVIDIA early KMS and GPU access in Docker containers |
 | `audio-bluetooth` | PipeWire + WirePlumber, BlueZ + Blueman (replaces jack2 and PulseAudio if present) |
-| `packages` | `packages/pacman.txt` + `packages/aur.txt`; picks fuzzel or fuzzel-git |
+| `packages` | `packages/pacman.txt` + `packages/aur.txt` + the patched launcher |
 | `hyprland` | Hyprland ecosystem + fonts |
 | `gaming` | Gaming packages, GameMode group, keeps Proton prefixes of Steam libraries on NTFS drives on the Linux drive (`arch-snrs-steam-prefixes`), `stretch` (games at another aspect ratio, stretched to the screen) |
 | `dotfiles` | Symlinks `dotfiles/config/*` into `~/.config`, `dotfiles/home/*` into `~` and the files in `dotfiles/local/share` into `~/.local/share`; copies LazyVim's starter config to `~/.config/nvim` if there's none; git's `credential.helper store` if none is set; zsh as login shell |
@@ -402,7 +403,8 @@ Drivers and audio/Bluetooth packages are chosen in `scripts/drivers.sh` and `scr
 ```text
 install.sh, update.sh      entry points
 scripts/                   one file per step + lib.sh helpers
-packages/                  package lists
+packages/                  package lists, and the patched launcher's PKGBUILD
+MAINTAINING.md             things to recheck over time: patches, pins, workarounds
 dotfiles/config/<app>/     linked to ~/.config/<app>
 dotfiles/home/             linked to ~ (.zshrc)
 dotfiles/local/share/      files linked one by one into ~/.local/share (tray icons)

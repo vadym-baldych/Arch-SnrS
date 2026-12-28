@@ -1,0 +1,262 @@
+Mouse behavior for a launcher used with a mouse (Arch-SnrS, see MAINTAINING.md):
+- the wheel slides the list row by row instead of moving the selection, and
+  the list slides with the arrow keys too, instead of being split in pages;
+- hovering selects only after the pointer moved 24 px without a 300 ms rest,
+  so a nudged mouse doesn't steal the selection.
+
+--- a/match.h
++++ b/match.h
+@@ -80,4 +80,5 @@
+ bool matches_selected_next(struct matches *matches, bool wrap);
+ 
+ bool matches_selected_prev_page(struct matches *matches, bool scrolling);
++bool matches_scroll(struct matches *matches, int rows);
+ bool matches_selected_next_page(struct matches *matches, bool scrolling);
+--- a/match.c
++++ b/match.c
+@@ -58,6 +58,7 @@
+ 
+     size_t page_count;
+     size_t selected;
++    size_t first_visible;        /* Top row of the list, see first_visible() */
+     size_t max_matches_per_page;
+     size_t fuzzy_min_length;
+     size_t fuzzy_max_length_discrepancy;
+@@ -622,20 +623,72 @@
+         : matches->selected;
+ }
+ 
++/*
++ * The list slides instead of being split in fixed pages: keep the top row
++ * where it is, except as needed to show the selection and to fill the list.
++ */
++static size_t
++first_visible(const struct matches *_matches)
++{
++    struct matches *matches = (struct matches *)_matches;
++    const size_t rows = matches->max_matches_per_page;
++    const size_t total = matches->match_count;
++    size_t first = matches->first_visible;
++
++    if (rows == 0 || total <= rows)
++        first = 0;
++    else {
++        if (matches->selected < first)
++            first = matches->selected;
++        else if (matches->selected >= first + rows)
++            first = matches->selected - rows + 1;
++        first = min(first, total - rows);
++    }
++
++    matches->first_visible = first;
++    return first;
++}
++
++/* Slide the list; the selection keeps its place on the screen */
++bool
++matches_scroll(struct matches *matches, int rows)
++{
++    const size_t visible = matches->max_matches_per_page;
++    const size_t total = matches->match_count;
++    const size_t first = first_visible(matches);
++
++    if (visible == 0 || total <= visible)
++        return false;
++
++    const size_t last_first = total - visible;
++    size_t new_first;
++    if (rows < 0)
++        new_first = first > (size_t)-rows ? first - (size_t)-rows : 0;
++    else
++        new_first = min(first + (size_t)rows, last_first);
++
++    if (new_first == first)
++        return false;
++
++    matches->selected = matches->selected - first + new_first;
++    matches->first_visible = new_first;
++    return true;
++}
++
+ size_t
+ match_get_idx(const struct matches *matches, size_t idx)
+ {
+-    const size_t page_no = matches_get_page(matches);
++    const size_t first = first_visible(matches);
+     const size_t items_on_page UNUSED = matches_get_count(matches);
+ 
+     LOG_DBG(
+-        "page-count: %zu, page-no: %zu, items-on-page: %zu, idx: %zu, max: %zu, "
++        "page-count: %zu, first: %zu, items-on-page: %zu, idx: %zu, max: %zu, "
+         "match-count: %zu",
+-        matches->page_count, page_no, items_on_page, idx,
++        matches->page_count, first, items_on_page, idx,
+         matches->max_matches_per_page, matches->match_count);
+ 
+     assert(idx < items_on_page);
+-    idx += page_no * matches->max_matches_per_page;
++    idx += first;
+ 
+     assert(idx < matches->match_count);
+     return idx;
+@@ -665,18 +718,7 @@
+ matches_get_count(const struct matches *matches)
+ {
+     const size_t total = matches->match_count;
+-    const size_t page_no = matches_get_page(matches);
+-
+-    if (matches->max_matches_per_page == 0)
+-        return 0;
+-
+-    if (total == 0)
+-        return 0;
+-    else if (page_no + 1 >= matches->page_count) {
+-        size_t remainder = total % matches->max_matches_per_page;
+-        return remainder == 0 ? matches->max_matches_per_page : remainder;
+-    } else
+-        return matches->max_matches_per_page;
++    return min(total, matches->max_matches_per_page);
+ }
+ 
+ size_t
+@@ -689,7 +731,7 @@
+ matches_get_match_index(const struct matches *matches)
+ {
+     return matches->max_matches_per_page != 0
+-        ? matches->selected % matches->max_matches_per_page
++        ? matches->selected - first_visible(matches)
+         : 0;
+ }
+ 
+--- a/wayland.h
++++ b/wayland.h
+@@ -58,6 +58,13 @@
+         struct wl_cursor *cursor;
+         float scale;
+ 
++        /* Hover selects only after a deliberate move (see hover_active()) */
++        bool hovering;
++        bool have_rest;
++        int rest_x;
++        int rest_y;
++        uint32_t last_motion;
++
+         bool discrete_used;
+         double accumulated_scroll;
+     } pointer;
+--- a/wayland.c
++++ b/wayland.c
+@@ -921,6 +921,54 @@
+     return false;
+ }
+ 
++/*
++ * Hovering selects the entry under the pointer only once the pointer has
++ * moved some distance from where it rested. From then on it follows the
++ * pointer exactly, until the pointer rests again, or the wheel or a key
++ * is used. This way, a nudged mouse doesn't steal the selection.
++ */
++static bool
++hover_active(struct seat *seat, uint32_t time)
++{
++    const double distance = 24. * seat->wayl->scale;
++    const uint32_t rest_ms = 300;
++
++    const int x = seat->pointer.x;
++    const int y = seat->pointer.y;
++
++    if (seat->pointer.have_rest &&
++        time - seat->pointer.last_motion > rest_ms)
++    {
++        /* Rested since the last motion event: start over from here */
++        seat->pointer.have_rest = false;
++    }
++
++    seat->pointer.last_motion = time;
++
++    if (!seat->pointer.have_rest) {
++        seat->pointer.have_rest = true;
++        seat->pointer.hovering = false;
++        seat->pointer.rest_x = x;
++        seat->pointer.rest_y = y;
++        return false;
++    }
++
++    if (!seat->pointer.hovering) {
++        const double dx = x - seat->pointer.rest_x;
++        const double dy = y - seat->pointer.rest_y;
++        seat->pointer.hovering = dx * dx + dy * dy >= distance * distance;
++    }
++
++    return seat->pointer.hovering;
++}
++
++static void
++hover_reset(struct seat *seat)
++{
++    seat->pointer.have_rest = false;
++    seat->pointer.hovering = false;
++}
++
+ static void
+ keyboard_key(void *data, struct wl_keyboard *wl_keyboard, uint32_t serial,
+              uint32_t time, uint32_t key, uint32_t state)
+@@ -940,6 +988,8 @@
+         return;
+     }
+ 
++    hover_reset(seat);
++
+     key += 8;
+     bool should_repeat = xkb_keymap_key_repeats(seat->kbd.xkb_keymap, key);
+     xkb_keysym_t sym = xkb_state_key_get_one_sym(seat->kbd.xkb_state, key);
+@@ -1245,7 +1295,7 @@
+     seat->pointer.x = round(seat->wayl->scale * x);
+     seat->pointer.y = round(seat->wayl->scale * y);
+ 
+-    if (old_x != 0 && old_y != 0)
++    if (old_x != 0 && old_y != 0 && hover_active(seat, time))
+         select_hovered_match(seat, false);
+ }
+ 
+@@ -1330,15 +1380,17 @@
+     while (fabs(seat->pointer.accumulated_scroll) > threshold) {
+         if (seat->pointer.accumulated_scroll > 0.) {
+             seat->pointer.accumulated_scroll -= threshold;
+-            refresh = matches_selected_next(wayl->matches, true);
++            refresh |= matches_scroll(wayl->matches, 1);
+         } else {
+             seat->pointer.accumulated_scroll += threshold;
+-            refresh = matches_selected_prev(wayl->matches, true);
++            refresh |= matches_scroll(wayl->matches, -1);
+         }
+     }
+ 
+-    if (refresh)
++    if (refresh) {
++        hover_reset(seat);
+         wayl_refresh(wayl);
++    }
+ }
+ 
+ static void
+@@ -1371,14 +1423,16 @@
+     bool refresh = false;
+     if (discrete > 0) {
+         for (int i = 0; i < discrete; i++)
+-            refresh = matches_selected_next(wayl->matches, true);
++            refresh |= matches_scroll(wayl->matches, 1);
+     } else {
+         for (int i = 0; i < -discrete; i++)
+-            refresh = matches_selected_prev(wayl->matches, true);
++            refresh |= matches_scroll(wayl->matches, -1);
+     }
+ 
+-    if (refresh)
++    if (refresh) {
++        hover_reset(seat);
+         wayl_refresh(wayl);
++    }
+ }
+ 
+ static const struct wl_pointer_listener pointer_listener = {

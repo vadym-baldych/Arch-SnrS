@@ -141,8 +141,8 @@ Sources: official repos (pacman) unless marked **AUR**. Drivers marked *Intel*, 
 | Package | What it is | Source |
 |---|---|---|
 | `waybar` | Top bar | `packages/hyprland.txt` |
-| `fuzzel-git` | App launcher and pick lists (clipboard, themes, power menu) (**AUR**; latest code, because fuzzel 1.15.0's mouse wheel scrolling is broken; used only while the official repos have 1.15.0) | `packages/aur.txt` |
-| `fuzzel` | The same launcher from the official repos: used instead of `fuzzel-git` once they have a release newer than 1.15.0 (switched automatically), or if `fuzzel-git` fails to build | `scripts/packages.sh` |
+| `fuzzel-arch-snrs` | fuzzel, the app launcher and pick lists (clipboard, themes, power menu), with our mouse patch: the wheel scrolls the list, small mouse movements don't move the selection ([MAINTAINING.md](MAINTAINING.md)) | `packages/fuzzel-arch-snrs/`, `scripts/packages.sh` |
+| `fuzzel` | The unpatched launcher from the official repos: only if `fuzzel-arch-snrs` fails to build and there's no other launcher | `scripts/packages.sh` |
 | `mako` | Notifications | `packages/hyprland.txt` |
 
 ## Wallpaper

@@ -1,0 +1,37 @@
+# fuzzel with mouse.patch. Based on Arch's PKGBUILD for fuzzel; built and
+# installed by scripts/packages.sh. How to update it: MAINTAINING.md.
+pkgname=fuzzel-arch-snrs
+pkgver=1.15.1
+pkgrel=2  # raise it when mouse.patch changes, or installed PCs keep the old build
+pkgdesc='Application launcher for Wayland (fuzzel): wheel scrolls the list, small mouse moves ignored'
+url='https://codeberg.org/dnkl/fuzzel'
+arch=(x86_64)
+license=(MIT)
+depends=(cairo fcft fontconfig libfcft.so libpng libxkbcommon pixman wayland resvg)
+makedepends=(meson scdoc tllist wayland-protocols)
+provides=("fuzzel=$pkgver")
+conflicts=(fuzzel)
+backup=('etc/xdg/fuzzel/fuzzel.ini')
+options=(!debug)
+source=("$url/releases/download/$pkgver/fuzzel-$pkgver.tar.gz"
+        mouse.patch)
+sha256sums=('4e2099d53c9944f0eb2565d61caee028fac4e2e79c049a822d4e2cd67998e912'
+            'c242ee8edb5d7b29f30fb95a565e85670aff6d03598ead192de847459b6176c6')
+
+prepare() {
+  cd "fuzzel-$pkgver"
+  patch -Np1 -i ../mouse.patch
+}
+
+build() {
+  cd "fuzzel-$pkgver"
+  CFLAGS+=' -I/usr/include/resvg'  # meson doesn't find resvg.h there by itself
+  arch-meson -Denable-cairo=enabled -Dpng-backend=libpng -Dsvg-backend=resvg . build
+  meson compile -C build
+}
+
+package() {
+  cd "fuzzel-$pkgver"
+  meson install -C build --destdir "$pkgdir"
+  install -Dm0644 -t "$pkgdir/usr/share/licenses/$pkgname/" LICENSE
+}
