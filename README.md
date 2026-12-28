@@ -256,7 +256,7 @@ Open with `SUPER + ,`, the ⚙ in the bar, or "Settings" in the launcher. It's a
 | Personalization | Wallpaper picker, **Theme & accent color**, **Default browser**, GTK theme/icons/cursor/fonts, Qt theme, **Dark style** switch, **Night light** switch |
 | Connectivity | **Wi-Fi**, **Bluetooth** and **SSH** switches, network connections (Wi-Fi, Ethernet, VPN), Bluetooth pairing |
 | Devices | **Displays**, volume slider, sound devices, **Mouse & touchpad**, keyboard config, **Keyboard shortcuts** |
-| System | **Users**, power mode (performance / balanced / power saver), package updates, **Update desktop config**, About this PC |
+| System | **Users**, power mode (performance / balanced / power saver), package updates, **Update desktop config**, **System snapshots**, About this PC |
 
 **Displays:**
 - **Default:** every monitor starts at its highest resolution and, at that resolution, its highest refresh rate. Anything you set here overrides that for that monitor.
@@ -272,6 +272,13 @@ Open with `SUPER + ,`, the ⚙ in the bar, or "Settings" in the launcher. It's a
 **Keyboard shortcuts:** every shortcut, grouped like the cheat sheet. Click one and press the new key combination (while you do, your other shortcuts pause so the keys reach Settings; Esc cancels). Arrow, number and mouse shortcuts change as a group: you pick the modifier keys. If a combination is already taken, Settings offers to move it. Each changed shortcut has an undo button; **Reset all** goes back to the defaults. Changes apply immediately and are kept across updates in `~/.config/hypr/keybinds.lua`.
 
 **Users:** add a user (standard or administrator), delete a user (removes their home folder), change passwords. Actions that need admin rights ask for your password.
+
+**System snapshots:** save the system as it is now, and go back to it if an update or a change breaks something. Snapshots are only made when you press **Create snapshot**, never automatically. They need the system on Btrfs with its own subvolume, as archinstall sets it up.
+- **What's in one:** programs, drivers, system settings, users, saved Wi-Fi networks, Docker images and volumes, and the kernel files from `/boot`. Your home folder, logs and other drives are never part of it.
+- **Roll back** swaps the system and restarts the PC right away. The system you had stays in the list as "Before rollback to ...": roll back to it to undo, or delete it to free its space.
+- **Space:** a new snapshot takes little (mostly the kernel files), and grows as the system changes. Delete old ones.
+- **Not a backup:** snapshots are on the same drive, so they don't help if it fails.
+- **If the desktop doesn't start:** press `Ctrl + Alt + F3`, log in, run `sudo arch-snrs-snapshot list`, then `sudo arch-snrs-snapshot rollback ID`. If the PC doesn't get as far as a login, there's no boot menu entry for snapshots.
 
 ## Themes and accent color
 
@@ -392,7 +399,7 @@ Drivers and audio/Bluetooth packages are chosen in `scripts/drivers.sh` and `scr
 | `hyprland` | Hyprland ecosystem + fonts |
 | `gaming` | Gaming packages, GameMode group, keeps Proton prefixes of Steam libraries on NTFS drives on the Linux drive (`arch-snrs-steam-prefixes`), `stretch` (games at another aspect ratio, stretched to the screen) |
 | `dotfiles` | Symlinks `dotfiles/config/*` into `~/.config`, `dotfiles/home/*` into `~` and the files in `dotfiles/local/share` into `~/.local/share`; copies LazyVim's starter config to `~/.config/nvim` if there's none; git's `credential.helper store` if none is set; zsh as login shell |
-| `settings-app` | Installs the Settings app and the wallpaper picker config |
+| `settings-app` | Installs the Settings app, its system snapshot helper and the wallpaper picker config |
 | `theme` | Installs `arch-theme` and applies your color theme; GTK theme, icons, fonts, login screen + wallpaper sync |
 | `boot-menu` | GRUB only: menu order (this system, other Linux systems, Windows, UEFI Firmware Settings last; no USB sticks), theme, rebuilds the menu, and a pacman hook that rebuilds it after kernel, microcode and GRUB updates |
 | `default-apps` | Sets which app opens each file type |
@@ -416,6 +423,7 @@ dotfiles/starter/nvim/     LazyVim starter config, copied once to ~/.config/nvim
 settings/                  Settings app + display layout logic and tests
 tests/                     repo checks (SOFTWARE-LIST.md in sync with the package lists; network/Bluetooth tray icons start once, side by side; Docker gets the GPU on NVIDIA PCs only; the kitty logo of `ff` moves with the text on resize; Proton prefixes of NTFS libraries move to the Linux drive; XWayland's main monitor is the Primary display)
 sddm/                      login screen theme and wallpaper sync
+snapshots/                 system snapshot helper and the polkit rules that let Settings run it
 boot/                      GRUB menu order and rebuild (script, helper, pacman hook)
 gaming/                    arch-snrs-steam-prefixes and its user units (Proton prefixes off NTFS drives), stretch
 ```

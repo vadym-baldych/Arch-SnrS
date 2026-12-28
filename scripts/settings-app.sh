@@ -9,6 +9,15 @@ sudo ln -sfn "$ROOT/settings/hypr-settings.py" /usr/local/bin/hypr-settings
 sudo install -Dm644 "$ROOT/settings/hypr-settings.desktop" \
   /usr/local/share/applications/hypr-settings.desktop
 
+# System snapshots (Settings > System snapshots): a root helper, and the polkit
+# rules that let Settings run it (listing without a password, changes with one).
+if [[ "$(findmnt -n -o FSTYPE /)" == btrfs ]]; then
+  pacman_install btrfs-progs
+fi
+sudo install -m755 "$ROOT/snapshots/arch-snrs-snapshot" /usr/local/bin/arch-snrs-snapshot
+sudo install -Dm644 "$ROOT/snapshots/dev.archsnrs.snapshot.policy" \
+  /usr/share/polkit-1/actions/dev.archsnrs.snapshot.policy
+
 # Waybar includes this file; Settings > Displays writes the bar's output to it.
 WAYBAR_OUTPUT="${XDG_CONFIG_HOME:-$HOME/.config}/waybar/output.jsonc"
 [[ -f "$WAYBAR_OUTPUT" ]] || echo '{}' >"$WAYBAR_OUTPUT"

@@ -50,6 +50,7 @@ Sources: official repos (pacman) unless marked **AUR**. Drivers marked *Intel*, 
 | `pacman-contrib` | pacman helpers; weekly package cache cleanup (`paccache`) | `packages/pacman.txt` |
 | `paru-bin` | AUR helper (**AUR**, built by the installer) | `scripts/aur.sh` |
 | `efibootmgr` | Reads the firmware's boot entries, which the GRUB menu lists (Windows, other Linux systems; UEFI + GRUB only) | `scripts/boot-menu.sh` |
+| `btrfs-progs` | Btrfs tools, used by Settings → System snapshots (only when the system is on Btrfs) | `scripts/settings-app.sh` |
 
 ## Drivers and hardware
 
@@ -380,6 +381,7 @@ Not packages: tools from this repo that the installer puts on the PC.
 | Tool | What it is | Where |
 |---|---|---|
 | `hypr-settings` | The Settings app | `settings/hypr-settings.py` |
+| `arch-snrs-snapshot` | Creates, deletes and rolls back system snapshots on Btrfs, for Settings → System snapshots or the terminal; never by itself | `snapshots/` |
 | `arch-theme` | Color theme and accent switcher: the desktop's config colors, plus Neovim, Thunderbird, Chrome, SourceGit, the Godot editor, the login screen, the GRUB menu, Papirus folder colors, the tray icons, the power menu icons and the fastfetch logo | `themes/arch-theme` |
 | LazyVim starter | Neovim config: LazyVim with lazy.nvim pinned to a release and checked by commit, plugins pinned in `lazy-lock.json`; copied once to `~/.config/nvim` | `dotfiles/starter/nvim/` |
 | Ember login screen | SDDM theme: wallpaper behind frosted glass | `sddm/ember/` |

@@ -14,6 +14,7 @@ import shutil
 import socket
 import subprocess
 import sys
+import time
 
 import cairo
 import gi
@@ -58,6 +59,7 @@ REVERT_SECONDS = 15
 SNAP_PX = 14  # snap distance on the arrangement canvas, in screen pixels
 WALLPAPERS = os.path.expanduser("~/Pictures/Wallpapers")
 ARCH_THEME = os.path.join(REPO, "themes", "arch-theme")
+SNAPSHOT_TOOL = "/usr/local/bin/arch-snrs-snapshot"  # from snapshots/, installed by scripts/settings-app.sh
 NIGHT_LIGHT_TEMP = "4500"
 USERNAME_RE = re.compile(r"^[a-z_][a-z0-9_-]{0,31}$")
 
@@ -481,6 +483,8 @@ class SettingsWindow(Adw.ApplicationWindow):
                         "Pull the latest repo and re-apply it (keeps wallpaper, displays, audio)",
                         ["kitty", "--hold", "-e", os.path.join(REPO, "update.sh")],
                         password=True)
+        self.sub_row(g, "document-revert-symbolic", "System snapshots",
+                     "Save the system as it is now, and go back to it later", self.open_snapshots)
         self.sub_row(g, "help-about-symbolic", "About this PC",
                      "Hardware and system information", self.open_about)
         return page
@@ -1403,6 +1407,160 @@ class SettingsWindow(Adw.ApplicationWindow):
                                 lambda: (self.toast(f"User {name} deleted"), self.reopen_users()))
 
         dialog.connect("response", on_response)
+        dialog.present(self)
+
+    # ---------- system snapshots ----------
+
+    def open_snapshots(self):
+        self.snap_bin = Adw.Bin()
+        self.snap_bin.set_child(Adw.Spinner())
+        self.nav.push(self.page("System snapshots", self.snap_bin))
+        self.load_snapshots()
+
+    def snapshot_command(self, args, on_ok, on_fail):
+        """Run the root helper; on_ok gets its output, on_fail a message to show
+        ("" when the password prompt was cancelled)."""
+        if args[0] != "list":
+            english_layout()
+        try:
+            proc = Gio.Subprocess.new(["pkexec", SNAPSHOT_TOOL, *args],
+                                      Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_PIPE)
+        except GLib.Error as e:
+            on_fail(e.message)
+            return
+
+        def done(p, res):
+            try:
+                _, stdout, stderr = p.communicate_utf8_finish(res)
+            except GLib.Error as e:
+                on_fail(e.message)
+                return
+            if p.get_successful():
+                on_ok(stdout)
+            elif p.get_if_exited() and p.get_exit_status() == 126:  # prompt dismissed
+                on_fail("")
+            else:
+                on_fail(stderr.strip() or "That didn't work")
+
+        proc.communicate_utf8_async(None, None, done)
+
+    def load_snapshots(self):
+        if not os.path.exists(SNAPSHOT_TOOL):
+            self.show_snapshot_problem("Run ./install.sh settings-app in the Arch-SnrS folder first.")
+            return
+
+        def ok(stdout):
+            state = json.loads(stdout)
+            if state["supported"]:
+                self.show_snapshots(state)
+            else:
+                self.show_snapshot_problem(state["reason"])
+
+        self.snapshot_command(["list"], ok,
+                              lambda msg: self.show_snapshot_problem(msg or "Couldn't read the snapshots."))
+
+    def show_snapshot_problem(self, text):
+        self.snap_bin.set_child(Adw.StatusPage(icon_name="document-revert-symbolic",
+                                               title="Snapshots aren't available",
+                                               description=GLib.markup_escape_text(text)))
+
+    def show_snapshots(self, state):
+        page = Adw.PreferencesPage()
+        about = ("A snapshot saves programs, drivers and system settings. "
+                 "Your home folder and other drives aren't part of it. "
+                 "Nothing is saved automatically.")
+        if state["home_included"]:
+            about = ("A snapshot saves the whole system. On this PC that includes your home folder, "
+                     "because /home isn't a subvolume of its own. Nothing is saved automatically.")
+        g = Adw.PreferencesGroup(description=about)
+        page.add(g)
+        create = Adw.ActionRow(use_markup=False, title="Create snapshot", activatable=True,
+                               subtitle=f"{state['free'] / 1000 ** 3:.0f} GB free on the system drive")
+        create.add_prefix(icon("list-add-symbolic"))
+        create.connect("activated", lambda *_: self.create_snapshot_dialog())
+        g.add(create)
+
+        g = Adw.PreferencesGroup(title="Snapshots")
+        page.add(g)
+        if not state["snapshots"]:
+            g.add(Adw.ActionRow(use_markup=False, title="No snapshots yet",
+                                subtitle="Create one before a big update or a risky change"))
+        for snap in state["snapshots"]:
+            when = time.strftime("%-d %b %Y, %H:%M", time.localtime(snap["created"]))
+            row = Adw.ActionRow(use_markup=False, title=snap["name"],
+                                subtitle=" · ".join([when, *(f"Linux {k}" for k in snap["kernels"])]))
+            row.add_prefix(icon("document-revert-symbolic"))
+            back = Gtk.Button(label="Roll back", valign=Gtk.Align.CENTER)
+            back.connect("clicked", lambda _b, s=snap: self.rollback_dialog(s, state["home_included"]))
+            row.add_suffix(back)
+            rm = Gtk.Button(icon_name="user-trash-symbolic", tooltip_text="Delete snapshot",
+                            valign=Gtk.Align.CENTER)
+            rm.add_css_class("flat")
+            rm.connect("clicked", lambda _b, s=snap: self.delete_snapshot_dialog(s))
+            row.add_suffix(rm)
+            g.add(row)
+        self.snap_bin.set_child(page)
+        self.snap_bin.set_sensitive(True)
+
+    def change_snapshots(self, args, message):
+        """Create, delete or roll back; the page waits meanwhile."""
+        self.snap_bin.set_sensitive(False)
+
+        def ok(_stdout):
+            self.toast(message)
+            self.load_snapshots()
+
+        def fail(text):
+            self.snap_bin.set_sensitive(True)
+            if text:
+                dialog = Adw.AlertDialog(heading="That didn't work", body=text)
+                dialog.add_response("ok", "OK")
+                dialog.present(self)
+            self.load_snapshots()
+
+        self.snapshot_command(args, ok, fail)
+
+    def create_snapshot_dialog(self):
+        dialog = Adw.AlertDialog(heading="Create snapshot",
+                                 body="Give it a name you'll recognize later.")
+        box = Adw.PreferencesGroup()
+        entry = Adw.EntryRow(use_markup=False, title="Name", activates_default=True,
+                             text=time.strftime("Snapshot %-d %b, %H:%M"))
+        box.add(entry)
+        dialog.set_extra_child(box)
+        dialog.add_response("cancel", "Cancel")
+        dialog.add_response("create", "Create")
+        dialog.set_response_appearance("create", Adw.ResponseAppearance.SUGGESTED)
+        dialog.set_default_response("create")
+        dialog.connect("response", lambda _d, r: self.change_snapshots(
+            ["create", entry.get_text()], "Snapshot created") if r == "create" else None)
+        dialog.present(self)
+
+    def delete_snapshot_dialog(self, snap):
+        dialog = Adw.AlertDialog(heading="Delete snapshot?",
+                                 body=f"You won't be able to go back to “{snap['name']}”. "
+                                      "The system you're using now isn't changed.")
+        dialog.add_response("cancel", "Cancel")
+        dialog.add_response("delete", "Delete")
+        dialog.set_response_appearance("delete", Adw.ResponseAppearance.DESTRUCTIVE)
+        dialog.connect("response", lambda _d, r: self.change_snapshots(
+            ["delete", snap["id"]], "Snapshot deleted") if r == "delete" else None)
+        dialog.present(self)
+
+    def rollback_dialog(self, snap, home_included):
+        home = ("Your home folder goes back too: files made or changed since then won't be in it."
+                if home_included else "Your home folder and other drives stay as they are.")
+        dialog = Adw.AlertDialog(
+            heading="Roll back and restart?",
+            body=f"The system goes back to “{snap['name']}”: programs, system settings, users, saved "
+                 f"Wi-Fi networks, and Docker images and volumes. {home}\n\n"
+                 "The PC restarts right away, so save your work first. The system you have now stays "
+                 "in the list, so you can return to it or delete it.")
+        dialog.add_response("cancel", "Cancel")
+        dialog.add_response("rollback", "Roll back and restart")
+        dialog.set_response_appearance("rollback", Adw.ResponseAppearance.DESTRUCTIVE)
+        dialog.connect("response", lambda _d, r: self.change_snapshots(
+            ["rollback", snap["id"]], "Restarting…") if r == "rollback" else None)
         dialog.present(self)
 
     # ---------- about ----------
