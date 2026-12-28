@@ -62,6 +62,8 @@ bind("lock",        "Apps", "Lock screen",         mainMod .. " + L",         ex
 bind("power",       "Apps", "Power menu",          mainMod .. " + SHIFT + E", exec("~/.config/hypr/scripts/power-menu"))
 bind("clipboard",   "Apps", "Clipboard history",   mainMod .. " + SHIFT + V",
      exec("~/.config/hypr/scripts/clipboard"))
+bind("notifications", "Apps", "Recent notifications, Do Not Disturb", mainMod .. " + N",
+     exec("~/.config/hypr/scripts/notifications"))
 bind("theme",       "Apps", "Pick a theme",        mainMod .. " + SHIFT + T", exec("arch-theme pick"))
 bind("colorpicker", "Apps", "Color picker (copies hex)", mainMod .. " + SHIFT + C", exec("hyprpicker --autocopy"))
 bind("layout",      "Apps", "Switch keyboard layout (EN / UA)", mainMod .. " + Space",
@@ -116,15 +118,15 @@ bind("shotarea", "Screenshots", "Screenshot an area (then annotate)", "Print",
 bind("shotfull", "Screenshots", "Screenshot the whole screen (saved to Pictures)", "SHIFT + Print",
      exec('grim ~/Pictures/Screenshots/$(date +%F_%H-%M-%S).png'))
 
--- Media keys (work on the lock screen too)
+-- Media keys (work on the lock screen too). scripts/osd changes the level and shows it.
 local held = { locked = true, repeating = true }
 local lock = { locked = true }
-bind("volup",     "Media keys", "Volume up",        "XF86AudioRaiseVolume",  exec("wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+"), held)
-bind("voldown",   "Media keys", "Volume down",      "XF86AudioLowerVolume",  exec("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),        held)
-bind("mute",      "Media keys", "Mute",             "XF86AudioMute",         exec("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),       lock)
-bind("micmute",   "Media keys", "Mute microphone",  "XF86AudioMicMute",      exec("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),     lock)
-bind("brightup",  "Media keys", "Brightness up",    "XF86MonBrightnessUp",   exec("brightnessctl -e4 -n2 set 5%+"),                    held)
-bind("brightdown","Media keys", "Brightness down",  "XF86MonBrightnessDown", exec("brightnessctl -e4 -n2 set 5%-"),                    held)
+bind("volup",     "Media keys", "Volume up",        "XF86AudioRaiseVolume",  exec("~/.config/hypr/scripts/osd volume up"), held)
+bind("voldown",   "Media keys", "Volume down",      "XF86AudioLowerVolume",  exec("~/.config/hypr/scripts/osd volume down"), held)
+bind("mute",      "Media keys", "Mute",             "XF86AudioMute",         exec("~/.config/hypr/scripts/osd volume mute"), lock)
+bind("micmute",   "Media keys", "Mute microphone",  "XF86AudioMicMute",      exec("~/.config/hypr/scripts/osd mic mute"), lock)
+bind("brightup",  "Media keys", "Brightness up",    "XF86MonBrightnessUp",   exec("~/.config/hypr/scripts/osd brightness up"), held)
+bind("brightdown","Media keys", "Brightness down",  "XF86MonBrightnessDown", exec("~/.config/hypr/scripts/osd brightness down"), held)
 bind("next",      "Media keys", "Next track",       "XF86AudioNext",         exec("playerctl next"),       lock)
 bind("pause",     "Media keys", "Play / pause",     "XF86AudioPause",        exec("playerctl play-pause"), lock)
 bind("play",      "Media keys", "Play / pause (Play key)", "XF86AudioPlay",  exec("playerctl play-pause"), lock)

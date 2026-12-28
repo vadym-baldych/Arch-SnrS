@@ -17,7 +17,7 @@
   // screen the right side has little to spare.
   "modules-left": ["custom/logo", "hyprland/workspaces", "group/audio", "idle_inhibitor", "custom/gaming", "mpris"],
   "modules-center": ["custom/clock"],
-  "modules-right": ["custom/language", "battery", "group/hw", "tray", "custom/settings", "custom/power"],
+  "modules-right": ["custom/language", "battery", "group/hw", "tray", "custom/notifications", "custom/settings", "custom/power"],
 
   // ---------- left ----------
   "custom/logo": {
@@ -150,6 +150,16 @@
       "chrome_status_icon_*": "arch-snrs-chrome-symbolic",
       "steam": "arch-snrs-steam-symbolic"
     }
+  },
+  "custom/notifications": {
+    // Bell: recent notifications; crossed out while they're silenced.
+    // hypr/scripts/notifications and gaming-mode refresh it with signal 10.
+    "exec": "~/.config/hypr/scripts/notifications status",
+    "return-type": "json",
+    "interval": "once",
+    "signal": 10,
+    "on-click": "~/.config/hypr/scripts/notifications",
+    "on-click-right": "~/.config/hypr/scripts/notifications dnd"
   },
   "custom/settings": {
     "format": "\uf013",

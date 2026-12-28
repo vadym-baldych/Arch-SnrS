@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# Volume, microphone and brightness keys: change it, then show the level in a
+# small popup at the bottom of the screen, also over fullscreen windows. The
+# popup is a mako notification; its look is in themes/templates/mako.conf
+# (app-name "arch-snrs-osd").
+# Usage: osd volume up|down|mute, osd mic mute, osd brightness up|down
+set -uo pipefail
+
+SINK=@DEFAULT_AUDIO_SINK@
+SOURCE=@DEFAULT_AUDIO_SOURCE@
+CELLS=20   # one per 5%, the step of the keys
+
+show() {  # icon, percent, label, kind ("", muted, over)
+  local filled=$(( ($2 * CELLS + 50) / 100 )) on off
+  (( filled > CELLS )) && filled=$CELLS
+  printf -v on '%*s' "$filled" ''
+  printf -v off '%*s' $(( CELLS - filled )) ''
+  notify-send -a arch-snrs-osd -t 1500 -c "osd${4:+-$4}" \
+    -h string:x-canonical-private-synchronous:osd "$3" \
+    "$1  ${on// /━}<span alpha=\"25%\">${off// /━}</span>  $(printf '%3d%%' "$2")"
+}
+
+show_audio() {  # target, label, icon, icon when muted
+  local out level icon="$3" kind=""
+  out="$(LC_ALL=C wpctl get-volume "$1" 2>/dev/null)" || return 0
+  level="$(awk '{printf "%d", $2 * 100 + 0.5}' <<<"$out")"
+  if [[ "$out" == *MUTED* ]]; then icon="$4" kind=muted
+  elif (( level > 100 )); then kind=over; fi
+  show "$icon" "$level" "$2" "$kind"
+}
+
+# While a key is held several of these run at once: they take turns to read
+# and show the level, so the last one shows where it ended.
+turn() { exec 9>"${XDG_RUNTIME_DIR:-/tmp}/arch-snrs-osd.lock" && flock -w 2 9; }
+
+case "${1:-} ${2:-}" in
+  "volume up")   wpctl set-volume -l 1.5 "$SINK" 5%+ ;;
+  "volume down") wpctl set-volume "$SINK" 5%- ;;
+  "volume mute") wpctl set-mute "$SINK" toggle ;;
+  "mic mute")    wpctl set-mute "$SOURCE" toggle ;;
+  # Only a screen: without one brightnessctl would pick e.g. a keyboard light.
+  "brightness up")   brightnessctl -q -c backlight -e4 -n2 set 5%+ 2>/dev/null || exit 0 ;;
+  "brightness down") brightnessctl -q -c backlight -e4 -n2 set 5%- 2>/dev/null || exit 0 ;;
+  *) echo "Usage: osd volume up|down|mute, osd mic mute, osd brightness up|down" >&2; exit 2 ;;
+esac
+
+turn
+case "$1" in
+  volume)     show_audio "$SINK" "Volume" $'\uf028' $'\U000f075f' ;;
+  mic)        show_audio "$SOURCE" "Microphone" $'\uf130' $'\uf131' ;;
+  # -e4: the same curve as the keys use, so each press moves the bar one step
+  brightness) level="$(brightnessctl -m -c backlight -e4 2>/dev/null | head -1 | cut -d, -f4)"
+              [[ "$level" == *% ]] && show $'\uf185' "${level%\%}" "Brightness" "" ;;
+esac

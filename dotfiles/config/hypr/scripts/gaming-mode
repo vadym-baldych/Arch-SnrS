@@ -19,7 +19,8 @@ PROFILE_FILE="$STATE/gaming-mode.profile"
 WAYBAR_SIGNAL=9                      # "signal" of custom/gaming in waybar/config.jsonc
 
 is_on() { [[ -f "$FLAG" ]]; }
-bar() { pkill -RTMIN+"$WAYBAR_SIGNAL" -x waybar 2>/dev/null || true; }
+BELL_SIGNAL=10                       # custom/notifications: crossed out while on
+bar() { pkill -RTMIN+"$WAYBAR_SIGNAL" -x waybar 2>/dev/null; pkill -RTMIN+"$BELL_SIGNAL" -x waybar 2>/dev/null || true; }
 note() { notify-send -a "Gaming mode" -i input-gaming -h string:x-canonical-private-synchronous:gaming-mode "$@" 2>/dev/null || true; }
 has() { command -v "$1" >/dev/null 2>&1; }
 

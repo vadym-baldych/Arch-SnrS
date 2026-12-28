@@ -1,0 +1,149 @@
+#!/usr/bin/env python3
+"""The bell in the bar: recent notifications and Do Not Disturb.
+
+  notifications           list recent ones in the launcher; Enter copies the text
+  notifications dnd       turn Do Not Disturb on or off
+  notifications status    for Waybar: the bell, crossed out while silenced
+
+mako keeps the notifications (until you log out) and hides new ones in its
+"quiet" mode; gaming mode uses its own mode ("do-not-disturb"), so turning
+one off leaves the other on. mako keeps no times: its config writes them to
+TIMES as notifications arrive (themes/templates/mako.conf). It can't clear its
+history either, so "Clear" hides everything up to that moment.
+"""
+import html
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+
+RUN = os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}")
+TIMES = os.path.join(RUN, "arch-snrs-notification-times")      # lines: id, unix time
+CLEARED = os.path.join(RUN, "arch-snrs-notifications-cleared")  # its time is the moment
+SIGNAL = 10  # "signal" of custom/notifications in waybar/config.jsonc
+BELL, BELL_OFF = "\uf0f3", "\uf1f6"
+
+
+def run(cmd, **kw):
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, **kw)
+    except OSError:
+        return subprocess.CompletedProcess(cmd, 1, "", "")
+
+
+def modes():
+    # makoctl would start mako if it isn't running (yet), next to the one
+    # Hyprland starts at login.
+    if run(["pgrep", "-u", str(os.getuid()), "-x", "mako"]).returncode:
+        return []
+    return run(["makoctl", "mode"]).stdout.split()
+
+
+def toggle_dnd():
+    run(["makoctl", "mode", "-t", "quiet"])
+    run(["pkill", f"-RTMIN+{SIGNAL}", "-x", "waybar"])
+
+
+def status():
+    active = modes()
+    if "quiet" in active:
+        tip = "Do Not Disturb is on\nRight-click to turn it off"
+    elif "do-not-disturb" in active:
+        tip = "Silenced by gaming mode"
+    else:
+        tip = "Recent notifications (SUPER + N)\nRight-click for Do Not Disturb"
+    off = "quiet" in active or "do-not-disturb" in active
+    print(json.dumps({"text": BELL_OFF if off else BELL, "tooltip": tip, "class": "off" if off else "on"}))
+
+
+def one_line(text):
+    text = re.sub(r"<img[^>]*>|</?(b|i|u|a|span)\b[^>]*>", "", text or "")
+    return " ".join(html.unescape(text).replace("\0", "").split())
+
+
+def arrival_times():
+    times = {}
+    try:
+        with open(TIMES) as fh:
+            for line in fh.readlines():
+                ident, _, when = line.partition(" ")
+                if ident.isdigit() and when.strip().isdigit():
+                    times[int(ident)] = int(when)
+        with open(TIMES + ".tmp", "w") as fh:  # keep it short
+            fh.writelines(f"{i} {t}\n" for i, t in sorted(times.items(), key=lambda x: x[1])[-200:])
+        os.replace(TIMES + ".tmp", TIMES)
+    except OSError:
+        pass
+    return times
+
+
+def recent():
+    """[(time, app, text)], newest first: those on screen or hidden, then past ones."""
+    times = arrival_times()
+    try:
+        cleared = os.path.getmtime(CLEARED)
+    except OSError:
+        cleared = -1
+    rows, seen = [], set()
+    for source in ("list", "history"):
+        try:
+            items = json.loads(run(["makoctl", source, "-j"]).stdout or "[]")
+        except ValueError:
+            items = []
+        for n in items:
+            when = times.get(n.get("id"), 0)
+            if n.get("id") in seen or n.get("app_name") == "arch-snrs-osd" or when <= cleared:
+                continue
+            seen.add(n["id"])
+            text = " — ".join(filter(None, (one_line(n.get("summary")), one_line(n.get("body")))))
+            rows.append((when, one_line(n.get("app_name")) or "Notification", text))
+    return sorted(rows, key=lambda r: -r[0])
+
+
+def ago(when):
+    if not when:
+        return ""
+    minutes = int(time.time() - when) // 60
+    if minutes < 1:
+        return "now"
+    if minutes < 60:
+        return f"{minutes} min"
+    return f"{minutes // 60} h" if minutes < 24 * 60 else f"{minutes // 1440} d"
+
+
+def fit(text, width):
+    return (text if len(text) <= width else text[:width - 1] + "…").ljust(width)
+
+
+def menu():
+    if run(["pkill", "-x", "fuzzel"]).returncode == 0:
+        return  # it was open: the second click closes it
+    quiet = "quiet" in modes()
+    rows = recent()
+    lines = [f"dnd\t{BELL if quiet else BELL_OFF}  Turn {'off' if quiet else 'on'} Do Not Disturb"]
+    if rows:
+        lines.append("clear\t\uf1f8  Clear")
+    lines += [f"{i}\t{fit(ago(when), 6)}  {fit(app, 14)}  {text}" for i, (when, app, text) in enumerate(rows)]
+    if not rows:
+        lines.append("none\tNo notifications")
+    chosen = run(["fuzzel", "--dmenu", "--no-sort", "--with-nth=2", "--accept-nth=1",
+                  "--prompt", "Notifications ❯ ", "--placeholder", "Enter copies the text",
+                  "--width", "90", "--lines", str(min(len(lines), 14)),
+                  f"--select-index={2 if rows else 0}"], input="\n".join(lines) + "\n").stdout.strip()
+    if chosen == "dnd":
+        toggle_dnd()
+    elif chosen == "clear":
+        run(["makoctl", "dismiss", "--all"])
+        with open(CLEARED, "w"):
+            pass
+    elif chosen.isdigit() and int(chosen) < len(rows):
+        subprocess.run(["wl-copy"], input=rows[int(chosen)][2], text=True)
+
+
+if __name__ == "__main__":
+    action = sys.argv[1] if len(sys.argv) > 1 else "menu"
+    if action not in ("menu", "dnd", "status"):
+        sys.exit("Usage: notifications [menu|dnd|status]")
+    {"menu": menu, "dnd": toggle_dnd, "status": status}[action]()

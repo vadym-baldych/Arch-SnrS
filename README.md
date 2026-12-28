@@ -96,6 +96,7 @@ An update:
 | `SUPER + I` | Shortcut cheat sheet; press again or Esc to close |
 | `SUPER + ,` | Settings |
 | `SUPER + SHIFT + V` | Clipboard history with image previews: pick an entry to copy it again |
+| `SUPER + N` | Recent notifications, and Do Not Disturb on/off |
 | `SUPER + SHIFT + T` | Switch color theme (pick from a list) |
 | `SUPER + SHIFT + C` | Color picker: click any pixel to copy its hex code |
 | `SUPER + Space` | Switch keyboard layout: English / Ukrainian (or click EN/UA in the bar) |
@@ -140,7 +141,7 @@ An update:
 
 ### Media keys
 
-These work on the lock screen too.
+These work on the lock screen too. Volume, mute and brightness show the new level in a small popup at the bottom of the screen, also over fullscreen windows (not on the lock screen).
 
 | Key | Action |
 |---|---|
@@ -202,6 +203,7 @@ The top bar (Waybar) is a row of "islands". From left to right:
 | Battery (laptops only) | | Hover: time left. Accent below 30%, red below 15% |
 | CPU load + temp │ GPU load + temp, VRAM used/total │ RAM used/total | CPU, RAM: open btop. GPU: open nvtop | Hover: details (GPU model, VRAM, swap). Turns red at 85°C |
 | Tray | App tray icons, all in the theme's text color like the rest of the bar (network, Bluetooth, Steam, Telegram, Discord, OBS, Chrome; red/yellow/accent for warnings and alerts) | |
+| 🔔 Bell | Recent notifications: pick one to copy its text, or clear the list | Right-click: Do Not Disturb. Crossed out while notifications are silenced (also by gaming mode) |
 | ⚙ | Settings | |
 | ⏻ | Power menu | |
 
@@ -215,7 +217,7 @@ The top bar (Waybar) is a row of "islands". From left to right:
 - **Disks and partitions:** **Disks** (GNOME Disks) formats drives, checks their health and makes or restores disk images. **GParted** creates, deletes, resizes and moves partitions, like Disk Management on Windows; it asks for your password. Both are in the app launcher.
 - **Windows (NTFS) drives:** click one in the file manager's sidebar (or in Disks) to mount it at `/run/media/<you>/<label>`, readable and writable by you. It uses the fast `ntfs3` kernel driver with UTF-8 file names, so Ukrainian names show correctly (`/etc/udisks2/mount_options.conf`); internal drives ask for your password. To mount one at boot on a fixed path, see [Games on an NTFS drive](GAMING.md#games-on-an-ntfs-drive).
 - **Clipboard:** everything you copy, text and images, is remembered; `SUPER + SHIFT + V` brings it back. Images show a thumbnail; search until only a few entries are left to see one large.
-- **Notifications** appear top-right and disappear after 5 seconds; critical ones stay until clicked.
+- **Notifications** appear top-right and disappear after 5 seconds; critical ones stay until clicked. The bell in the bar (or `SUPER + N`) lists up to 50 recent ones until you log out. Right-click the bell for **Do Not Disturb**: new ones go straight to the list, only critical ones still appear, and it stays on until you turn it off or log out.
 - **Night light / dark style / Wi-Fi / Bluetooth** are switches in Settings.
 - **SSH into this PC:** turn on **Settings → SSH** (it runs `systemctl enable --now sshd` and asks for your password); the switch shows the `ssh user@host` to use. The firewall lets it in over Tailscale only; to allow it from your local network too, run `sudo ufw allow ssh`.
 - **Wallpaper:** put images in `~/Pictures/Wallpapers`, then pick one in Settings → Wallpaper. The login screen follows automatically.
