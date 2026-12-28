@@ -3,7 +3,7 @@
 Turns a fresh Arch Linux install into a complete, themed **Hyprland** desktop with one command, and keeps it in sync with this repo afterwards.
 
 - **Desktop:** Hyprland (Lua config), one floating top bar, launcher, notifications, lock screen, power menu, login screen
-- **Look:** 9 color themes (Ember by default, Catppuccin, Gruvbox, Tokyo Night, Nord, Rosé Pine, Dracula, Everforest, Kanagawa) plus a custom accent color; one palette and font across every app
+- **Look:** 10 color themes (Ember by default, Catppuccin, Gruvbox, Tokyo Night, Nord, Rosé Pine, Dracula, Everforest, Kanagawa, and the light Vellum) plus a custom accent color; one palette and font across every app
 - **Hardware:** NVIDIA / AMD / Intel GPU drivers auto-detected, PipeWire audio, Bluetooth
 - **Apps:** file manager, image/video/music/PDF/office apps that open on click, browsers, Discord, Telegram, dev tools
 - **Gaming:** Steam, Proton, GameMode, MangoHud, Gamescope
@@ -288,6 +288,7 @@ One floating top bar of rounded islands, no bottom bar, **JetBrainsMono Nerd Fon
 | Dracula | `dracula` | purple |
 | Everforest | `everforest` | green |
 | Kanagawa | `kanagawa` | wave blue |
+| Vellum (light): iron-gall ink on parchment | `vellum` | dark sepia |
 
 **Switching:** Settings → Theme & accent color, `SUPER + SHIFT + T`, or the terminal:
 
@@ -298,6 +299,8 @@ arch-theme list
 ```bash
 arch-theme set nord
 ```
+
+**Vellum** is the one light theme, based on OldJobobo's [Vellum for Omarchy](https://github.com/OldJobobo/omarchy-vellum-theme) (MIT). The terminal colors are its sepia inks; the red and green used for errors and diffs are tinted a little so they can be told apart. Its wallpapers aren't included: they're in that repo's `backgrounds/` folder. Switching to a light theme turns **Dark style** off, and switching back to a dark one turns it on; between two dark themes your choice stays. Apps run as root (GParted) follow at the next `./update.sh`.
 
 **Custom accent color:** choose it in Settings (color buttons or **Pick from screen**), or:
 
@@ -324,7 +327,7 @@ Running apps reload right away. GTK apps that are already open pick up new color
 | GTK3 / GTK4 apps | `gtk3.css`, `gtk4.css` → `~/.config/gtk-*/gtk.css` |
 | Login screen | `sddm-theme.conf.user` → `/usr/share/sddm/themes/ember/theme.conf.user` |
 | Thunderbird | a color theme add-on → `~/.local/state/arch-snrs/thunderbird/`; a root service (`arch-snrs-thunderbird-theme.path`) points `/etc/thunderbird/policies/policies.json` at it, so that file stays root's |
-| SourceGit | `sourcegit.json` → `~/.config/SourceGit/arch-snrs-theme.json` (its theme overrides: window colors, diff colors, commit graph lines), selected with the Dark theme in `~/.config/SourceGit/preference.json` |
+| SourceGit | `sourcegit.json` → `~/.config/SourceGit/arch-snrs-theme.json` (its theme overrides: window colors, diff colors, commit graph lines), selected with the Dark theme (Light for a light theme) in `~/.config/SourceGit/preference.json` |
 | Tray icons | Papirus's panel icons recolored into `~/.local/share/icons/Papirus-Dark/*/panel` (GTK uses them before the system copy) |
 | Folder icons | the palette's `folder` color: links in `~/.local/share/icons/Papirus-Dark/*/places` to Papirus's colored folders (and their aliases, e.g. Public and Videos), like `papirus-folders` does system-wide (no password needed). Reopen file manager windows to see the new color |
 | `ff` logo | `fastfetch-logo.svg` → `~/.local/state/arch-snrs/fastfetch-logo.png`, and `fastfetch-logo.kitty` / `.kitty-image` next to it: the picture for kitty and placeholder text that shows it, which `ff` prints so the logo moves with the text when the window is resized |
@@ -337,7 +340,7 @@ Windows open by growing from 94% and fading in (350 ms, with most of the motion 
 
 Layout and effects (gaps, rounding, blur, animations) are shared by all themes and live in `dotfiles/config/hypr/conf/theme.lua`, and `waybar/style.css` (the launcher's and power menu's layout is in the launcher template).
 
-**Adding a theme:** copy a file in `themes/palettes/`, rename it and change the colors. `folder` is a [Papirus folder color](https://github.com/PapirusDevelopmentTeam/papirus-folders) and `gtk_accent` a GNOME accent name (blue, teal, green, yellow, orange, red, pink, purple, slate). It shows up in Settings and `arch-theme list` immediately.
+**Adding a theme:** copy a file in `themes/palettes/`, rename it and change the colors. `folder` is a [Papirus folder color](https://github.com/PapirusDevelopmentTeam/papirus-folders) and `gtk_accent` a GNOME accent name (blue, teal, green, yellow, orange, red, pink, purple, slate). A light theme also needs `"mode": "light"`. It shows up in Settings and `arch-theme list` immediately.
 
 No wallpaper is included; warm pixel art fits the theme best.
 

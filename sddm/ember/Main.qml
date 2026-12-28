@@ -17,6 +17,8 @@ Rectangle {
     readonly property color cDim:    config.dimColor || "#a89080"
     readonly property color cAccent: config.accentColor || "#f2a477"
     readonly property color cError:  config.errorColor || "#c2452d"
+    // Light themes: dark text needs a more solid panel over a dark wallpaper
+    readonly property bool lightTheme: cBg.hslLightness > 0.5
     readonly property color cLine:   Qt.rgba(cAccent.r, cAccent.g, cAccent.b, 0.18)
     readonly property string fontName: config.font || "JetBrainsMono Nerd Font"
     readonly property bool hasWallpaper: wallpaper.status === Image.Ready
@@ -158,7 +160,7 @@ Rectangle {
         Rectangle {
             anchors.fill: parent
             radius: 20
-            color: Qt.rgba(root.cBg.r, root.cBg.g, root.cBg.b, root.hasWallpaper ? 0.42 : 0.9)
+            color: Qt.rgba(root.cBg.r, root.cBg.g, root.cBg.b, !root.hasWallpaper ? 0.9 : root.lightTheme ? 0.8 : 0.42)
             border.width: 1
             border.color: root.cLine
         }

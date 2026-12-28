@@ -15,6 +15,8 @@ Options: --dest DIR renders into DIR instead of the real locations (testing),
          --no-reload skips reloading running apps.
 
 Palettes live in themes/palettes/*.json, templates in themes/templates/.
+A palette with "mode": "light" (dark text on a light background) also turns
+Settings > Dark style off when you switch to it, and back on when you leave it.
 Your choice is stored in ~/.local/state/arch-snrs/theme.json and kept on updates.
 """
 import base64
@@ -49,7 +51,7 @@ THUNDERBIRD_THEME_ID = "arch-snrs@themes.arch-snrs"
 # Godot rewrites the file when it closes, so close it before switching themes.
 GODOT_DIR = "~/.config/godot"
 # SourceGit: a "theme overrides" file (templates/sourcegit.json) in its config
-# folder, picked in its preference.json together with the Dark theme. SourceGit
+# folder, picked in its preference.json with the Dark (or Light) theme. SourceGit
 # reads it when it starts (restart it to see new colors). Its config folder
 # need not exist yet: SourceGit keeps settings already in preference.json.
 SOURCEGIT_DIR = "~/.config/SourceGit"
@@ -64,6 +66,12 @@ NVIM_THEME = "arch-snrs-theme.lua"
 # GTK checks before the system copy, so the bar's tray matches the theme.
 PANEL_ICONS_SRC = "/usr/share/icons/Papirus-Dark"
 PANEL_ICONS_DIR = "~/.local/share/icons/Papirus-Dark"
+# Papirus-Dark differs from Papirus in these small one-color icons, light gray
+# for dark windows. Light themes link Papirus's own (dark gray) in their place.
+SMALL_ICONS_SRC = "/usr/share/icons/Papirus"
+SMALL_ICONS = ["16x16/actions", "16x16/devices", "16x16/places", "22x22/actions", "24x24/actions"]
+# Writes GTK's settings.ini for XWayland apps (shared with the Settings app).
+GTK_SETTINGS = os.path.join(HERE, "..", "settings", "gtk_settings.py")
 # fastfetch logo in kitty (the `ff` command): templates/fastfetch-logo.svg in
 # the palette's colors, turned into a PNG (kitty shows PNG images).
 FASTFETCH_LOGO = "~/.local/state/arch-snrs/fastfetch-logo.png"
@@ -148,6 +156,16 @@ def shade(hex_color, factor):
     return "#{:02x}{:02x}{:02x}".format(*(min(255, max(0, c)) for c in (r, g, b)))
 
 
+def blend(color, background, amount):
+    """`amount` (0 to 1) of a #rrggbb color over a background color."""
+    pairs = [(int(color[i:i + 2], 16), int(background[i:i + 2], 16)) for i in (1, 3, 5)]
+    return "#{:02x}{:02x}{:02x}".format(*(round(c * amount + b * (1 - amount)) for c, b in pairs))
+
+
+def is_light(p):
+    return p.get("mode") == "light"
+
+
 def themes():
     out = {}
     for f in sorted(os.listdir(PALETTES)):
@@ -184,6 +202,12 @@ def palette(state):
         p["accent2"] = state.get("accent2") or shade(state["accent"], 0.75)
         p["custom_accent"] = True
     p["accent_fg"] = p["bg"]
+    # Lock screen text sits on a darkened screenshot, not on the theme's
+    # background: a light theme's dark ink would vanish there.
+    if is_light(p):
+        p["lock_accent"] = p["lock_fg"] = p["lock_dim"] = shade(p["surface"], 1.5)
+    else:
+        p["lock_accent"], p["lock_fg"], p["lock_dim"] = p["accent"], p["fg"], p["dim"]
     return p
 
 
@@ -314,7 +338,7 @@ def thunderbird_manifest(p):
                 "sidebar_highlight": p["accent"],
                 "sidebar_highlight_text": p["accent_fg"],
             },
-            "properties": {"color_scheme": "dark"},
+            "properties": {"color_scheme": "light" if is_light(p) else "dark"},
         },
     }
 
@@ -412,8 +436,9 @@ def render_sourcegit(p, dest=None):
         return  # unreadable: leave your settings alone
     if not isinstance(data, dict):
         return
-    if data.get("Theme") != "Dark" or data.get("ThemeOverrides") != real_theme:
-        data["Theme"] = "Dark"
+    base = "Light" if is_light(p) else "Dark"
+    if data.get("Theme") != base or data.get("ThemeOverrides") != real_theme:
+        data["Theme"] = base
         data["ThemeOverrides"] = real_theme
         write(path, json.dumps(data, indent=2))
 
@@ -425,9 +450,17 @@ def render_nvim(p, dest=None):
         folder = os.path.join(dest, os.path.relpath(folder, "/"))
     elif not os.path.isdir(folder):
         return  # no LazyVim config
-    colors = dict(p, nvim_bg_dark1=shade(p["bg"], 0.8),
-                  nvim_accent_dark=shade(p["accent"], 0.55),
-                  nvim_c4_dark=shade(p["c4"], 0.5))
+    # The accent and c4 variants are backgrounds behind normal text (search,
+    # selection, diffs): darkened in dark themes, faded into the background in
+    # light ones. "day" is the one style tokyonight treats as light.
+    light = is_light(p)
+    colors = dict(p, nvim_style="day" if light else "arch_snrs",
+                  nvim_bg_dark1=shade(p["bg"], 0.8),
+                  nvim_accent_dark=blend(p["accent"], p["bg"], 0.3) if light else shade(p["accent"], 0.55),
+                  nvim_c4_dark=blend(p["c4"], p["bg"], 0.3) if light else shade(p["c4"], 0.5),
+                  # diffs and errors: a light theme's terminal inks can be too alike
+                  nvim_add=p["green"] if light else p["c2"],
+                  nvim_delete=p["red"] if light else p["c1"])
     with open(os.path.join(TEMPLATES, "nvim-theme.lua"), encoding="utf-8") as fh:
         write(os.path.join(folder, NVIM_THEME), render_text(fh.read(), colors, "nvim-theme.lua"))
 
@@ -639,6 +672,36 @@ def render_panel_icons(p, dest=None):
     write(stamp, json.dumps(state))
 
 
+def render_small_icons(p, dest=None):
+    """Light themes: Papirus's dark small icons instead of Papirus-Dark's."""
+    home = os.path.expanduser(PANEL_ICONS_DIR)
+    if dest:
+        home = os.path.join(dest, os.path.relpath(home, "/"))
+    changed = False
+    for name in SMALL_ICONS:
+        src, link = os.path.join(SMALL_ICONS_SRC, name), os.path.join(home, name)
+        ours = os.path.islink(link) and os.readlink(link) == src
+        if is_light(p) and os.path.isdir(src) and not os.path.lexists(link):
+            os.makedirs(os.path.dirname(link), exist_ok=True)
+            os.symlink(src, link)
+            changed = True
+        elif not is_light(p) and ours:
+            os.unlink(link)
+            changed = True
+    if changed:
+        os.utime(home)  # tells GTK the icon folder changed
+
+
+def set_dark_style(dark):
+    """Settings > Dark style: apps without theme colors of their own follow it."""
+    gtk_theme = "adw-gtk3-dark" if dark else "adw-gtk3"
+    if os.environ.get("DBUS_SESSION_BUS_ADDRESS"):
+        run(["gsettings", "set", "org.gnome.desktop.interface", "color-scheme",
+             "prefer-dark" if dark else "default"])
+        run(["gsettings", "set", "org.gnome.desktop.interface", "gtk-theme", gtk_theme])
+    run([sys.executable, GTK_SETTINGS, gtk_theme])
+
+
 def run(cmd):
     try:
         subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10)
@@ -680,6 +743,7 @@ def main(argv):
 
     all_themes = themes()
     state = load_state()
+    was_light = is_light(all_themes[state["theme"]])
 
     if cmd == "list":
         for slug, t in all_themes.items():
@@ -739,8 +803,12 @@ def main(argv):
     render_power_icons(p, dest)
     render_folder_icons(p, dest)
     render_panel_icons(p, dest)
+    render_small_icons(p, dest)
     if not dest:
         save_state(state)
+        # Only when going between light and dark themes: otherwise it's your choice.
+        if is_light(p) != was_light:
+            set_dark_style(not is_light(p))
     if reload:
         reload_apps(p)
     if cmd != "apply":

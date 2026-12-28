@@ -26,17 +26,17 @@ local palette = {
   fg_gutter = "{{muted}}",
   green = "{{c2}}",
   green1 = "{{c10}}",
-  green2 = "{{c2}}",
+  green2 = "{{nvim_add}}",
   magenta = "{{c5}}",
   magenta2 = "{{c13}}",
   orange = "{{c11}}",
   purple = "{{c13}}",
   red = "{{c9}}",
-  red1 = "{{c1}}",
+  red1 = "{{nvim_delete}}",
   teal = "{{c4}}",
   terminal_black = "{{c8}}",
   yellow = "{{yellow}}",
-  git = { add = "{{c2}}", change = "{{c4}}", delete = "{{c1}}" },
+  git = { add = "{{nvim_add}}", change = "{{c4}}", delete = "{{nvim_delete}}" },
 }
 
 return {
@@ -45,10 +45,10 @@ return {
     -- Runs when tokyonight loads (it isn't loaded yet while this file is read).
   opts = function(_, opts)
       -- A function: tokyonight changes the table it gets, so a fresh copy each time.
-      require("tokyonight.colors").styles.arch_snrs = function()
+      require("tokyonight.colors").styles.{{nvim_style}} = function()
         return vim.deepcopy(palette)
       end
-      opts.style = "arch_snrs"
+      opts.style = "{{nvim_style}}"
       opts.transparent = true
     end,
   },

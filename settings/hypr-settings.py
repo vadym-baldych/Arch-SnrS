@@ -972,6 +972,9 @@ class SettingsWindow(Adw.ApplicationWindow):
                 rgba = Gdk.RGBA()
                 rgba.parse(self.palette.get(key, "#f2a477"))
                 button.set_rgba(rgba)
+            # Going between light and dark themes switches Dark style too
+            scheme = out(["gsettings", "get", "org.gnome.desktop.interface", "color-scheme"])
+            self.dark.set_active("dark" in scheme)
         finally:
             self._loading = False
         if hasattr(self, "reset_accent_row"):
