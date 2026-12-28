@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+"""Give Chrome the color `arch-theme` picks for it.
+
+Run as root by arch-snrs-chrome-theme.service whenever the color file changes
+(no password needed):
+    arch-snrs-chrome-sync COLOR_FILE
+
+Chrome takes its toolbar color from a policy file, which stays root's: from
+your file this takes one #rrggbb color and nothing else, so no program running
+as you can set other Chrome policies. Policies in other files are not touched.
+Chrome notices the change by itself after a few seconds.
+"""
+import json
+import os
+import re
+import stat
+import sys
+
+POLICY = "/etc/opt/chrome/policies/managed/arch-snrs-theme.json"
+
+
+def main(argv):
+    if len(argv) != 1 or not os.path.isabs(argv[0]):
+        sys.exit("usage: arch-snrs-chrome-sync COLOR_FILE (absolute path)")
+    try:  # never a link, and a FIFO can't hold the service up
+        fd = os.open(argv[0], os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    except OSError:
+        return 0  # no color written yet
+    with os.fdopen(fd, "rb") as fh:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            sys.exit("arch-snrs-chrome-sync: not a regular file")
+        color = fh.read(64).strip().decode("ascii", "replace")
+    if not re.fullmatch(r"#[0-9a-f]{6}", color):
+        sys.exit("arch-snrs-chrome-sync: the file holds no #rrggbb color")
+
+    content = json.dumps({"BrowserThemeColor": color}) + "\n"
+    try:
+        with open(POLICY, encoding="utf-8") as fh:
+            if fh.read() == content:
+                return 0
+    except (OSError, ValueError):
+        pass
+    os.makedirs(os.path.dirname(POLICY), mode=0o755, exist_ok=True)
+    tmp = POLICY + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        fh.write(content)
+    os.chmod(tmp, 0o644)
+    os.replace(tmp, POLICY)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

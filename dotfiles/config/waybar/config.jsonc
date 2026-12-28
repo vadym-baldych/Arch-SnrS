@@ -33,8 +33,9 @@
     "modules": ["pulseaudio", "pulseaudio#mic"]
   },
   "pulseaudio": {
-    "format": "{icon} {volume}%",
-    "format-muted": "󰝟 muted",
+    // Two spaces after icons: they are wider than one character
+    "format": "{icon}  {volume}%",
+    "format-muted": "󰝟  muted",
     "format-icons": { "headphone": "\uf025", "default": ["\uf026", "\uf027", "\uf028"] },
     "scroll-step": 5,
     "on-click": "pavucontrol",
@@ -86,8 +87,8 @@
   // side by side (both started first in hypr/conf/main.lua).
   // Battery: laptops only; hidden when there is none.
   "battery": {
-    "format": "{icon} {capacity}%",
-    "format-charging": "󰂄 {capacity}%",
+    "format": "{icon}  {capacity}%",
+    "format-charging": "󰂄  {capacity}%",
     "format-icons": ["\uf244", "\uf243", "\uf242", "\uf241", "\uf240"],
     "states": { "warning": 30, "critical": 15 }
   },
@@ -133,8 +134,9 @@
   // Network, Bluetooth, OBS and Telegram use icon-theme icons that
   // arch-theme recolors, so they need no entry here.
   "tray": {
-    "icon-size": 15,
-    "spacing": 8,
+    // 16: the size Papirus draws its panel icons for, so edges stay sharp
+    "icon-size": 16,
+    "spacing": 10,
     "icons": {
       "discord_status_icon_*": "arch-snrs-discord-symbolic",
       "Discord_status_icon_*": "arch-snrs-discord-symbolic",

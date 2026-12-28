@@ -46,6 +46,11 @@ GRUB_SELECT_PARTS = ["c", "n", "s", "e", "w", "ne", "nw", "se", "sw"]
 THUNDERBIRD_LIB = "/usr/lib/thunderbird"
 THUNDERBIRD_DIR = os.path.expanduser("~/.local/state/arch-snrs/thunderbird")
 THUNDERBIRD_THEME_ID = "arch-snrs@themes.arch-snrs"
+# Chrome: the color of its tab strip and toolbar, which it takes from a policy
+# file (root's). The color is written here, and a root path unit
+# (arch-snrs-chrome-theme.path) puts it in the policy file.
+CHROME_LIB = "/opt/google/chrome"
+CHROME_COLOR = "~/.local/state/arch-snrs/chrome/color"
 # Godot editor: its settings file (one per Godot version, created on first
 # start) gets the "Custom" color preset with the palette's base and accent.
 # Godot rewrites the file when it closes, so close it before switching themes.
@@ -378,6 +383,16 @@ def render_thunderbird(p, dest=None):
     for old in os.listdir(folder):  # keep only the current one
         if old.startswith("theme-") and old.endswith(".xpi") and old != os.path.basename(xpi):
             os.remove(os.path.join(folder, old))
+
+
+def render_chrome(p, dest=None):
+    """Write the color for Chrome's tab strip; Chrome derives the rest from it."""
+    if not dest and not os.path.isdir(CHROME_LIB):
+        return  # Chrome isn't installed
+    path = os.path.expanduser(CHROME_COLOR)
+    if dest:
+        path = os.path.join(dest, os.path.relpath(path, "/"))
+    write(path, p["bg"].lower() + "\n")
 
 
 def godot_color(hex_color):
@@ -796,6 +811,7 @@ def main(argv):
     render_all(p, dest)
     render_grub(p, dest)
     render_thunderbird(p, dest)
+    render_chrome(p, dest)
     render_godot(p, dest)
     render_sourcegit(p, dest)
     render_nvim(p, dest)

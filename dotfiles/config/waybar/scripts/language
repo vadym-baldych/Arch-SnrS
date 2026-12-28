@@ -37,7 +37,7 @@ def emit(name):
     if not name:
         return
     print(json.dumps({
-        "text": f"{ICON} {short(name)}",
+        "text": f"{ICON}  {short(name)}",
         "tooltip": f"Keyboard: {name}\nClick or SUPER + Space to switch",
         "class": short(name).lower(),
     }), flush=True)

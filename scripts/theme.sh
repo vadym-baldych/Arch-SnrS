@@ -130,6 +130,22 @@ if [[ -d /usr/lib/thunderbird ]]; then
   sudo systemctl enable --now arch-snrs-thunderbird-theme.path
 fi
 
+# Chrome's toolbar color: the same way. arch-theme writes one color into a
+# folder you own, and the root unit puts only that into a policy file of ours.
+CHROME_COLOR="$HOME/.local/state/arch-snrs/chrome/color"
+if [[ -d /opt/google/chrome ]]; then
+  log "Chrome theme color"
+  mkdir -p "$(dirname "$CHROME_COLOR")"
+  sudo install -d -m755 /etc/opt/chrome/policies/managed
+  sudo install -m755 "$ROOT/themes/chrome/arch-snrs-chrome-sync" /usr/local/bin/arch-snrs-chrome-sync
+  sudo_write_if_changed /etc/systemd/system/arch-snrs-chrome-theme.service \
+    $'[Unit]\nDescription=Give Chrome the Arch-SnrS theme color\n\n[Service]\nType=oneshot\nExecStart=/usr/local/bin/arch-snrs-chrome-sync '"$CHROME_COLOR" || true
+  sudo_write_if_changed /etc/systemd/system/arch-snrs-chrome-theme.path \
+    $'[Unit]\nDescription=Watch the Arch-SnrS color for Chrome\n\n[Path]\nPathChanged='"$CHROME_COLOR"$'\n\n[Install]\nWantedBy=multi-user.target' || true
+  sudo systemctl daemon-reload
+  sudo systemctl enable --now arch-snrs-chrome-theme.path
+fi
+
 # GRUB boot menu in the desktop's theme colors (only if GRUB is the bootloader).
 # arch-theme renders it into a folder you own; a root path unit copies it into
 # /boot whenever it changes, so switching themes needs no password.
@@ -164,6 +180,10 @@ systemctl --user try-restart hyprpolkitagent.service 2>/dev/null || true
 # Thunderbird: set the policy now too (later theme changes are picked up automatically).
 if systemctl is-enabled arch-snrs-thunderbird-theme.path &>/dev/null; then
   sudo systemctl start arch-snrs-thunderbird-theme.service || warn "Could not point Thunderbird at its theme"
+fi
+# The same for Chrome's color.
+if systemctl is-enabled arch-snrs-chrome-theme.path &>/dev/null; then
+  sudo systemctl start arch-snrs-chrome-theme.service || warn "Could not give Chrome its theme color"
 fi
 # First copy into /boot right away (later theme changes are copied automatically).
 if systemctl is-enabled arch-snrs-grub-theme.path &>/dev/null; then

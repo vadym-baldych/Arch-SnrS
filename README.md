@@ -275,7 +275,7 @@ Open with `SUPER + ,`, the ⚙ in the bar, or "Settings" in the launcher. It's a
 
 ## Themes and accent color
 
-One floating top bar of rounded islands, no bottom bar, **JetBrainsMono Nerd Font** everywhere. The colors come from a theme, and every part of the desktop switches together: window borders, bar, launcher, terminal, notifications, lock screen, password prompts, power menu, login screen, GTK apps, Papirus folder color, tray icons, prompt, btop, cava, Neovim, Thunderbird, SourceGit and the Godot editor.
+One floating top bar of rounded islands, no bottom bar, **JetBrainsMono Nerd Font** everywhere. The colors come from a theme, and every part of the desktop switches together: window borders, bar, launcher, terminal, notifications, lock screen, password prompts, power menu, login screen, GTK apps, Papirus folder color, tray icons, prompt, btop, cava, Neovim, Thunderbird, Chrome's toolbar, SourceGit and the Godot editor.
 
 | Theme | Slug | Accent |
 |---|---|---|
@@ -327,6 +327,7 @@ Running apps reload right away. GTK apps that are already open pick up new color
 | GTK3 / GTK4 apps | `gtk3.css`, `gtk4.css` → `~/.config/gtk-*/gtk.css` |
 | Login screen | `sddm-theme.conf.user` → `/usr/share/sddm/themes/ember/theme.conf.user` |
 | Thunderbird | a color theme add-on → `~/.local/state/arch-snrs/thunderbird/`; a root service (`arch-snrs-thunderbird-theme.path`) points `/etc/thunderbird/policies/policies.json` at it, so that file stays root's |
+| Chrome | the background color → `~/.local/state/arch-snrs/chrome/color`; a root service (`arch-snrs-chrome-theme.path`) puts it in Chrome's policy file (`/etc/opt/chrome/policies/managed/arch-snrs-theme.json`), which stays root's. Chrome changes within seconds. Because of the policy, its menu says "Managed by your organization", and a theme picked in Chrome isn't used |
 | SourceGit | `sourcegit.json` → `~/.config/SourceGit/arch-snrs-theme.json` (its theme overrides: window colors, diff colors, commit graph lines), selected with the Dark theme (Light for a light theme) in `~/.config/SourceGit/preference.json` |
 | Tray icons | Papirus's panel icons recolored into `~/.local/share/icons/Papirus-Dark/*/panel` (GTK uses them before the system copy) |
 | Folder icons | the palette's `folder` color: links in `~/.local/share/icons/Papirus-Dark/*/places` to Papirus's colored folders (and their aliases, e.g. Public and Videos), like `papirus-folders` does system-wide (no password needed). Reopen file manager windows to see the new color |
