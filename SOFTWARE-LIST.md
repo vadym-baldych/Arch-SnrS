@@ -336,14 +336,27 @@ Set as the default for their file types by `scripts/default-apps.sh`.
 
 ## AI
 
-AI coding agents, and what they need.
+What AI coding agents need. The agents themselves are optional.
 
 | Package | What it is | Source |
 |---|---|---|
-| `claude-code` | Claude Code: Anthropic's AI coding agent in the terminal (`claude`) (**AUR**; Anthropic's official build, updated with the system instead of by itself) | `packages/aur.txt` |
-| `opencode` | OpenCode: open-source AI coding agent in the terminal (`opencode`); connects to any model provider, including models you run yourself (Ollama, llama.cpp, LM Studio, vLLM: anything with an OpenAI-compatible API) | `packages/pacman.txt` |
 | `bubblewrap` | Sandbox (`bwrap`) that AI coding agents run their commands in: writes only in the project, network only to allowed sites (Claude Code's `/sandbox`, VS Code's agent sandbox); unused until you turn one on | `packages/pacman.txt` |
 | `socat` | Relays a sandboxed command's allowed network traffic to the agent's filtering proxy (needed with `bubblewrap`) | `packages/pacman.txt` |
+
+### Optional AI CLIs
+
+Not installed by the installer: **Settings → CLIs** installs each with one click, or removes it with all its data (`settings/ai_clis.py`). Updates (`./update.sh`) only update the ones you have.
+
+| CLI package | What it is | Source |
+|---|---|---|
+| `claude-code` | Claude Code: Anthropic's coding agent (`claude`) (**AUR**; Anthropic's official build) | `settings/ai_clis.py` |
+| `opencode` | OpenCode: open-source coding agent (`opencode`); connects to any model provider, including models you run yourself (Ollama, llama.cpp, LM Studio, vLLM: anything with an OpenAI-compatible API) | `settings/ai_clis.py` |
+| `openai-codex` | Codex: OpenAI's coding agent (`codex`) | `settings/ai_clis.py` |
+| `github-copilot-cli-bin` | GitHub Copilot CLI (`copilot`) (**AUR**; GitHub's official build) | `settings/ai_clis.py` |
+| `antigravity-cli` | Antigravity CLI: Google's coding agent (`agy`) (**AUR**; Google's official build) | `settings/ai_clis.py` |
+| `grok-build-bin` | Grok Build: xAI's coding agent (`grok`) (**AUR**; xAI's official build) | `settings/ai_clis.py` |
+| `pi-coding-agent-bin` | Pi: small, extensible open-source coding agent for many models (`pi`) (**AUR**; the project's official build) | `settings/ai_clis.py` |
+| `hermes-agent` | Hermes Agent: Nous Research's open-source agent (`hermes`) (**AUR**, built from source) | `settings/ai_clis.py` |
 
 ## Game development
 

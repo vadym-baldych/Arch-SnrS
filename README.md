@@ -230,8 +230,9 @@ The top bar (Waybar) is a row of "islands". From left to right:
 - **Notion:** in the launcher, as notion.so in its own Chrome window (Notion has no Linux app).
 - **Git:** **SourceGit** (in the launcher) is the Git window: commit graph, staging by line or hunk, branches, merge, rebase, cherry-pick, stash, worktrees and blame. In the terminal, `lazygit` does the same with the keyboard. Git remembers your HTTPS login after the first push or pull, with no time limit (`credential.helper store`, set only if you have no credential helper; the password or token is saved in plain text in `~/.git-credentials`, readable only by you). To forget it, delete that file; to stop saving, run `git config --global --unset credential.helper`.
 - **Neovim (LazyVim):** `nvim` opens Neovim set up as [LazyVim](https://lazyvim.org). The first start downloads LazyVim and its plugins (pinned in `~/.config/nvim/lazy-lock.json`); `:Lazy` shows them and `:Lazy update` updates them, `:LazyExtras` adds language support, and `<space>gg` opens lazygit. Its colors follow the desktop theme (arch-theme writes `lua/plugins/arch-snrs-theme.lua`; restart Neovim after switching). To use another colorscheme, set LazyVim's `colorscheme` option in a file of your own in `lua/plugins`. `~/.config/nvim` is yours: the installer copies its starter config there once and never overwrites it (delete the folder to get the starter again at the next update). Nano stays the default `EDITOR`.
-- **Claude Code:** run `claude` in a project folder and sign in once. Type `/sandbox` to turn on its sandbox: the commands it runs can then write only inside the project and reach only websites you allow (it uses `bubblewrap` and `socat`, which are installed), and it asks you less often. Updates come with the system (`paru`).
-- **OpenCode:** `opencode` in a project folder is an AI coding agent like Claude Code that works with models you run yourself. Ollama (`127.0.0.1:11434`) and LM Studio (`127.0.0.1:1234`) on their default ports are found automatically. For another server with an OpenAI-compatible API (llama.cpp's `llama-server`, vLLM...), add it to `~/.config/opencode/opencode.json` with its address and model names:
+- **AI CLIs:** none is installed by default. **Settings → CLIs** installs Claude Code, OpenCode, Codex, GitHub Copilot, Antigravity, Grok, Pi or Hermes with one click, and removes them completely.
+- **Claude Code** (if installed): run `claude` in a project folder and sign in once. Type `/sandbox` to turn on its sandbox: the commands it runs can then write only inside the project and reach only websites you allow (it uses `bubblewrap` and `socat`, which are installed), and it asks you less often. Updates come with the system (`paru`).
+- **OpenCode** (if installed): `opencode` in a project folder is an AI coding agent like Claude Code that works with models you run yourself. Ollama (`127.0.0.1:11434`) and LM Studio (`127.0.0.1:1234`) on their default ports are found automatically. For another server with an OpenAI-compatible API (llama.cpp's `llama-server`, vLLM...), add it to `~/.config/opencode/opencode.json` with its address and model names:
 
   ```json
   {
@@ -259,7 +260,7 @@ Open with `SUPER + ,`, the ⚙ in the bar, or "Settings" in the launcher. It's a
 | Personalization | Wallpaper picker, **Theme & accent color**, **Default browser**, GTK theme/icons/cursor/fonts, Qt theme, **Dark style** switch, **Night light** switch |
 | Connectivity | **Wi-Fi**, **Bluetooth** and **SSH** switches, network connections (Wi-Fi, Ethernet, VPN), Bluetooth pairing |
 | Devices | **Displays**, volume slider, sound devices, **Mouse & touchpad**, keyboard config, **Keyboard shortcuts** |
-| System | **Users**, power mode (performance / balanced / power saver), package updates, **Update desktop config**, **System snapshots**, About this PC |
+| System | **Users**, power mode (performance / balanced / power saver), package updates, **Update desktop config**, **CLIs**, **System snapshots**, About this PC |
 
 **Displays:**
 - **Default:** every monitor starts at its highest resolution and, at that resolution, its highest refresh rate. Anything you set here overrides that for that monitor.
@@ -275,6 +276,12 @@ Open with `SUPER + ,`, the ⚙ in the bar, or "Settings" in the launcher. It's a
 **Keyboard shortcuts:** every shortcut, grouped like the cheat sheet. Click one and press the new key combination (while you do, your other shortcuts pause so the keys reach Settings; Esc cancels). Arrow, number and mouse shortcuts change as a group: you pick the modifier keys. If a combination is already taken, Settings offers to move it. Each changed shortcut has an undo button; **Reset all** goes back to the defaults. Changes apply immediately and are kept across updates in `~/.config/hypr/keybinds.lua`.
 
 **Users:** add a user (standard or administrator), delete a user (removes their home folder), change passwords. Actions that need admin rights ask for your password.
+
+**CLIs:** AI agents for the terminal. Each opens a terminal that shows the progress and asks for your password.
+- **Install** adds the package (from Arch's repos or the AUR). `./update.sh` and **Updates** keep the installed ones up to date; neither adds one you don't have.
+- **Remove** deletes the package, dependencies nothing else needs, and everything the tool keeps in its standard places: settings, login, chat history, caches, its background service, link handler, temporary files, downloaded packages. The dialog lists the folders first. This can't be undone.
+- **What stays:** files in your projects (`CLAUDE.md`, `.claude/`...), lines you added to your shell config, and anything in a folder you moved with a variable such as `CODEX_HOME`. VS Code extensions of the same tools share these folders, so removing the CLI signs them out too.
+- **From a terminal:** `settings/ai_clis.py list`, `install NAME`, `remove NAME`.
 
 **System snapshots:** save the system as it is now, and go back to it if an update or a change breaks something. Snapshots are only made when you press **Create snapshot**, never automatically. They need the system on Btrfs with its own subvolume, as archinstall sets it up.
 - **What's in one:** programs, drivers, system settings, users, saved Wi-Fi networks, Docker images and volumes, and the kernel files from `/boot`. Your home folder, logs and other drives are never part of it.
@@ -383,7 +390,7 @@ The package lists are plain text, one package per line:
 | `packages/hyprland.txt` | Hyprland ecosystem, bar, launcher, screenshots, clipboard, theme, Settings app libraries |
 | `packages/fonts.txt` | JetBrainsMono Nerd Font, Noto (incl. CJK and emoji), Liberation |
 | `packages/gaming.txt` | Steam, GameMode, MangoHud, Gamescope, 32-bit libraries |
-| `packages/aur.txt`, `gaming-aur.txt` | VS Code, Google Chrome, SourceGit, Claude Code, waypaper, Ukrainian dictionary, papirus-folders, ProtonUp-Qt |
+| `packages/aur.txt`, `gaming-aur.txt` | VS Code, Google Chrome, SourceGit, waypaper, Ukrainian dictionary, papirus-folders, ProtonUp-Qt |
 | `packages/fuzzel-arch-snrs/` | The launcher: fuzzel built with a small mouse patch ([MAINTAINING.md](MAINTAINING.md)) |
 | `packages/removed.txt` | Packages to uninstall (dropped from the lists) |
 
@@ -400,6 +407,7 @@ Drivers and audio/Bluetooth packages are chosen in `scripts/drivers.sh` and `scr
 | `drivers` | CPU microcode, GPU drivers by vendor; NVIDIA early KMS and GPU access in Docker containers |
 | `audio-bluetooth` | PipeWire + WirePlumber, BlueZ + Blueman (replaces jack2 and PulseAudio if present) |
 | `packages` | `packages/pacman.txt` + `packages/aur.txt` + the patched launcher |
+| `clis` | Updates the AI CLIs you installed in Settings → CLIs; never installs one |
 | `hyprland` | Hyprland ecosystem + fonts |
 | `gaming` | Gaming packages, GameMode group, keeps Proton prefixes of Steam libraries on NTFS drives on the Linux drive (`arch-snrs-steam-prefixes`), `stretch` (games at another aspect ratio, stretched to the screen) |
 | `dotfiles` | Symlinks `dotfiles/config/*` into `~/.config`, `dotfiles/home/*` into `~` and the files in `dotfiles/local/share` into `~/.local/share`; copies LazyVim's starter config to `~/.config/nvim` if there's none; git's `credential.helper store` if none is set; zsh as login shell |
@@ -424,7 +432,7 @@ dotfiles/local/share/      files linked one by one into ~/.local/share (tray ico
 themes/                    color themes: palettes, templates, arch-theme
 dotfiles/optional/         files enabled per machine (NVIDIA env)
 dotfiles/starter/nvim/     LazyVim starter config, copied once to ~/.config/nvim (yours after that)
-settings/                  Settings app + display layout logic and tests
+settings/                  Settings app, AI CLI installer/remover, display layout logic, and tests
 tests/                     repo checks (SOFTWARE-LIST.md in sync with the package lists; network/Bluetooth tray icons start once, side by side; Docker gets the GPU on NVIDIA PCs only; the kitty logo of `ff` moves with the text on resize; Proton prefixes of NTFS libraries move to the Linux drive; XWayland's main monitor is the Primary display)
 sddm/                      login screen theme and wallpaper sync
 snapshots/                 system snapshot helper and the polkit rules that let Settings run it

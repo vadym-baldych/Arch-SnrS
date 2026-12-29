@@ -114,7 +114,6 @@ docker-buildx       # `docker buildx`, the build backend docker build uses
 lazydocker          # Docker in the terminal: containers, logs, stats
 bubblewrap          # sandbox for AI agents' commands (Claude Code's /sandbox, VS Code agents)
 socat               # carries a sandboxed command's allowed network traffic (with bubblewrap)
-opencode            # OpenCode: AI coding agent in the terminal, works with local models (your own server)
 
 # --- Game development ---
 godot               # 2D/3D game engine and editor

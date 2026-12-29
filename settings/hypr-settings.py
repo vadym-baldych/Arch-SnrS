@@ -23,7 +23,8 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
-# display_layout.py and gtk_settings.py sit next to this file (sys.path[0] follows the symlink).
+# ai_clis.py, display_layout.py and gtk_settings.py sit next to this file (sys.path[0] follows the symlink).
+import ai_clis  # noqa: E402
 import display_layout as dl  # noqa: E402
 import gtk_settings  # noqa: E402
 
@@ -326,6 +327,7 @@ class SettingsWindow(Adw.ApplicationWindow):
                          default_width=720, default_height=780)
         self._loading = True
         self.profiles = []
+        self.cli_bin = None  # the CLIs page's content, once opened
         self._ssh_busy = False  # a pkexec systemctl for the SSH switch is running
         self.palette = load_palette()
         self.css = Gtk.CssProvider()
@@ -483,6 +485,8 @@ class SettingsWindow(Adw.ApplicationWindow):
                         "Pull the latest repo and re-apply it (keeps wallpaper, displays, audio)",
                         ["kitty", "--hold", "-e", os.path.join(REPO, "update.sh")],
                         password=True)
+        self.sub_row(g, "utilities-terminal-symbolic", "CLIs",
+                     "Install or completely remove AI tools for the terminal", self.open_clis)
         self.sub_row(g, "document-revert-symbolic", "System snapshots",
                      "Save the system as it is now, and go back to it later", self.open_snapshots)
         self.sub_row(g, "help-about-symbolic", "About this PC",
@@ -538,6 +542,7 @@ class SettingsWindow(Adw.ApplicationWindow):
             self.wifi.set_active(out(["nmcli", "radio", "wifi"]) == "enabled")
             self.bt.set_active("Powered: yes" in out(["bluetoothctl", "show"]))
             self.refresh_ssh()
+            self.refresh_clis()
             m = re.search(r"[\d.]+", out(["wpctl", "get-volume", "@DEFAULT_AUDIO_SINK@"]))
             if m:
                 self.vol.set_value(float(m.group()) * 100)
@@ -1407,6 +1412,88 @@ class SettingsWindow(Adw.ApplicationWindow):
                                 lambda: (self.toast(f"User {name} deleted"), self.reopen_users()))
 
         dialog.connect("response", on_response)
+        dialog.present(self)
+
+    # ---------- AI CLIs ----------
+
+    def open_clis(self):
+        self.cli_bin = Adw.Bin()
+        self.cli_state = None
+        self.refresh_clis()
+        self.nav.push(self.page("CLIs", self.cli_bin))
+
+    def refresh_clis(self):
+        """Redraw the page if what's installed changed."""
+        if self.cli_bin is None:
+            return
+        installed = ai_clis.installed_packages()
+        state = {name: ai_clis.package_of(cli, installed) for name, cli in ai_clis.CLIS.items()}
+        if state == self.cli_state:
+            return
+        self.cli_state = state
+        page = Adw.PreferencesPage()
+        page.add(Adw.PreferencesGroup(
+            description="AI agents that run in the terminal. Installing or removing one opens a terminal "
+                        "that shows the progress and asks for your password. "
+                        "System updates keep the installed ones up to date and never add others."))
+        for title, here in (("Installed", True), ("Available", False)):
+            names = [n for n in ai_clis.CLIS if bool(state[n]) == here]
+            if not names:
+                continue
+            g = Adw.PreferencesGroup(title=title)
+            page.add(g)
+            for name in names:
+                cli = ai_clis.CLIS[name]
+                row = Adw.ActionRow(use_markup=False, title=cli["title"],
+                                    subtitle=f"{cli['about']} · {cli['command']}")
+                row.add_prefix(icon("utilities-terminal-symbolic"))
+                button = Gtk.Button(label="Remove" if here else "Install", valign=Gtk.Align.CENTER)
+                if here:
+                    button.connect("clicked", lambda _b, n=name: self.remove_cli_dialog(n))
+                else:
+                    button.connect("clicked", lambda _b, n=name: self.run_cli_tool("install", n))
+                row.add_suffix(button)
+                g.add(row)
+        self.cli_bin.set_child(page)
+
+    def run_cli_tool(self, action, name, *options):
+        """Install or remove in a terminal; the page is redrawn when it closes
+        (or when you come back to this window)."""
+        english_layout()
+        try:
+            proc = Gio.Subprocess.new(["kitty", "-e", os.path.join(REPO, "settings", "ai_clis.py"),
+                                       "--window", action, name, *options], Gio.SubprocessFlags.NONE)
+        except GLib.Error as e:
+            self.toast(e.message)
+            return
+        self.cli_bin.set_sensitive(False)  # one at a time: pacman can't run twice
+
+        def done(p, res):
+            p.wait_finish(res)
+            self.cli_bin.set_sensitive(True)
+            self.refresh_clis()
+            if bool(self.cli_state[name]) == (action == "install"):
+                self.toast(f"{ai_clis.CLIS[name]['title']} "
+                           + ("installed" if action == "install" else "removed"))
+
+        proc.wait_async(None, done)
+
+    def remove_cli_dialog(self, name):
+        cli = ai_clis.CLIS[name]
+        paths = ai_clis.data_paths(cli, ai_clis.installed_packages())
+        home = os.path.expanduser("~")
+        body = ("Its settings, login, chat history and downloads are permanently deleted, "
+                "and sessions that are open now are closed.")
+        if paths:
+            body += "\n\n" + "\n".join(p.replace(home, "~", 1) if p.startswith(home) else p for p in paths)
+        if cli.get("note"):
+            body += "\n\n" + cli["note"]
+        dialog = Adw.AlertDialog(heading=f"Remove {cli['title']}?", body=body)
+        dialog.add_response("cancel", "Cancel")
+        dialog.add_response("remove", "Remove completely")
+        dialog.set_response_appearance("remove", Adw.ResponseAppearance.DESTRUCTIVE)
+        dialog.connect("response", lambda _d, r: self.run_cli_tool("remove", name, "--yes")
+                       if r == "remove" else None)
         dialog.present(self)
 
     # ---------- system snapshots ----------

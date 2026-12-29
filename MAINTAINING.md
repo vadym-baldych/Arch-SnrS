@@ -20,3 +20,14 @@ Each entry says what it is, why it exists, how to update it, and when it can go.
   3. Run `./install.sh packages`, then try the launcher: wheel, a small nudge, a real move, a click.
 - **Change only the patch:** update its SHA-256 and raise `pkgrel`, or PCs that have it won't rebuild. The numbers to tune: rows per wheel notch (the `1` / `-1` in the `matches_scroll()` calls), and `distance` and `rest_ms` in `hover_active()`.
 - **Drop it when:** fuzzel gets settings for this. Then install `fuzzel` again, with swap code in `scripts/packages.sh` that removes `fuzzel-arch-snrs` first (they conflict).
+
+## Lists that go out of date
+
+### AI CLIs (Settings → CLIs)
+
+- **What:** `CLIS` in `settings/ai_clis.py`: the package of each AI CLI, and the folders, keyring entries and services **Remove** deletes. Checked against each tool's docs, source or binary on 2026-12-29.
+- **Why:** pacman only knows the package's own files; what a tool writes in the home folder has to be listed by hand.
+- **If left alone:** a tool that moves its data leaves files behind after **Remove**; an AUR package that's renamed or dropped no longer installs or updates.
+- **Check:** every few months, and when a tool gets a new major version: its docs on config folders and uninstalling, and that the AUR packages are maintained (`paru -Si`). `grok-build-bin` calls itself the "legacy 1.0.x channel": switch if a package for 2.x takes over.
+- **Update:** edit `CLIS` (when switching packages, put the new one first and keep the old name after it, so existing installs are still recognized) and the table in SOFTWARE-LIST.md, then run `python3 settings/test_ai_clis.py` and `python3 tests/check_software_list.py`. List only folders that belong to that tool alone; use `shared` for others.
+- **Drop an entry when:** the tool is discontinued. First remove it from your PCs in Settings, which can't do it afterwards.

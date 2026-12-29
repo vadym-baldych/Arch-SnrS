@@ -4,6 +4,8 @@
 Installed: packages/*.txt (except removed.txt), `pacman_install` calls and
 `*_pkgs=(...)` / `*_pkgs+=(...)` arrays in scripts/*.sh, and paru-bin
 (scripts/aur.sh).
+Optional: the AI CLIs of Settings > CLIs (settings/ai_clis.py), in the table
+headed `| CLI package |`.
 Removed: packages/removed.txt and `pacman -R`/`-Rn`/`-Rns` calls in scripts/*.sh
 (not `-Rdd`: those swap a package for another and are documented as installs).
 Run: python3 tests/check_software_list.py   (exit code 1 on mismatch)
@@ -51,7 +53,7 @@ def script_packages(pattern):
     return names
 
 
-def package_rows(text):
+def package_rows(text, header="| Package |"):
     """Names in the first column of tables headed `| Package |`. Other tables
     (`| App |`: apps from their makers' downloads; `| Tool |`) aren't packages."""
     names, in_packages = set(), False
@@ -59,7 +61,7 @@ def package_rows(text):
     for line in text.splitlines():
         if not line.startswith("|"):
             in_packages = False  # a table ends at the first non-table line
-        elif line.startswith("| Package |"):
+        elif line.startswith(header):
             in_packages = True
         elif in_packages:
             m = row.match(line)
@@ -96,6 +98,17 @@ def main():
         problems.append(f"removed but missing from SOFTWARE-LIST.md > Removed: {name}")
     for name in sorted(doc_removed - removed):
         problems.append(f"in SOFTWARE-LIST.md > Removed but not removed anywhere: {name}")
+
+    sys.path.insert(0, os.path.join(ROOT, "settings"))
+    import ai_clis
+    optional = {cli["packages"][0] for cli in ai_clis.CLIS.values()}
+    doc_optional = package_rows(open(os.path.join(ROOT, "SOFTWARE-LIST.md")).read(), "| CLI package |")
+    for name in sorted(optional ^ doc_optional):
+        problems.append(f"in only one of settings/ai_clis.py and SOFTWARE-LIST.md > Optional AI CLIs: {name}")
+    # The installer must not install (or uninstall) what's chosen in Settings
+    every_build = {p for cli in ai_clis.CLIS.values() for p in cli["packages"]}
+    for name in sorted(every_build & (installed | removed)):
+        problems.append(f"optional in Settings > CLIs, but also in the installer's lists: {name}")
 
     if problems:
         print("\n".join(problems))

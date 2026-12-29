@@ -21,7 +21,7 @@ source "$ROOT/scripts/lib.sh"
 
 # drivers and audio-bluetooth come before packages: apps that need a JACK or
 # OpenGL provider must find PipeWire / the right GPU driver already installed.
-STEPS=(base aur drivers audio-bluetooth packages hyprland gaming dotfiles
+STEPS=(base aur drivers audio-bluetooth packages clis hyprland gaming dotfiles
        settings-app theme boot-menu default-apps services removals reload)
 
 # Everything runs inside main(), so bash has read this whole file before an
@@ -55,7 +55,7 @@ main() {
   [[ $# -gt 0 ]] && steps=("$@")
 
   local step file
-  AUR_FAILED=()  # filled by the packages and gaming steps
+  AUR_FAILED=()  # filled by the packages, clis and gaming steps
   for step in "${steps[@]}"; do
     file="$ROOT/scripts/$step.sh"
     [[ -f "$file" ]] || die "Unknown step: $step"
@@ -66,7 +66,7 @@ main() {
 
   if [[ ${#AUR_FAILED[@]} -gt 0 ]]; then
     warn "These AUR packages didn't install: ${AUR_FAILED[*]}"
-    warn "Retry with: ./install.sh packages   (or: paru -S ${AUR_FAILED[*]})"
+    warn "Retry with: ./install.sh packages clis   (or: paru -S ${AUR_FAILED[*]})"
   fi
   if [[ "$mode" == update ]]; then
     log "Update done."
