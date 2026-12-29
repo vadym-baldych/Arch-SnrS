@@ -9,6 +9,8 @@ installed by default. From a terminal:
     ai_clis.py install NAME
     ai_clis.py remove NAME        asks first, unless --yes
     ai_clis.py installed          package names, for scripts/clis.sh
+    ai_clis.py replace-old        swap packages of a dropped release line for
+                                  the current one, for scripts/clis.sh
 
 To add one, add it to CLIS and to SOFTWARE-LIST.md ("Optional AI CLIs").
 Where each keeps its data must be rechecked now and then: see MAINTAINING.md.
@@ -27,6 +29,8 @@ HOME = os.path.expanduser("~")
 
 # packages: the first is what gets installed; the others are builds of the same
 #   tool that conflict with it, so one of those counts as installed too.
+# old: those of them that stay on an old release line: updates replace them with
+#   the first. (Always follow a tool's newest releases, not a "stable" line.)
 # data: everything it keeps outside its package ({config}, {data}, {state} and
 #   {cache} are the XDG folders; * works). In /tmp only your own files count.
 # shared: like data, but kept while one of the named packages (or a command of
@@ -46,7 +50,7 @@ CLIS = {
         "packages": ["claude-code"],
         "data": ["~/.claude", "~/.claude.json", "~/.claude.json.*", "{data}/claude", "{state}/claude",
                  "{cache}/claude", "{cache}/claude-cli-nodejs", "{data}/claude-agent-proxy",
-                 "~/.local/bin/claude", "/tmp/claude", "/tmp/claude-*",
+                 "~/.local/bin/claude", "/tmp/claude", "/tmp/claude-*", "/tmp/cc-socks",
                  "{data}/applications/claude-code-url-handler.desktop",
                  # its link to the Chrome extension, per browser
                  "{config}/*/NativeMessagingHosts/com.anthropic.claude_code_browser_extension.json",
@@ -91,7 +95,8 @@ CLIS = {
     },
     "grok": {
         "title": "Grok", "about": "xAI's coding agent (Grok Build)", "command": "grok",
-        "packages": ["grok-build-bin", "grok-build"],
+        "packages": ["grok-build-cli-bin", "grok-build-bin", "grok-build", "grok-build-git"],
+        "old": ["grok-build-bin", "grok-build", "grok-build-git"],  # 1.x
         "data": ["~/.grok", "/tmp/grok.log", "/tmp/grok-*"],
         "sessions": ("~/.grok/sessions/*/*", "/tmp/sessions"),
         "root": ["/etc/grok"],
@@ -192,6 +197,12 @@ def data_paths(cli, installed):
             if path.startswith("/tmp/") and os.lstat(path).st_uid != os.getuid():
                 continue
             found.append(path)
+    # Commands a tool's own installer or updater linked to its folder
+    for link in sorted(glob.glob(os.path.join(HOME, ".local/bin/*"))):
+        if os.path.islink(link) and link not in found:
+            target = os.path.join(os.path.dirname(link), os.readlink(link))
+            if any(os.path.normpath(target).startswith(p + "/") for p in found):
+                found.append(link)
     return found
 
 
@@ -314,6 +325,22 @@ def cached_packages(package, folder="/var/cache/pacman/pkg"):
         return []
 
 
+def replace_old(cli, installed):
+    """Swap a package of an old release line for the current one. Its data stays."""
+    have = package_of(cli, installed)
+    if have not in cli.get("old", []):
+        return True
+    new = cli["packages"][0]
+    log(f"{cli['title']}: replacing {have} with {new}")
+    # They conflict, and --noconfirm alone never removes a conflicting package.
+    # --useask answers yes to that, in the transaction that installs the new
+    # one: if it doesn't build, the old one stays.
+    if run(["paru", "-S", "--noconfirm", "--useask", "--removemake", new]):
+        return True
+    warn(f"{new} didn't install (see above); keeping {have}")
+    return False
+
+
 def install(cli):
     have = package_of(cli, installed_packages())
     if have:
@@ -384,6 +411,8 @@ def remove(cli, ask=True):
         forget_handler(cli["handler"])
     for name in cli["packages"]:
         gone.append(delete(expand(f"{{cache}}/paru/clone/{name}")))
+    # Downloads of the package, and of the dependencies that went with it
+    for name in sorted({*cli["packages"], *(installed - installed_packages() if package else ())}):
         cached = cached_packages(name)
         if cached:
             gone.append(run(["sudo", "rm", "-f", "--", *cached]))
@@ -393,7 +422,7 @@ def remove(cli, ask=True):
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         except (OSError, subprocess.TimeoutExpired):
             pass
-    parents = {os.path.dirname(expand(p)) for p in cli.get("shared", {}) if p.startswith("~/.gemini/")}
+    parents = {os.path.dirname(expand(p)) for p in cli.get("shared", {}) if p.startswith(("~/.gemini/", "{cache}/Microsoft/"))}
     parents |= {expand(p) for p in cli.get("sessions", ())[1:]}
     for path in parents:
         try:
@@ -419,6 +448,9 @@ def main(argv):
         installed = installed_packages()
         print("\n".join(filter(None, (package_of(c, installed) for c in CLIS.values()))))
         return 0
+    if args == ["replace-old"]:
+        installed = installed_packages()
+        return 0 if all([replace_old(c, installed) for c in CLIS.values()]) else 1
     if len(args) == 2 and args[0] in ("install", "remove") and args[1] in CLIS:
         if os.getuid() == 0:
             warn("Run this as your user, not root.")

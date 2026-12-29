@@ -94,6 +94,15 @@ class Remove(Case):
             self.assertTrue(self.remove("codex"))
         self.assertIn("sudo pacman -D --asexplicit ripgrep\n", self.calls())
 
+    def test_downloads_of_removed_dependencies_go_too(self):
+        self.installed("openai-codex", "uv", "git")
+        looked_up = []
+        with mock.patch.object(ai_clis, "installed_packages", side_effect=[{"openai-codex", "uv", "git"}, {"git"}]), \
+                mock.patch.object(ai_clis, "cached_packages", side_effect=lambda n: looked_up.append(n) or []):
+            self.assertTrue(self.remove("codex"))
+        self.assertIn("uv", looked_up)
+        self.assertNotIn("git", looked_up)
+
     def test_nothing_is_deleted_when_cancelled_or_failed(self):
         self.installed("grok-build")
         self.write(".grok/auth.json")
@@ -132,6 +141,15 @@ class Remove(Case):
         self.assertFalse(self.has(".grok"))
         self.assertTrue(self.has("dotfiles/grok/config.toml"))
 
+    def test_commands_linked_to_its_folder(self):
+        self.write(".grok/bin/agent-host")
+        self.write(".local/bin/mine")
+        for name, target in (("agent", "../../.grok/bin/agent-host"), ("other", "mine")):
+            os.symlink(target, os.path.join(self.home, ".local/bin", name))
+        self.installed("grok-build-cli-bin")
+        self.assertTrue(self.remove("grok"))
+        self.assertEqual(sorted(os.listdir(os.path.join(self.home, ".local/bin"))), ["mine", "other"])
+
     def test_read_only_folders(self):
         self.write(".hermes/pkg/sub/file")
         for path in (".hermes/pkg/sub", ".hermes/pkg"):
@@ -152,7 +170,7 @@ class Remove(Case):
     def test_everything_claude_code_leaves(self):
         """Every kind of file found on a PC that used it."""
         gone = [".claude/projects/x.jsonl", ".claude.json", ".claude.json.backup.1", ".cache/claude-cli-nodejs/log",
-                ".local/share/applications/claude-code-url-handler.desktop", "../tmp/claude-1000/x",
+                ".local/share/applications/claude-code-url-handler.desktop", "../tmp/claude-1000/x", "../tmp/cc-socks/x",
                 ".config/google-chrome/NativeMessagingHosts/com.anthropic.claude_code_browser_extension.json",
                 ".config/BraveSoftware/Brave-Browser/NativeMessagingHosts/"
                 "com.anthropic.claude_code_browser_extension.json"]
@@ -230,6 +248,14 @@ class Rest(Case):
     def test_installs_the_first_package_once(self):
         self.assertTrue(ai_clis.install(ai_clis.CLIS["copilot"]))
         self.assertIn("paru -S --needed --noconfirm --removemake github-copilot-cli-bin\n", self.calls())
+
+    def test_old_release_line_is_replaced(self):
+        self.installed("grok-build-bin", "openai-codex-bin")
+        self.write(".grok/auth.json")
+        self.assertEqual(ai_clis.main(["replace-old"]), 0)
+        self.assertEqual([c for c in self.calls().splitlines() if c.startswith("paru")],
+                         ["paru -S --noconfirm --useask --removemake grok-build-cli-bin"])
+        self.assertTrue(self.has(".grok/auth.json"))
 
     def test_other_build_counts_as_installed(self):
         self.installed("openai-codex-bin")

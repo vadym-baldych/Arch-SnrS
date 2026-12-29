@@ -354,7 +354,7 @@ Not installed by the installer: **Settings → CLIs** installs each with one cli
 | `openai-codex` | Codex: OpenAI's coding agent (`codex`) | `settings/ai_clis.py` |
 | `github-copilot-cli-bin` | GitHub Copilot CLI (`copilot`) (**AUR**; GitHub's official build) | `settings/ai_clis.py` |
 | `antigravity-cli` | Antigravity CLI: Google's coding agent (`agy`) (**AUR**; Google's official build) | `settings/ai_clis.py` |
-| `grok-build-bin` | Grok Build: xAI's coding agent (`grok`) (**AUR**; xAI's official build) | `settings/ai_clis.py` |
+| `grok-build-cli-bin` | Grok Build 2.x: xAI's coding agent (`grok`) (**AUR**; xAI's official build) | `settings/ai_clis.py` |
 | `pi-coding-agent-bin` | Pi: small, extensible open-source coding agent for many models (`pi`) (**AUR**; the project's official build) | `settings/ai_clis.py` |
 | `hermes-agent` | Hermes Agent: Nous Research's open-source agent (`hermes`) (**AUR**, built from source) | `settings/ai_clis.py` |
 

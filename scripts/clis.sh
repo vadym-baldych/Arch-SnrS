@@ -2,6 +2,7 @@
 # AI CLIs (Claude Code, Codex...): update the ones that are installed. This never
 # installs one: that's up to you, in Settings > CLIs (settings/ai_clis.py).
 
+python3 "$ROOT/settings/ai_clis.py" replace-old || true  # it warned
 mapfile -t clis < <(python3 "$ROOT/settings/ai_clis.py" installed | sed '/^$/d')
 if [[ ${#clis[@]} -eq 0 ]]; then
   log "No AI CLIs installed (add them in Settings > CLIs)"
