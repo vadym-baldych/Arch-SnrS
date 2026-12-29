@@ -4,7 +4,7 @@
 
 * {
   font-family: "JetBrainsMono Nerd Font";
-  font-size: 12.5px;
+  font-size: 15px;  /* GTK rounds letter widths to whole pixels: 14px is no wider than 12.5px */
   font-weight: 600;
   min-height: 0;
   border: none;
@@ -64,7 +64,7 @@ tooltip label { color: @fg; }
   font-family: "JetBrainsMono Nerd Font Propo";
   padding: 0;
   min-width: 34px;
-  font-size: 15px;
+  font-size: 17px;
 }
 #custom-logo { color: @accent; }
 
