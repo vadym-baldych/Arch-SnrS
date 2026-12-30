@@ -23,6 +23,7 @@ case "$name $*" in
   "pacman -Qlq "*) echo "$T/pkg/bin/tool" ;;
   "pacman -Rs --print "*) printf '%s\n' "${@: -1}" ripgrep uv ;;
   "pacman -T "*) ! grep -qx "$2" "$T/missing" 2>/dev/null ;;
+  "curl "*redirect_url*) cat "$T/latest" 2>/dev/null ;;
   "curl "*) [[ ! -e "$T/offline" ]] && cp "$T/script" "${@: -2:1}" ;;
   "sudo -v") [[ ! -e "$T/no-password" ]] ;;
   "sudo pacman -Rns "*) [[ ! -e "$T/pacman-fails" ]] ;;
@@ -360,6 +361,26 @@ class Rest(Case):
         self.vendor("codex", "exit 1")
         self.assertEqual(ai_clis.main(["update", "codex"]), 1)
         self.assertEqual(ai_clis.main(["update", "claude"]), 0)
+
+    def test_check(self):
+        codex = ai_clis.CLIS["codex"]
+        self.vendor("codex", "echo codex-cli 0.99.0")
+        self.assertEqual(ai_clis.check(codex), ("0.99.0", None, None))  # offline
+        for latest, fresh in (("0.99.0", True), ("0.100.0", False), ("0.98.5", True)):
+            self.write("../latest", f'{{"name": "9.9.9",\n "tag_name": "rust-v{latest}"}}\n')
+            self.assertEqual(ai_clis.check(codex), ("0.99.0", latest, fresh))
+        self.vendor("codex", "exit 1")
+        self.assertIsNone(ai_clis.check(codex)[2])
+        self.vendor("copilot", "echo GitHub Copilot CLI 1.0.129.")
+        self.write("../latest", "\nhttps://github.com/github/copilot-cli/releases/tag/v1.0.130")
+        self.assertEqual(ai_clis.check(ai_clis.CLIS["copilot"]), ("1.0.129", "1.0.130", False))
+
+    def test_check_follows_claudes_channel(self):
+        self.write("../latest", "2.1.352\n")
+        ai_clis.latest_version(ai_clis.CLIS["claude"])
+        self.write(".claude/settings.json", '{"autoUpdatesChannel": "stable"}')
+        ai_clis.latest_version(ai_clis.CLIS["claude"])
+        self.assertEqual(re.findall(r"claude-code-releases/(\w+)", self.calls()), ["latest", "stable"])
 
     def test_update_never_installs(self):
         self.assertFalse(ai_clis.update(ai_clis.CLIS["codex"]))

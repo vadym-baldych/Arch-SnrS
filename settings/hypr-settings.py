@@ -14,6 +14,7 @@ import shutil
 import socket
 import subprocess
 import sys
+import threading
 import time
 
 import cairo
@@ -1419,8 +1420,9 @@ class SettingsWindow(Adw.ApplicationWindow):
     def open_clis(self):
         self.cli_bin = Adw.Bin()
         self.cli_state = None
+        self.cli_page = self.page("CLIs", self.cli_bin)
+        self.nav.push(self.cli_page)
         self.refresh_clis()
-        self.nav.push(self.page("CLIs", self.cli_bin))
 
     def refresh_clis(self):
         """Redraw the page if what's installed changed."""
@@ -1431,6 +1433,7 @@ class SettingsWindow(Adw.ApplicationWindow):
         if state == self.cli_state:
             return
         self.cli_state = state
+        self.cli_status = {}  # name: its version label and Update button
         page = Adw.PreferencesPage()
         page.add(Adw.PreferencesGroup(
             description="AI agents that run in the terminal, installed with their makers' own installers. "
@@ -1452,13 +1455,35 @@ class SettingsWindow(Adw.ApplicationWindow):
                 if here:
                     update = Gtk.Button(label="Update", valign=Gtk.Align.CENTER)
                     update.connect("clicked", lambda _b, n=name: self.run_cli_tool("update", n))
+                    status = Gtk.Label(css_classes=["dim-label", "caption"])
+                    row.add_suffix(status)
                     row.add_suffix(update)
+                    self.cli_status[name] = (status, update)
                     button.connect("clicked", lambda _b, n=name: self.remove_cli_dialog(n))
                 else:
                     button.connect("clicked", lambda _b, n=name: self.run_cli_tool("install", n))
                 row.add_suffix(button)
                 g.add(row)
         self.cli_bin.set_child(page)
+        for name in self.cli_status:
+            self.check_cli(name)
+
+    def check_cli(self, name):
+        """Show whether it's up to date. Asks its maker's site, so only while
+        the CLIs page is open."""
+        if name not in self.cli_status or self.nav.get_visible_page() is not self.cli_page:
+            return
+        status, update = self.cli_status[name]
+        status.set_label("Checking…")
+
+        def show(result):
+            status.set_label(ai_clis.check_text(*result))
+            for widget, css, on in ((status, "success", result[2] is True), (status, "accent", result[2] is False),
+                                    (status, "dim-label", result[2] is None),
+                                    (update, "suggested-action", result[2] is False)):
+                (widget.add_css_class if on else widget.remove_css_class)(css)
+
+        threading.Thread(target=lambda: GLib.idle_add(show, ai_clis.check(ai_clis.CLIS[name])), daemon=True).start()
 
     def run_cli_tool(self, action, name, *options):
         """Install, update or remove in a terminal; the page is redrawn when it closes
@@ -1476,6 +1501,8 @@ class SettingsWindow(Adw.ApplicationWindow):
             p.wait_finish(res)
             self.cli_bin.set_sensitive(True)
             self.refresh_clis()
+            if action == "update":
+                self.check_cli(name)
             if action != "update" and bool(self.cli_state[name]) == (action == "install"):
                 self.toast(f"{ai_clis.CLIS[name]['title']} "
                            + ("installed" if action == "install" else "removed"))

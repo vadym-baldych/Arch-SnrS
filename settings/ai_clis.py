@@ -7,6 +7,7 @@ step (scripts/clis.sh) uses it to update the ones that are installed. None is
 installed by default. From a terminal:
 
     ai_clis.py list               what there is, and what's installed
+    ai_clis.py check              are the installed ones up to date?
     ai_clis.py install NAME
     ai_clis.py update NAME
     ai_clis.py update-all         every installed one, for scripts/clis.sh
@@ -23,6 +24,7 @@ Where each keeps its data must be rechecked now and then: see MAINTAINING.md.
 """
 import contextlib
 import glob
+import json
 import os
 import re
 import shutil
@@ -39,6 +41,8 @@ HOME = os.path.expanduser("~")
 #   command in ~/.local/bin; `link` is for one that doesn't: what to link there.
 #   (Always follow a tool's newest release line, not a "stable" one.)
 # update: the arguments that make the command update itself.
+# latest: where its newest version is published (the address its own installer
+#   reads), and a pattern to find it there or in the address that redirects to.
 # needs: packages the script or the tool can't do without.
 # packages: Arch and AUR packages of the same tool. They were installed here
 #   before; updates replace them with the maker's build and keep the data.
@@ -56,10 +60,15 @@ HOME = os.path.expanduser("~")
 # units: systemd services it can create for itself.
 ANTIGRAVITY_APPS = ["antigravity", "antigravity-ide", "antigravity-bin", "antigravity-ide-bin",
                     "antigravity-appimage"]
+VERSION = r"(\d+\.\d+\.\d+)"
+JSON_VERSION = r'"version":\s*"(\d+\.\d+\.\d+)"'
+GITHUB_TAG = r"/releases/tag/v(\d+\.\d+\.\d+)"
 CLIS = {
     "claude": {
         "title": "Claude Code", "about": "Anthropic's coding agent", "command": "claude",
         "script": "https://claude.ai/install.sh", "update": ["update"],
+        "latest": ("https://downloads.claude.ai/claude-code-releases/latest",
+                   VERSION),
         "packages": ["claude-code"],
         "data": ["~/.claude", "~/.claude.json", "~/.claude.json.*", "{data}/claude", "{state}/claude",
                  "{cache}/claude", "{cache}/claude-cli-nodejs", "{data}/claude-agent-proxy",
@@ -75,6 +84,8 @@ CLIS = {
     "opencode": {
         "title": "OpenCode", "about": "Open-source agent for any model, also local ones", "command": "opencode",
         "script": "https://opencode.ai/install", "update": ["upgrade"],
+        "latest": ("https://opencode.ai/update/api/latest/cli/npm",
+                   JSON_VERSION),
         "args": ["--no-modify-path"], "link": "~/.opencode/bin/opencode",
         "packages": ["opencode", "opencode-bin"],
         "data": ["{config}/opencode", "{data}/opencode", "{state}/opencode", "{cache}/opencode", "~/.opencode",
@@ -84,6 +95,8 @@ CLIS = {
     "codex": {
         "title": "Codex", "about": "OpenAI's coding agent", "command": "codex",
         "script": "https://chatgpt.com/codex/install.sh", "update": ["update"],
+        "latest": ("https://releases.openai.com/codex/channels/latest",
+                   r'"tag_name":\s*"rust-v(\d+\.\d+\.\d+)"'),
         "packages": ["openai-codex", "openai-codex-bin"],
         "data": ["~/.codex", "{cache}/codex-runtimes", "/tmp/codex-*", "/tmp/codex_*"],
         "root": ["/etc/codex"],
@@ -93,6 +106,8 @@ CLIS = {
     "copilot": {
         "title": "GitHub Copilot", "about": "GitHub's coding agent", "command": "copilot",
         "script": "https://gh.io/copilot-install", "update": ["update"],
+        "latest": ("https://github.com/github/copilot-cli/releases/latest",
+                   GITHUB_TAG),
         "packages": ["github-copilot-cli-bin", "github-copilot-cli"],
         "data": ["~/.local/bin/copilot", "~/.copilot", "{config}/.copilot", "{state}/.copilot", "{cache}/copilot", "/tmp/copilot-*"],
         "shared": {"{cache}/Microsoft/DeveloperTools": ["visual-studio-code-bin", "code"]},  # a device ID
@@ -102,6 +117,8 @@ CLIS = {
     "antigravity": {
         "title": "Antigravity", "about": "Google's coding agent", "command": "agy",
         "script": "https://antigravity.google/cli/install.sh", "update": ["update"],
+        "latest": ("https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/linux_amd64.json",
+                   JSON_VERSION),
         "packages": ["antigravity-cli"],
         "data": ["~/.gemini/antigravity-cli", "~/.local/bin/agy", "/tmp/agy-*"],
         "shared": {"{cache}/antigravity": ANTIGRAVITY_APPS, "~/.gemini/config": ANTIGRAVITY_APPS, "~/.gemini/antigravity": ANTIGRAVITY_APPS,
@@ -114,6 +131,8 @@ CLIS = {
     "grok": {
         "title": "Grok", "about": "xAI's coding agent (Grok Build)", "command": "grok",
         "script": "https://x.ai/cli/unified/install.sh", "update": ["update"],
+        "latest": ("https://x.ai/cli/unified/latest",
+                   VERSION),
         # x.ai/cli/install.sh, without unified/, is the old 1.x line
         "packages": ["grok-build-cli-bin", "grok-build-bin", "grok-build", "grok-build-git"],
         "data": ["~/.grok", "/tmp/grok.log", "/tmp/grok-*"],
@@ -123,6 +142,8 @@ CLIS = {
     "pi": {
         "title": "Pi", "about": "Small, extensible open-source agent for many models", "command": "pi",
         "script": "https://pi.dev/install.sh", "update": ["update"],
+        "latest": ("https://pi.dev/api/installer/releases/latest",
+                   JSON_VERSION),
         "needs": ["nodejs", "npm"], "package_first": True,
         "packages": ["pi-coding-agent-bin", "pi-coding-agent", "pi-bin", "pi-coding-agent-git"],
         # ~/.pi today; the others are the layout Pi's tools are moving to
@@ -133,6 +154,8 @@ CLIS = {
         "title": "Hermes", "about": "Nous Research's agent. A large download (2 GB)",
         "command": "hermes",
         "script": "https://hermes-agent.nousresearch.com/install.sh", "update": ["update"],
+        "latest": ("https://github.com/NousResearch/hermes-agent/releases/latest",
+                   GITHUB_TAG),
         "args": ["--non-interactive"],
         "needs": ["git", "libatomic"],  # its own Node.js needs libatomic
         "packages": ["hermes-agent", "hermes-agent-bin", "python-hermes-agent"],
@@ -188,6 +211,51 @@ def command_path(cli):
 def installed_as(cli, installed):
     """"vendor" (its maker's build), the name of its package, or None."""
     return "vendor" if os.access(command_path(cli), os.X_OK) else package_of(cli, installed)
+
+
+def find_version(pattern, text):
+    m = re.search(pattern, text)
+    return m.group(1) if m else None
+
+
+def current_version(cli):
+    """The installed version, or None if the command doesn't tell."""
+    path = command_path(cli)
+    try:
+        text = subprocess.run([path if os.access(path, os.X_OK) else cli["command"], "--version"],
+                              capture_output=True, text=True, errors="replace", check=False, timeout=30,
+                              stdin=subprocess.DEVNULL, env=os.environ | {"NODE_DISABLE_COMPILE_CACHE": "1"}).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return find_version(VERSION, text)
+
+
+def latest_version(cli):
+    """The newest published version, or None if that can't be read (offline)."""
+    url, pattern = cli["latest"]
+    if cli["command"] == "claude":  # it has a slower channel too, set in its settings
+        with contextlib.suppress(OSError, ValueError, AttributeError):
+            with open(expand("~/.claude/settings.json")) as f:
+                if json.load(f).get("autoUpdatesChannel") == "stable":
+                    url = os.path.dirname(url) + "/stable"
+    return find_version(pattern, output(["curl", "-fsS", "--proto", "=https", "--max-time", "15",
+                                         "-w", "\n%{redirect_url}", url]))
+
+
+def check(cli):
+    """(installed version, newest version, whether it's up to date). The last
+    is None if either is unknown."""
+    current, latest = current_version(cli), latest_version(cli)
+    if not current or not latest:
+        return current, latest, None
+    number = [tuple(map(int, v.split("."))) for v in (current, latest)]
+    return current, latest, number[0] >= number[1]
+
+
+def check_text(current, latest, fresh):
+    if fresh is None:
+        return f"{current} · couldn't check" if current else "Couldn't check"
+    return f"{current} · up to date" if fresh else f"{current} → {latest} available"
 
 
 def expand(path):
@@ -605,6 +673,12 @@ def main(argv):
         installed = installed_packages()
         for name, cli in CLIS.items():
             print(f"{name:12} {installed_as(cli, installed) or '-':24} {cli['title']}: {cli['about']}")
+        return 0
+    if args == ["check"]:
+        installed = installed_packages()
+        for name, cli in CLIS.items():
+            if installed_as(cli, installed):
+                print(f"{name:12} {check_text(*check(cli))}")
         return 0
     if args == ["update-all"] and os.getuid() != 0:
         return 0 if update_all() else 1

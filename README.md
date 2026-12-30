@@ -279,10 +279,11 @@ Open with `SUPER + ,`, the ⚙ in the bar, or "Settings" in the launcher. It's a
 
 **CLIs:** AI agents for the terminal. Each button opens a terminal that shows the progress.
 - **Install** runs the maker's own install script, which puts the newest release in your home folder. These scripts aren't pinned or checked by this repo, unlike its other downloads: you trust the maker's website. Changes they make to your shell's startup files are undone (`~/.local/bin` is already in `PATH`).
+- **Up to date?** Next to each installed tool is its version, and the newer one if there is one (its **Update** button is then highlighted). This is checked on the makers' sites only when you open the CLIs page, and again after an update there.
 - **Update** runs the tool's own updater. Claude Code, GitHub Copilot and Antigravity also update themselves while you use them. `./update.sh` and **Updates** update all the installed ones, never add one, and replace a package from an older install with the maker's build (settings and login stay).
 - **Remove** deletes the tool and everything it keeps in its standard places: settings, login, all sessions and chat history, caches, its background service, link handler, temporary files, downloaded packages. The dialog lists the folders first. This can't be undone.
 - **What stays:** files in your projects (`CLAUDE.md`, `.claude/`...), lines you added to your shell config, and anything in a folder you moved with a variable such as `CODEX_HOME`. VS Code extensions of the same tools share these folders, so removing the CLI signs them out too.
-- **From a terminal:** `settings/ai_clis.py list`, `install NAME`, `update NAME`, `update-all`, `remove NAME`.
+- **From a terminal:** `settings/ai_clis.py list`, `check`, `install NAME`, `update NAME`, `update-all`, `remove NAME`.
 
 **System snapshots:** save the system as it is now, and go back to it if an update or a change breaks something. Snapshots are only made when you press **Create snapshot**, never automatically. They need the system on Btrfs with its own subvolume, as archinstall sets it up.
 - **What's in one:** programs, drivers, system settings, users, saved Wi-Fi networks, Docker images and volumes, and the kernel files from `/boot`. Your home folder, logs and other drives are never part of it.
