@@ -25,9 +25,9 @@ Each entry says what it is, why it exists, how to update it, and when it can go.
 
 ### AI CLIs (Settings → CLIs)
 
-- **What:** `CLIS` in `settings/ai_clis.py`: the package of each AI CLI, and the folders, keyring entries and services **Remove** deletes. Checked against each tool's docs, source or binary on 2026-12-29.
-- **Why:** pacman only knows the package's own files; what a tool writes in the home folder has to be listed by hand.
-- **If left alone:** a tool that moves its data leaves files behind after **Remove**; an AUR package that's renamed or dropped no longer installs or updates.
-- **Check:** every few months, and when a tool gets a new major version: its docs on config folders and uninstalling, and that the AUR packages are maintained (`paru -Si`). Follow the newest release line, not a "stable" one: vendors start new lines under another package (Grok 2.x is `grok-build-cli-bin`, while `grok-build-bin` stays on 1.x).
-- **Update:** edit `CLIS` (when switching packages, put the new one first and keep the old name after it, so existing installs are still recognized; list it under `old` too and updates swap it) and the table in SOFTWARE-LIST.md, then run `python3 settings/test_ai_clis.py` and `python3 tests/check_software_list.py`. List only folders that belong to that tool alone; use `shared` for others.
+- **What:** `CLIS` in `settings/ai_clis.py`: the maker's install script and update command of each AI CLI, and the folders, keyring entries and services **Remove** deletes. Scripts run and checked in Arch containers on 2026-12-30.
+- **Why:** the scripts aren't pinned (see CLAUDE.md), so they can change at any time, and nothing else knows which files a tool writes in the home folder.
+- **If left alone:** a tool that moves its data leaves files behind after **Remove**; a script that moves, asks a question, or puts its command outside `~/.local/bin` no longer installs. A script that edits another shell startup file than those in `SHELL_FILES` leaves its lines there.
+- **Check:** every few months, and when a tool gets a new major version: its docs on installing, config folders and uninstalling; in an Arch container, install, update and remove it, and compare the home folder before and after. Follow the newest release line, not a "stable" one: vendors start new lines under another address (Grok 2.x is `x.ai/cli/unified/install.sh`, while `x.ai/cli/install.sh` stays on 1.x).
+- **Update:** edit `CLIS` (keep the names in `packages`: a PC that skipped updates may still have one, and updates replace it with the maker's build) and the table in SOFTWARE-LIST.md, then run `python3 settings/test_ai_clis.py` and `python3 tests/check_software_list.py`. List only folders that belong to that tool alone; use `shared` for others.
 - **Drop an entry when:** the tool is discontinued. First remove it from your PCs in Settings, which can't do it afterwards.

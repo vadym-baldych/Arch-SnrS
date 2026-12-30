@@ -230,8 +230,8 @@ The top bar (Waybar) is a row of "islands". From left to right:
 - **Notion:** in the launcher, as notion.so in its own Chrome window (Notion has no Linux app).
 - **Git:** **SourceGit** (in the launcher) is the Git window: commit graph, staging by line or hunk, branches, merge, rebase, cherry-pick, stash, worktrees and blame. In the terminal, `lazygit` does the same with the keyboard. Git remembers your HTTPS login after the first push or pull, with no time limit (`credential.helper store`, set only if you have no credential helper; the password or token is saved in plain text in `~/.git-credentials`, readable only by you). To forget it, delete that file; to stop saving, run `git config --global --unset credential.helper`.
 - **Neovim (LazyVim):** `nvim` opens Neovim set up as [LazyVim](https://lazyvim.org). The first start downloads LazyVim and its plugins (pinned in `~/.config/nvim/lazy-lock.json`); `:Lazy` shows them and `:Lazy update` updates them, `:LazyExtras` adds language support, and `<space>gg` opens lazygit. Its colors follow the desktop theme (arch-theme writes `lua/plugins/arch-snrs-theme.lua`; restart Neovim after switching). To use another colorscheme, set LazyVim's `colorscheme` option in a file of your own in `lua/plugins`. `~/.config/nvim` is yours: the installer copies its starter config there once and never overwrites it (delete the folder to get the starter again at the next update). Nano stays the default `EDITOR`.
-- **AI CLIs:** none is installed by default. **Settings → CLIs** installs Claude Code, OpenCode, Codex, GitHub Copilot, Antigravity, Grok, Pi or Hermes with one click, and removes them completely.
-- **Claude Code** (if installed): run `claude` in a project folder and sign in once. Type `/sandbox` to turn on its sandbox: the commands it runs can then write only inside the project and reach only websites you allow (it uses `bubblewrap` and `socat`, which are installed), and it asks you less often. Updates come with the system (`paru`).
+- **AI CLIs:** none is installed by default. **Settings → CLIs** installs Claude Code, OpenCode, Codex, GitHub Copilot, Antigravity, Grok, Pi or Hermes with one click, using their makers' own installers, and updates or completely removes them.
+- **Claude Code** (if installed): run `claude` in a project folder and sign in once. Type `/sandbox` to turn on its sandbox: the commands it runs can then write only inside the project and reach only websites you allow (it uses `bubblewrap` and `socat`, which are installed), and it asks you less often. It updates itself in the background; the new version is used from the next start.
 - **OpenCode** (if installed): `opencode` in a project folder is an AI coding agent like Claude Code that works with models you run yourself. Ollama (`127.0.0.1:11434`) and LM Studio (`127.0.0.1:1234`) on their default ports are found automatically. For another server with an OpenAI-compatible API (llama.cpp's `llama-server`, vLLM...), add it to `~/.config/opencode/opencode.json` with its address and model names:
 
   ```json
@@ -277,11 +277,12 @@ Open with `SUPER + ,`, the ⚙ in the bar, or "Settings" in the launcher. It's a
 
 **Users:** add a user (standard or administrator), delete a user (removes their home folder), change passwords. Actions that need admin rights ask for your password.
 
-**CLIs:** AI agents for the terminal. Each opens a terminal that shows the progress and asks for your password.
-- **Install** adds the package (from Arch's repos or the AUR). `./update.sh` and **Updates** keep the installed ones up to date; neither adds one you don't have.
-- **Remove** deletes the package, dependencies nothing else needs, and everything the tool keeps in its standard places: settings, login, chat history, caches, its background service, link handler, temporary files, downloaded packages. The dialog lists the folders first. This can't be undone.
+**CLIs:** AI agents for the terminal. Each button opens a terminal that shows the progress.
+- **Install** runs the maker's own install script, which puts the newest release in your home folder. These scripts aren't pinned or checked by this repo, unlike its other downloads: you trust the maker's website. Changes they make to your shell's startup files are undone (`~/.local/bin` is already in `PATH`).
+- **Update** runs the tool's own updater. Claude Code, GitHub Copilot and Antigravity also update themselves while you use them. `./update.sh` and **Updates** update all the installed ones, never add one, and replace a package from an older install with the maker's build (settings and login stay).
+- **Remove** deletes the tool and everything it keeps in its standard places: settings, login, all sessions and chat history, caches, its background service, link handler, temporary files, downloaded packages. The dialog lists the folders first. This can't be undone.
 - **What stays:** files in your projects (`CLAUDE.md`, `.claude/`...), lines you added to your shell config, and anything in a folder you moved with a variable such as `CODEX_HOME`. VS Code extensions of the same tools share these folders, so removing the CLI signs them out too.
-- **From a terminal:** `settings/ai_clis.py list`, `install NAME`, `remove NAME`.
+- **From a terminal:** `settings/ai_clis.py list`, `install NAME`, `update NAME`, `update-all`, `remove NAME`.
 
 **System snapshots:** save the system as it is now, and go back to it if an update or a change breaks something. Snapshots are only made when you press **Create snapshot**, never automatically. They need the system on Btrfs with its own subvolume, as archinstall sets it up.
 - **What's in one:** programs, drivers, system settings, users, saved Wi-Fi networks, Docker images and volumes, and the kernel files from `/boot`. Your home folder, logs and other drives are never part of it.
@@ -407,7 +408,7 @@ Drivers and audio/Bluetooth packages are chosen in `scripts/drivers.sh` and `scr
 | `drivers` | CPU microcode, GPU drivers by vendor; NVIDIA early KMS and GPU access in Docker containers |
 | `audio-bluetooth` | PipeWire + WirePlumber, BlueZ + Blueman (replaces jack2 and PulseAudio if present) |
 | `packages` | `packages/pacman.txt` + `packages/aur.txt` + the patched launcher |
-| `clis` | Updates the AI CLIs you installed in Settings → CLIs; never installs one |
+| `clis` | Updates the AI CLIs you installed in Settings → CLIs, and replaces packages of them with their makers' builds; never adds one |
 | `hyprland` | Hyprland ecosystem + fonts |
 | `gaming` | Gaming packages, GameMode group, keeps Proton prefixes of Steam libraries on NTFS drives on the Linux drive (`arch-snrs-steam-prefixes`), `stretch` (games at another aspect ratio, stretched to the screen) |
 | `dotfiles` | Symlinks `dotfiles/config/*` into `~/.config`, `dotfiles/home/*` into `~` and the files in `dotfiles/local/share` into `~/.local/share`; copies LazyVim's starter config to `~/.config/nvim` if there's none; git's `credential.helper store` if none is set; zsh as login shell |
@@ -432,7 +433,7 @@ dotfiles/local/share/      files linked one by one into ~/.local/share (tray ico
 themes/                    color themes: palettes, templates, arch-theme
 dotfiles/optional/         files enabled per machine (NVIDIA env)
 dotfiles/starter/nvim/     LazyVim starter config, copied once to ~/.config/nvim (yours after that)
-settings/                  Settings app, AI CLI installer/remover, display layout logic, and tests
+settings/                  Settings app, AI CLI installer/updater/remover, display layout logic, and tests
 tests/                     repo checks (SOFTWARE-LIST.md in sync with the package lists; network/Bluetooth tray icons start once, side by side; Docker gets the GPU on NVIDIA PCs only; the kitty logo of `ff` moves with the text on resize; Proton prefixes of NTFS libraries move to the Linux drive; XWayland's main monitor is the Primary display)
 sddm/                      login screen theme and wallpaper sync
 snapshots/                 system snapshot helper and the polkit rules that let Settings run it

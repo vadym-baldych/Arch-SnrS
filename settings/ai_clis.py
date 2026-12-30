@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""AI command-line tools: install one, or remove it with everything it left.
+"""AI command-line tools: install one, update it, or remove it with everything
+it left.
 
 Settings > CLIs shows this list and runs this file in a terminal; the `clis`
 step (scripts/clis.sh) uses it to update the ones that are installed. None is
@@ -7,14 +8,20 @@ installed by default. From a terminal:
 
     ai_clis.py list               what there is, and what's installed
     ai_clis.py install NAME
+    ai_clis.py update NAME
+    ai_clis.py update-all         every installed one, for scripts/clis.sh
     ai_clis.py remove NAME        asks first, unless --yes
-    ai_clis.py installed          package names, for scripts/clis.sh
-    ai_clis.py replace-old        swap packages of a dropped release line for
-                                  the current one, for scripts/clis.sh
+
+Each is installed with its maker's own install script, into your home folder,
+so its own updater works. These scripts are not pinned or checked against a
+SHA-256, unlike the repo's other downloads: they always install the newest
+release, and the tools then replace themselves, so a pin would only cover the
+first minutes. They run as your user, never as root.
 
 To add one, add it to CLIS and to SOFTWARE-LIST.md ("Optional AI CLIs").
 Where each keeps its data must be rechecked now and then: see MAINTAINING.md.
 """
+import contextlib
 import glob
 import os
 import re
@@ -22,15 +29,20 @@ import shutil
 import signal
 import subprocess
 import sys
+import tempfile
 import time
 
 REPO = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
 HOME = os.path.expanduser("~")
 
-# packages: the first is what gets installed; the others are builds of the same
-#   tool that conflict with it, so one of those counts as installed too.
-# old: those of them that stay on an old release line: updates replace them with
-#   the first. (Always follow a tool's newest releases, not a "stable" line.)
+# script: its maker's install script (https), and `args` for it. It must put the
+#   command in ~/.local/bin; `link` is for one that doesn't: what to link there.
+#   (Always follow a tool's newest release line, not a "stable" one.)
+# update: the arguments that make the command update itself.
+# needs: packages the script or the tool can't do without.
+# packages: Arch and AUR packages of the same tool. They were installed here
+#   before; updates replace them with the maker's build and keep the data.
+# package_first: the script refuses to run while such a package is installed.
 # data: everything it keeps outside its package ({config}, {data}, {state} and
 #   {cache} are the XDG folders; * works). In /tmp only your own files count.
 # shared: like data, but kept while one of the named packages (or a command of
@@ -47,6 +59,7 @@ ANTIGRAVITY_APPS = ["antigravity", "antigravity-ide", "antigravity-bin", "antigr
 CLIS = {
     "claude": {
         "title": "Claude Code", "about": "Anthropic's coding agent", "command": "claude",
+        "script": "https://claude.ai/install.sh", "update": ["update"],
         "packages": ["claude-code"],
         "data": ["~/.claude", "~/.claude.json", "~/.claude.json.*", "{data}/claude", "{state}/claude",
                  "{cache}/claude", "{cache}/claude-cli-nodejs", "{data}/claude-agent-proxy",
@@ -61,6 +74,8 @@ CLIS = {
     },
     "opencode": {
         "title": "OpenCode", "about": "Open-source agent for any model, also local ones", "command": "opencode",
+        "script": "https://opencode.ai/install", "update": ["upgrade"],
+        "args": ["--no-modify-path"], "link": "~/.opencode/bin/opencode",
         "packages": ["opencode", "opencode-bin"],
         "data": ["{config}/opencode", "{data}/opencode", "{state}/opencode", "{cache}/opencode", "~/.opencode",
                  "{data}/opentui", "/tmp/opencode", "/tmp/opencode-*"],
@@ -68,6 +83,7 @@ CLIS = {
     },
     "codex": {
         "title": "Codex", "about": "OpenAI's coding agent", "command": "codex",
+        "script": "https://chatgpt.com/codex/install.sh", "update": ["update"],
         "packages": ["openai-codex", "openai-codex-bin"],
         "data": ["~/.codex", "{cache}/codex-runtimes", "/tmp/codex-*", "/tmp/codex_*"],
         "root": ["/etc/codex"],
@@ -76,17 +92,19 @@ CLIS = {
     },
     "copilot": {
         "title": "GitHub Copilot", "about": "GitHub's coding agent", "command": "copilot",
+        "script": "https://gh.io/copilot-install", "update": ["update"],
         "packages": ["github-copilot-cli-bin", "github-copilot-cli"],
-        "data": ["~/.copilot", "{config}/.copilot", "{state}/.copilot", "{cache}/copilot", "/tmp/copilot-*"],
+        "data": ["~/.local/bin/copilot", "~/.copilot", "{config}/.copilot", "{state}/.copilot", "{cache}/copilot", "/tmp/copilot-*"],
         "shared": {"{cache}/Microsoft/DeveloperTools": ["visual-studio-code-bin", "code"]},  # a device ID
         "keyring": ["copilot-cli"],
         "note": "Copilot in VS Code keeps chats and plugins in the same folder.",
     },
     "antigravity": {
         "title": "Antigravity", "about": "Google's coding agent", "command": "agy",
+        "script": "https://antigravity.google/cli/install.sh", "update": ["update"],
         "packages": ["antigravity-cli"],
         "data": ["~/.gemini/antigravity-cli", "~/.local/bin/agy", "/tmp/agy-*"],
-        "shared": {"~/.gemini/config": ANTIGRAVITY_APPS, "~/.gemini/antigravity": ANTIGRAVITY_APPS,
+        "shared": {"{cache}/antigravity": ANTIGRAVITY_APPS, "~/.gemini/config": ANTIGRAVITY_APPS, "~/.gemini/antigravity": ANTIGRAVITY_APPS,
                    "~/.gemini/antigravity-unified-session": ANTIGRAVITY_APPS,
                    "{config}/antigravity": ANTIGRAVITY_APPS,
                    # your instructions for all projects, which Gemini CLI reads too
@@ -95,28 +113,34 @@ CLIS = {
     },
     "grok": {
         "title": "Grok", "about": "xAI's coding agent (Grok Build)", "command": "grok",
+        "script": "https://x.ai/cli/unified/install.sh", "update": ["update"],
+        # x.ai/cli/install.sh, without unified/, is the old 1.x line
         "packages": ["grok-build-cli-bin", "grok-build-bin", "grok-build", "grok-build-git"],
-        "old": ["grok-build-bin", "grok-build", "grok-build-git"],  # 1.x
         "data": ["~/.grok", "/tmp/grok.log", "/tmp/grok-*"],
         "sessions": ("~/.grok/sessions/*/*", "/tmp/sessions"),
         "root": ["/etc/grok"],
     },
     "pi": {
         "title": "Pi", "about": "Small, extensible open-source agent for many models", "command": "pi",
+        "script": "https://pi.dev/install.sh", "update": ["update"],
+        "needs": ["nodejs", "npm"], "package_first": True,
         "packages": ["pi-coding-agent-bin", "pi-coding-agent", "pi-bin", "pi-coding-agent-git"],
         # ~/.pi today; the others are the layout Pi's tools are moving to
         "data": ["~/.pi", "{config}/pi", "{data}/pi", "{state}/pi", "{cache}/pi", "/tmp/pi-*"],
         "root": ["/opt/pi-coding-agent"],
     },
     "hermes": {
-        "title": "Hermes", "about": "Nous Research's agent. Builds from source, so installing takes a while",
+        "title": "Hermes", "about": "Nous Research's agent. A large download (2 GB)",
         "command": "hermes",
+        "script": "https://hermes-agent.nousresearch.com/install.sh", "update": ["update"],
+        "args": ["--non-interactive"],
+        "needs": ["git", "libatomic"],  # its own Node.js needs libatomic
         "packages": ["hermes-agent", "hermes-agent-bin", "python-hermes-agent"],
         "data": ["~/.hermes", "{cache}/hermes", "{cache}/hermes-*", "{data}/hermes", "{state}/hermes",
                  "~/.local/bin/hermes",
                  "~/.local/bin/hermes-agent", "~/.local/bin/hermes-acp", "/tmp/hermes-*", "/tmp/.hermes_*"],
-        # uv comes with it, and building it fills uv's cache (0.5 GB)
-        "shared": {"{cache}/uv": ["uv"]},
+        # it brings its own uv, which fills uv's usual folders
+        "shared": {"{cache}/uv": ["uv"], "{data}/uv/python": ["uv"]},
         "root": ["/opt/hermes-agent", "/etc/hermes"],
         "units": "hermes-gateway*.service",
         "note": "The Hermes desktop app uses the same data.",
@@ -143,6 +167,10 @@ def run(argv):
     return subprocess.run(argv, check=False).returncode == 0
 
 
+def run_quiet(argv):
+    return subprocess.run(argv, check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
+
+
 def installed_packages():
     return set(output(["pacman", "-Qq"]).split())
 
@@ -150,6 +178,16 @@ def installed_packages():
 def package_of(cli, installed):
     """The installed package of this CLI, or None."""
     return next((p for p in cli["packages"] if p in installed), None)
+
+
+def command_path(cli):
+    """Where its maker's build has its command."""
+    return expand(f"~/.local/bin/{cli['command']}")
+
+
+def installed_as(cli, installed):
+    """"vendor" (its maker's build), the name of its package, or None."""
+    return "vendor" if os.access(command_path(cli), os.X_OK) else package_of(cli, installed)
 
 
 def expand(path):
@@ -198,11 +236,16 @@ def data_paths(cli, installed):
                 continue
             found.append(path)
     # Commands a tool's own installer or updater linked to its folder
-    for link in sorted(glob.glob(os.path.join(HOME, ".local/bin/*"))):
-        if os.path.islink(link) and link not in found:
-            target = os.path.join(os.path.dirname(link), os.readlink(link))
-            if any(os.path.normpath(target).startswith(p + "/") for p in found):
+    links = [p for p in sorted(glob.glob(os.path.join(HOME, ".local/bin/*"))
+                               + glob.glob(os.path.join(HOME, ".local/bin/.*"))) if os.path.islink(p)]
+    more = True
+    while more:  # again, for links to such links
+        more = False
+        for link in links:
+            target = os.path.normpath(os.path.join(os.path.dirname(link), os.readlink(link)))
+            if link not in found and any(target == p or target.startswith(p + "/") for p in found):
                 found.append(link)
+                more = True
     return found
 
 
@@ -325,34 +368,157 @@ def cached_packages(package, folder="/var/cache/pacman/pkg"):
         return []
 
 
-def replace_old(cli, installed):
-    """Swap a package of an old release line for the current one. Its data stays."""
-    have = package_of(cli, installed)
-    if have not in cli.get("old", []):
-        return True
-    new = cli["packages"][0]
-    log(f"{cli['title']}: replacing {have} with {new}")
-    # They conflict, and --noconfirm alone never removes a conflicting package.
-    # --useask answers yes to that, in the transaction that installs the new
-    # one: if it doesn't build, the old one stays.
-    if run(["paru", "-S", "--noconfirm", "--useask", "--removemake", new]):
-        return True
-    warn(f"{new} didn't install (see above); keeping {have}")
-    return False
+SHELL_FILES = ["~/.zshrc", "~/.zshenv", "~/.zprofile", "~/.zlogin", "~/.bashrc", "~/.bash_profile",
+               "~/.bash_login", "~/.profile", "{config}/fish/config.fish"]
+
+
+@contextlib.contextmanager
+def shell_files_kept():
+    """Undo what an install script does to your shell's startup files. Several
+    add ~/.local/bin to PATH there even when it's in it, and ~/.zshrc is a link
+    to this repo's."""
+    def look(path):
+        link = os.readlink(path) if os.path.islink(path) else None
+        try:
+            with open(path, "rb") as f:
+                return link, f.read(), os.stat(path).st_mode & 0o7777
+        except OSError:
+            return link, None, None
+
+    before = {path: look(path) for path in map(expand, SHELL_FILES)}
+    try:
+        yield
+    finally:
+        for path, old in before.items():
+            link, text, mode = old
+            if look(path) == old:
+                continue
+            try:
+                if os.path.lexists(path) and (os.readlink(path) if os.path.islink(path) else None) != link:
+                    os.unlink(path)
+                if link is not None and not os.path.lexists(path):
+                    os.symlink(link, path)
+                if text is not None:
+                    with open(path, "wb") as f:
+                        f.write(text)
+                    os.chmod(path, mode)
+                elif link is None and os.path.lexists(path):
+                    os.unlink(path)
+            except OSError as e:
+                warn(f"Couldn't restore {path}: {e.strerror}")
+
+
+def run_vendor(argv):
+    """Run a maker's install script or updater, without letting it ask anything
+    (in a session of its own it has no terminal to ask on) or edit your shell's
+    startup files. True if it succeeded."""
+    env = {k: v for k, v in os.environ.items() if k not in ("VERSION", "PREFIX")}  # some scripts read these
+    env |= {"PATH": expand("~/.local/bin") + ":" + env.get("PATH", "/usr/bin"), "SHELL": "/bin/sh"}
+    with shell_files_kept(), tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as cache:
+        # npm's and Node.js's shared caches: Remove couldn't tell what in them is whose
+        env |= {"npm_config_cache": cache, "NODE_DISABLE_COMPILE_CACHE": "1"}
+        try:
+            proc = subprocess.Popen(argv, env=env, cwd=HOME, stdin=subprocess.DEVNULL, start_new_session=True)
+        except OSError as e:
+            warn(f"{argv[0]}: {e.strerror}")
+            return False
+        try:
+            return proc.wait() == 0
+        except KeyboardInterrupt:
+            with contextlib.suppress(ProcessLookupError):
+                os.killpg(proc.pid, signal.SIGTERM)
+            proc.wait()
+            raise
+
+
+def run_script(cli):
+    """Download the maker's install script completely, then run it."""
+    with tempfile.TemporaryDirectory() as folder:
+        script = os.path.join(folder, "install.sh")
+        if not run(["curl", "-fsSL", "--proto", "=https", "--proto-redir", "=https", "--connect-timeout", "20",
+                    "--retry", "2", "-o", script, cli["script"]]):
+            warn(f"Couldn't download {cli['script']}")
+            return False
+        with open(script, "rb") as f:
+            if f.read(2) != b"#!":
+                warn(f"{cli['script']} isn't a script (a web page?)")
+                return False
+        os.makedirs(expand("~/.local/bin"), exist_ok=True)  # some only use it if it's there
+        if not run_vendor(["bash", script, *cli.get("args", [])]):
+            return False
+    command = command_path(cli)
+    if cli.get("link") and (os.path.islink(command) or not os.path.exists(command)):
+        with contextlib.suppress(FileNotFoundError):
+            os.unlink(command)
+        os.symlink(expand(cli["link"]), command)
+    return os.access(command, os.X_OK)
+
+
+def remove_package(package, installed):
+    """Uninstall it with the dependencies nothing else needs. Keep those the
+    installer wants anyway: marked as explicitly installed, they stay."""
+    going = set(output(["pacman", "-Rs", "--print", "--print-format", "%n", package]).split())
+    keep = sorted((going - {package}) & repo_packages())
+    if keep:
+        run(["sudo", "pacman", "-D", "--asexplicit", *keep])
+    targets = [package] + [p for p in (f"{package}-debug",) if p in installed]
+    return run(["sudo", "pacman", "-Rns", "--noconfirm", *targets])
 
 
 def install(cli):
-    have = package_of(cli, installed_packages())
-    if have:
-        log(f"{cli['title']} is already installed ({have})")
+    """Install the maker's build, in place of a package of the same tool. Its
+    data (settings, login) stays."""
+    installed = installed_packages()
+    package = package_of(cli, installed)
+    done = installed_as(cli, installed) == "vendor"
+    if done and not package:
+        log(f"{cli['title']} is already installed")
         return True
-    log(f"Installing {cli['title']}")
-    # --removemake: tools needed only to build it don't stay behind
-    if not run(["paru", "-S", "--needed", "--noconfirm", "--removemake", cli["packages"][0]]):
-        warn(f"{cli['title']} didn't install (see above)")
+    missing = [p for p in cli.get("needs", []) if not run_quiet(["pacman", "-T", p])]
+    if missing and not run(["sudo", "pacman", "-S", "--needed", "--noconfirm", *missing]):
+        warn(f"{cli['title']} needs {' '.join(missing)}, which didn't install (see above)")
+        return False
+    if package:
+        log(f"{cli['title']}: replacing the package {package} with its maker's build")
+    first = package and not done and cli.get("package_first")
+    if first and not remove_package(package, installed):
+        warn(f"The package {package} couldn't be removed (see above), so nothing changed")
+        return False
+    if not done:
+        log(f"Installing {cli['title']} from {cli['script']}")
+        if not run_script(cli):
+            warn(f"{cli['title']} didn't install (see above)")
+            if first:
+                log(f"Putting the package {package} back")
+                run(["paru", "-S", "--needed", "--noconfirm", "--removemake", package])
+            return False
+    if package and not first and not remove_package(package, installed):
+        warn(f"The package {package} couldn't be removed (see above). Its maker's build is used from now on.")
         return False
     log(f"{cli['title']} is installed. Run it in a terminal: {cli['command']}")
     return True
+
+
+def update(cli):
+    installed = installed_packages()
+    if package_of(cli, installed):
+        return install(cli)  # replaces it with the newest release
+    if not installed_as(cli, installed):
+        warn(f"{cli['title']} isn't installed")
+        return False
+    log(f"Updating {cli['title']}")
+    if run_vendor([command_path(cli), *cli["update"]]):
+        return True
+    warn(f"{cli['title']} didn't update (see above)")
+    return False
+
+
+def update_all():
+    installed = installed_packages()
+    here = [cli for cli in CLIS.values() if installed_as(cli, installed)]
+    if not here:
+        log("No AI CLIs installed (add them in Settings > CLIs)")
+    return all([update(cli) for cli in here])
 
 
 def remove(cli, ask=True):
@@ -374,12 +540,15 @@ def remove(cli, ask=True):
 
     files = set(output(["pacman", "-Qlq", package]).split("\n")) if package else set()
     files = {f for f in files if f and not f.endswith("/")}
+    files |= set(paths)  # a command can be a single file in ~/.local/bin
     running = processes(files, paths)
     if ancestors().intersection(running):
         warn(f"This runs inside {cli['title']}. Use Settings > CLIs or another terminal.")
         return False
-    # The password first: if it's cancelled, nothing has changed yet
-    if not run(["sudo", "-v"]):
+    # The password first, if it's needed: if it's cancelled, nothing has changed yet
+    downloads = [f for name in cli["packages"] for f in cached_packages(name)]
+    system_units = cli.get("units") and glob.glob(os.path.join("/etc/systemd/system", cli["units"]))
+    if (package or root or downloads or system_units) and not run(["sudo", "-v"]):
         warn("Cancelled. Nothing was removed.")
         return False
 
@@ -391,14 +560,7 @@ def remove(cli, ask=True):
         stop(processes(files, paths))
 
     if package:
-        # -s also removes dependencies nothing else needs. Keep the ones the
-        # installer wants anyway: marked as explicitly installed, they stay.
-        going = set(output(["pacman", "-Rs", "--print", "--print-format", "%n", package]).split())
-        keep = sorted((going - {package}) & repo_packages())
-        if keep:
-            run(["sudo", "pacman", "-D", "--asexplicit", *keep])
-        targets = [package] + [p for p in (f"{package}-debug",) if p in installed]
-        if not run(["sudo", "pacman", "-Rns", "--noconfirm", *targets]):
+        if not remove_package(package, installed):
             warn("The package couldn't be removed (see above), so its data was kept.")
             return False
 
@@ -442,32 +604,35 @@ def main(argv):
     if args == ["list"]:
         installed = installed_packages()
         for name, cli in CLIS.items():
-            print(f"{name:12} {package_of(cli, installed) or '-':24} {cli['title']}: {cli['about']}")
+            print(f"{name:12} {installed_as(cli, installed) or '-':24} {cli['title']}: {cli['about']}")
         return 0
-    if args == ["installed"]:
-        installed = installed_packages()
-        print("\n".join(filter(None, (package_of(c, installed) for c in CLIS.values()))))
-        return 0
-    if args == ["replace-old"]:
-        installed = installed_packages()
-        return 0 if all([replace_old(c, installed) for c in CLIS.values()]) else 1
-    if len(args) == 2 and args[0] in ("install", "remove") and args[1] in CLIS:
+    if args == ["update-all"] and os.getuid() != 0:
+        return 0 if update_all() else 1
+    if len(args) == 2 and args[0] in ("install", "update", "remove") and args[1] in CLIS:
         if os.getuid() == 0:
             warn("Run this as your user, not root.")
             return 1
         cli = CLIS[args[1]]
-        return 0 if (install(cli) if args[0] == "install" else remove(cli, ask)) else 1
+        actions = {"install": lambda: install(cli), "update": lambda: update(cli), "remove": lambda: remove(cli, ask)}
+        return 0 if actions[args[0]]() else 1
     print(__doc__.strip(), file=sys.stderr)
     print(f"\nNAME is one of: {', '.join(CLIS)}", file=sys.stderr)
     return 2
 
 
+def interrupted(_signal, _frame):
+    raise KeyboardInterrupt
+
+
 if __name__ == "__main__":
+    # Closing the terminal must stop an install and restore your files too
+    signal.signal(signal.SIGHUP, interrupted)
+    signal.signal(signal.SIGTERM, interrupted)
     try:
         status = main(sys.argv[1:])
         # --window (from Settings): the terminal closes when this ends, so
-        # leave it open while there's an error to read
-        if status and "--window" in sys.argv:
+        # leave it open while there's an error, or an update's result, to read
+        if "--window" in sys.argv and (status or "update" in sys.argv):
             input("\nPress Enter to close")
     except (KeyboardInterrupt, EOFError):
         status = 130

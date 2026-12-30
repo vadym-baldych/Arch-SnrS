@@ -1427,15 +1427,16 @@ class SettingsWindow(Adw.ApplicationWindow):
         if self.cli_bin is None:
             return
         installed = ai_clis.installed_packages()
-        state = {name: ai_clis.package_of(cli, installed) for name, cli in ai_clis.CLIS.items()}
+        state = {name: ai_clis.installed_as(cli, installed) for name, cli in ai_clis.CLIS.items()}
         if state == self.cli_state:
             return
         self.cli_state = state
         page = Adw.PreferencesPage()
         page.add(Adw.PreferencesGroup(
-            description="AI agents that run in the terminal. Installing or removing one opens a terminal "
-                        "that shows the progress and asks for your password. "
-                        "System updates keep the installed ones up to date and never add others."))
+            description="AI agents that run in the terminal, installed with their makers' own installers. "
+                        "The buttons open a terminal that shows the progress. "
+                        "Some update themselves; system updates also update the installed ones "
+                        "and never add others."))
         for title, here in (("Installed", True), ("Available", False)):
             names = [n for n in ai_clis.CLIS if bool(state[n]) == here]
             if not names:
@@ -1449,6 +1450,9 @@ class SettingsWindow(Adw.ApplicationWindow):
                 row.add_prefix(icon("utilities-terminal-symbolic"))
                 button = Gtk.Button(label="Remove" if here else "Install", valign=Gtk.Align.CENTER)
                 if here:
+                    update = Gtk.Button(label="Update", valign=Gtk.Align.CENTER)
+                    update.connect("clicked", lambda _b, n=name: self.run_cli_tool("update", n))
+                    row.add_suffix(update)
                     button.connect("clicked", lambda _b, n=name: self.remove_cli_dialog(n))
                 else:
                     button.connect("clicked", lambda _b, n=name: self.run_cli_tool("install", n))
@@ -1457,7 +1461,7 @@ class SettingsWindow(Adw.ApplicationWindow):
         self.cli_bin.set_child(page)
 
     def run_cli_tool(self, action, name, *options):
-        """Install or remove in a terminal; the page is redrawn when it closes
+        """Install, update or remove in a terminal; the page is redrawn when it closes
         (or when you come back to this window)."""
         english_layout()
         try:
@@ -1466,13 +1470,13 @@ class SettingsWindow(Adw.ApplicationWindow):
         except GLib.Error as e:
             self.toast(e.message)
             return
-        self.cli_bin.set_sensitive(False)  # one at a time: pacman can't run twice
+        self.cli_bin.set_sensitive(False)  # one at a time: they may use pacman
 
         def done(p, res):
             p.wait_finish(res)
             self.cli_bin.set_sensitive(True)
             self.refresh_clis()
-            if bool(self.cli_state[name]) == (action == "install"):
+            if action != "update" and bool(self.cli_state[name]) == (action == "install"):
                 self.toast(f"{ai_clis.CLIS[name]['title']} "
                            + ("installed" if action == "install" else "removed"))
 

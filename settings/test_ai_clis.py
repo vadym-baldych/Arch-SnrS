@@ -22,6 +22,8 @@ case "$name $*" in
   "pacman -Qq") cat "$T/installed" ;;
   "pacman -Qlq "*) echo "$T/pkg/bin/tool" ;;
   "pacman -Rs --print "*) printf '%s\n' "${@: -1}" ripgrep uv ;;
+  "pacman -T "*) ! grep -qx "$2" "$T/missing" 2>/dev/null ;;
+  "curl "*) [[ ! -e "$T/offline" ]] && cp "$T/script" "${@: -2:1}" ;;
   "sudo -v") [[ ! -e "$T/no-password" ]] ;;
   "sudo pacman -Rns "*) [[ ! -e "$T/pacman-fails" ]] ;;
 esac
@@ -34,7 +36,7 @@ class Case(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.t, True)
         self.home = os.path.join(self.t, "home")
         os.makedirs(os.path.join(self.t, "bin"))
-        for name in ("pacman", "sudo", "paru", "systemctl", "secret-tool", "update-desktop-database"):
+        for name in ("pacman", "sudo", "paru", "curl", "systemctl", "secret-tool", "update-desktop-database"):
             path = os.path.join(self.t, "bin", name)
             with open(path, "w") as f:
                 f.write(STUB)
@@ -66,7 +68,16 @@ class Case(unittest.TestCase):
     def has(self, path):
         return os.path.lexists(os.path.join(self.home, path))
 
+    def script(self, text):
+        """What the maker's install script does."""
+        self.write("../script", "#!/bin/bash\n" + text)
+
+    def vendor(self, command, text="exit 0"):
+        os.chmod(self.write(f".local/bin/{command}", "#!/bin/bash\n" + text), 0o755)
+
     def calls(self):
+        if not os.path.exists(os.path.join(self.t, "calls")):
+            return ""
         with open(os.path.join(self.t, "calls")) as f:
             return f.read()
 
@@ -244,23 +255,116 @@ class Remove(Case):
         self.assertIsNone(other.poll())
 
 
-class Rest(Case):
-    def test_installs_the_first_package_once(self):
-        self.assertTrue(ai_clis.install(ai_clis.CLIS["copilot"]))
-        self.assertIn("paru -S --needed --noconfirm --removemake github-copilot-cli-bin\n", self.calls())
+    def test_makers_build_needs_no_password(self):
+        self.vendor("copilot")
+        self.write(".copilot/config.json")
+        self.write("../no-password")
+        with mock.patch.object(ai_clis, "cached_packages", return_value=[]):
+            self.assertTrue(self.remove("copilot"))
+        self.assertFalse(self.has(".local/bin/copilot"))
+        self.assertFalse(self.has(".copilot"))
 
-    def test_old_release_line_is_replaced(self):
-        self.installed("grok-build-bin", "openai-codex-bin")
+    def test_links_to_links(self):
+        self.write(".grok/bin/agent-host")
+        os.makedirs(os.path.join(self.home, ".local/bin"))
+        for name, target in (("agent-host", f"{self.home}/.grok/bin/agent-host"), ("a-link", "agent-host")):
+            os.symlink(target, os.path.join(self.home, ".local/bin", name))
+        self.assertTrue(self.remove("grok"))
+        self.assertEqual(os.listdir(os.path.join(self.home, ".local/bin")), [])
+
+
+class Rest(Case):
+    PUT = 'printf "#!/bin/bash\\n" >~/.local/bin/{0}; chmod +x ~/.local/bin/{0}\n'
+
+    def test_installs_with_the_makers_script_once(self):
+        self.script(self.PUT.format("copilot"))
+        for _ in range(2):
+            self.assertTrue(ai_clis.install(ai_clis.CLIS["copilot"]))
+        calls = self.calls()
+        self.assertEqual(calls.count("https://gh.io/copilot-install"), 1)
+        self.assertNotIn("sudo", calls)
+        self.assertEqual(ai_clis.installed_as(ai_clis.CLIS["copilot"], set()), "vendor")
+
+    def test_failed_downloads_and_scripts(self):
+        codex = ai_clis.CLIS["codex"]
+        self.write("../offline")
+        self.assertFalse(ai_clis.install(codex))
+        os.unlink(os.path.join(self.t, "offline"))
+        self.write("../script", "<!DOCTYPE html>")
+        self.assertFalse(ai_clis.install(codex))
+        self.script(self.PUT.format("codex") + "exit 1")
+        self.assertFalse(ai_clis.install(codex))
+        os.unlink(os.path.join(self.home, ".local/bin/codex"))
+        self.script("exit 0")  # says it worked, but there's no command
+        self.assertFalse(ai_clis.install(codex))
+
+    def test_shell_files_are_restored(self):
+        repo = self.write("repo/zshrc", "mine\n")
+        os.symlink("repo/zshrc", os.path.join(self.home, ".zshrc"))
+        self.write(".bashrc", "bash\n")
+        os.symlink("repo/zshrc", os.path.join(self.home, ".zprofile"))
+        self.script("echo x >>~/.zshrc; echo x >~/new; mv ~/new ~/.bashrc; echo x >~/.profile\n"
+                    "rm ~/.zprofile; echo x >~/.zprofile\n" + self.PUT.format("agy"))
+        self.assertTrue(ai_clis.install(ai_clis.CLIS["antigravity"]))
+        for path, text in ((repo, "mine\n"), (os.path.join(self.home, ".bashrc"), "bash\n")):
+            with open(path) as f:
+                self.assertEqual(f.read(), text)
+        self.assertEqual(os.readlink(os.path.join(self.home, ".zshrc")), "repo/zshrc")
+        self.assertEqual(os.readlink(os.path.join(self.home, ".zprofile")), "repo/zshrc")
+        self.assertFalse(self.has(".profile"))
+
+    def test_scripts_cannot_ask(self):
+        self.script("(: </dev/tty) 2>/dev/null && exit 1\n" + self.PUT.format("codex"))
+        self.assertTrue(ai_clis.install(ai_clis.CLIS["codex"]))
+
+    def test_command_outside_local_bin_is_linked(self):
+        self.script("mkdir -p ~/.opencode/bin; cp /bin/true ~/.opencode/bin/opencode")
+        self.assertTrue(ai_clis.install(ai_clis.CLIS["opencode"]))
+        self.assertEqual(os.readlink(os.path.join(self.home, ".local/bin/opencode")),
+                         os.path.join(self.home, ".opencode/bin/opencode"))
+        self.assertTrue(self.remove("opencode"))
+        self.assertEqual(os.listdir(os.path.join(self.home, ".local/bin")), [])
+
+    def test_missing_needs_are_installed(self):
+        self.write("../missing", "libatomic\n")
+        self.script(self.PUT.format("hermes"))
+        self.assertTrue(ai_clis.install(ai_clis.CLIS["hermes"]))
+        self.assertIn("sudo pacman -S --needed --noconfirm libatomic\n", self.calls())
+
+    def test_package_is_replaced_and_data_stays(self):
+        self.installed("grok-build-bin")
         self.write(".grok/auth.json")
-        self.assertEqual(ai_clis.main(["replace-old"]), 0)
-        self.assertEqual([c for c in self.calls().splitlines() if c.startswith("paru")],
-                         ["paru -S --noconfirm --useask --removemake grok-build-cli-bin"])
+        self.script("exit 1")
+        self.assertEqual(ai_clis.main(["update-all"]), 1)
+        self.assertNotIn("-Rns", self.calls())  # the package stays if that fails
+        self.script(self.PUT.format("grok"))
+        self.assertEqual(ai_clis.main(["update-all"]), 0)
+        self.assertIn("sudo pacman -Rns --noconfirm grok-build-bin\n", self.calls())
         self.assertTrue(self.has(".grok/auth.json"))
 
-    def test_other_build_counts_as_installed(self):
-        self.installed("openai-codex-bin")
-        self.assertTrue(ai_clis.install(ai_clis.CLIS["codex"]))
-        self.assertNotIn("paru", self.calls())
+    def test_package_is_put_back_if_it_had_to_go_first(self):
+        self.installed("pi-coding-agent-bin")
+        self.script("exit 1")
+        self.assertFalse(ai_clis.update(ai_clis.CLIS["pi"]))
+        calls = self.calls()
+        self.assertLess(calls.index("pacman -Rns --noconfirm pi-coding-agent-bin"),
+                        calls.index("paru -S --needed --noconfirm --removemake pi-coding-agent-bin"))
+
+    def test_updates_run_the_tools_own_updater(self):
+        for name, cli in ai_clis.CLIS.items():
+            self.vendor(cli["command"], f'echo "$*" >"$T/ran-{name}"')
+        self.assertEqual(ai_clis.main(["update-all"]), 0)
+        for name, cli in ai_clis.CLIS.items():
+            with open(os.path.join(self.t, f"ran-{name}")) as f:
+                self.assertEqual(f.read().split(), cli["update"])
+        self.vendor("codex", "exit 1")
+        self.assertEqual(ai_clis.main(["update", "codex"]), 1)
+        self.assertEqual(ai_clis.main(["update", "claude"]), 0)
+
+    def test_update_never_installs(self):
+        self.assertFalse(ai_clis.update(ai_clis.CLIS["codex"]))
+        self.assertEqual(ai_clis.main(["update-all"]), 0)
+        self.assertNotIn("curl", self.calls())
 
     def test_cached_files_of_exactly_this_package(self):
         cache = os.path.join(self.t, "cache")

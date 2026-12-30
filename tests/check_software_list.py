@@ -5,7 +5,7 @@ Installed: packages/*.txt (except removed.txt), `pacman_install` calls and
 `*_pkgs=(...)` / `*_pkgs+=(...)` arrays in scripts/*.sh, and paru-bin
 (scripts/aur.sh).
 Optional: the AI CLIs of Settings > CLIs (settings/ai_clis.py), in the table
-headed `| CLI package |`.
+headed `| AI CLI |`, by command.
 Removed: packages/removed.txt and `pacman -R`/`-Rn`/`-Rns` calls in scripts/*.sh
 (not `-Rdd`: those swap a package for another and are documented as installs).
 Run: python3 tests/check_software_list.py   (exit code 1 on mismatch)
@@ -101,8 +101,8 @@ def main():
 
     sys.path.insert(0, os.path.join(ROOT, "settings"))
     import ai_clis
-    optional = {cli["packages"][0] for cli in ai_clis.CLIS.values()}
-    doc_optional = package_rows(open(os.path.join(ROOT, "SOFTWARE-LIST.md")).read(), "| CLI package |")
+    optional = {cli["command"] for cli in ai_clis.CLIS.values()}
+    doc_optional = package_rows(open(os.path.join(ROOT, "SOFTWARE-LIST.md")).read(), "| AI CLI |")
     for name in sorted(optional ^ doc_optional):
         problems.append(f"in only one of settings/ai_clis.py and SOFTWARE-LIST.md > Optional AI CLIs: {name}")
     # The installer must not install (or uninstall) what's chosen in Settings
